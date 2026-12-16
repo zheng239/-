@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">AI 语音</title>
+  <desc id="desc">橙黄色渐变圆角语音图标，包含麦克风和声波</desc>
+  <defs>
+    <linearGradient id="voiceTile" x1="8" y1="5" x2="59" y2="59" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD690"/>
+      <stop offset="0.48" stop-color="#FFB44F"/>
+      <stop offset="1" stop-color="#EE8731"/>
+    </linearGradient>
+    <linearGradient id="voiceShine" x1="14" y1="8" x2="49" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="0.58" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="voiceGlow" x="-30%" y="-30%" width="160%" height="180%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.2" flood-color="#F39A39" flood-opacity="0.25"/>
+    </filter>
+    <clipPath id="voiceClip"><rect x="4" y="3" width="56" height="56" rx="10"/></clipPath>
+  </defs>
+  <g filter="url(#voiceGlow)">
+    <rect x="4" y="3" width="56" height="56" rx="10" fill="url(#voiceTile)"/>
+    <g clip-path="url(#voiceClip)">
+      <rect x="4" y="3" width="56" height="56" rx="10" fill="url(#voiceShine)"/>
+      <rect x="26" y="13" width="12" height="26" rx="6" fill="#FFF4DF" fill-opacity="0.94"/>
+      <path d="M21 31a11 11 0 0 0 22 0M32 42v8M25 50h14" stroke="#FFF5E7" stroke-width="3" stroke-linecap="round" stroke-opacity="0.9"/>
+      <path d="M16 27v9M11 30v3M48 27v9M53 30v3" stroke="#FFE4B8" stroke-width="2.3" stroke-linecap="round" stroke-opacity="0.78"/>
+    </g>
+    <rect x="4.5" y="3.5" width="55" height="55" rx="9.5" stroke="#FFFFFF" stroke-opacity="0.28"/>
+  </g>
+</svg>

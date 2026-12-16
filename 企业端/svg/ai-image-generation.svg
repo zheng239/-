@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">AI 图片生成</title>
+  <desc id="desc">蓝色渐变圆角图片图标，包含两个圆点和层叠山形</desc>
+  <defs>
+    <linearGradient id="tile" x1="8" y1="5" x2="59" y2="59" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9BD9FF"/>
+      <stop offset="0.48" stop-color="#63B7FA"/>
+      <stop offset="1" stop-color="#2E83F5"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="14" y1="8" x2="49" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="0.58" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="farMountain" x1="24" y1="27" x2="43" y2="51" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D7EDFF" stop-opacity="0.88"/>
+      <stop offset="1" stop-color="#B6D9FF" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="nearMountain" x1="18" y1="27" x2="49" y2="57" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EBF7FF" stop-opacity="0.96"/>
+      <stop offset="1" stop-color="#B7D8FF" stop-opacity="0.64"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="180%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.2" flood-color="#4C92FA" flood-opacity="0.25"/>
+    </filter>
+    <clipPath id="tileClip">
+      <rect x="4" y="3" width="56" height="56" rx="10"/>
+    </clipPath>
+  </defs>
+  <g filter="url(#glow)">
+    <rect x="4" y="3" width="56" height="56" rx="10" fill="url(#tile)"/>
+    <g clip-path="url(#tileClip)">
+      <rect x="4" y="3" width="56" height="56" rx="10" fill="url(#shine)"/>
+      <path d="M23 46.5 35.6 29a3 3 0 0 1 4.8-.1L60 53v6H14l9-12.5Z" fill="url(#farMountain)"/>
+      <path d="M4 54.5 18.8 36a3.3 3.3 0 0 1 5.2 0L43 59H4v-4.5Z" fill="url(#nearMountain)"/>
+      <path d="M32 59 45 43.6a2.8 2.8 0 0 1 4.3 0L60 56.3V59H32Z" fill="#C8E1FF" fill-opacity="0.64"/>
+      <path d="M4 54c12.2-2.8 22-2.5 31.4.9C44 58 52.2 58.5 60 57.6V59H4v-5Z" fill="#8CC5FF" fill-opacity="0.2"/>
+      <circle cx="20" cy="18" r="3.5" fill="#FFFFFF" fill-opacity="0.92"/>
+      <circle cx="42" cy="17" r="3.2" fill="#FFFFFF" fill-opacity="0.9"/>
+    </g>
+    <rect x="4.5" y="3.5" width="55" height="55" rx="9.5" stroke="#FFFFFF" stroke-opacity="0.28"/>
+  </g>
+</svg>

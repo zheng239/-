@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业工作台 · 模型范围控制</title>
+<link rel="stylesheet" href="nav.css">
+<style>
+:root {
+  --primary: #1677ff;
+  --primary-hover: #4096ff;
+  --primary-light: #e6f4ff;
+  --success: #52c41a;
+  --warning: #faad14;
+  --danger: #ff4d4f;
+  --bg-base: #f5f7fa;
+  --bg-card: #ffffff;
+  --text-primary: rgba(0,0,0,0.88);
+  --text-secondary: rgba(0,0,0,0.45);
+  --border: #e8e8e8;
+  --radius: 8px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.06),0 1px 3px rgba(0,0,0,0.1);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --font: -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --sidebar-width: 232px;
+  --header-height: 56px;
+  --d1:#1677ff; --d2:#13c2c2; --d3:#fa8c16; --d4:#722ed1; --d5:#52c41a;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:var(--font); background:var(--bg-base); color:var(--text-primary); font-size:14px; }
+
+/* 侧边栏/顶栏样式见公共 nav.css（全站统一，配合 sidebar.js / topbar.js） */
+
+/* ===== 主区 ===== */
+.main { margin-left:var(--sidebar-width); padding:calc(var(--header-height) + 20px) 24px 32px; }
+.page-head { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:12px; }
+.page-head h1 { font-size:20px; font-weight:600; }
+.page-head .sub { font-size:13px; color:var(--text-secondary); margin-top:2px; }
+.btn { display:inline-flex; align-items:center; gap:6px; padding:8px 18px; border-radius:6px; font-size:14px; cursor:pointer; border:1px solid transparent; transition:all .2s; font-family:var(--font); background:#fff; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-hover); }
+.btn-outline { border-color:var(--border); }
+.btn-outline:hover { color:var(--primary); border-color:var(--primary); }
+.btn-sm { padding:4px 12px; font-size:13px; }
+
+/* ===== 筛选行 ===== */
+.filter-bar { display:flex; align-items:center; gap:18px; flex-wrap:wrap; margin:0 0 16px; }
+.chip-group { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.chip-group .gk { font-size:12px; color:var(--text-secondary); }
+.fchip { padding:4px 14px; border:1px solid var(--border); border-radius:15px; font-size:13px; cursor:pointer; transition:all .15s; background:#fff; font-family:var(--font); }
+.fchip:hover { border-color:var(--primary); color:var(--primary); }
+.fchip.sel { border-color:var(--primary); color:var(--primary); background:var(--primary-light); font-weight:500; }
+
+/* ===== 部门表 ===== */
+.table-card { background:var(--bg-card); border-radius:var(--radius); box-shadow:var(--shadow-sm); padding:20px; margin-bottom:20px; }
+.table-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:10px; }
+.table-head h3 { font-size:15px; font-weight:600; }
+.table-head .hint { font-size:12px; color:var(--text-secondary); font-weight:400; margin-left:8px; }
+.tbl { width:100%; border-collapse:collapse; font-size:13px; }
+.tbl th { text-align:left; padding:10px 12px; background:#fafafa; font-weight:500; color:var(--text-secondary); border-bottom:1px solid var(--border); white-space:nowrap; }
+.tbl td { padding:12px; border-bottom:1px solid #f0f0f0; vertical-align:middle; }
+.dept-row { cursor:pointer; transition:background .15s; }
+.dept-row:hover { background:var(--primary-light); }
+.dept-row.flash { animation:flash 1.2s ease; }
+@keyframes flash { 0%,100% { background:transparent; } 30% { background:var(--primary-light); } }
+.chev { display:inline-block; transition:transform .2s; font-size:11px; color:var(--text-secondary); margin-right:8px; }
+.dept-row.open .chev { transform:rotate(90deg); }
+.dept-name { display:inline-flex; align-items:center; gap:8px; font-weight:500; }
+.dept-name .sw { width:10px; height:10px; border-radius:3px; }
+.dept-name .cnt { font-size:12px; color:var(--text-secondary); font-weight:400; }
+.cov-cell { min-width:170px; }
+.cov-flex { display:flex; align-items:center; gap:10px; }
+.cov-bar-box { flex:1; height:8px; background:var(--bg-base); border-radius:4px; overflow:hidden; }
+.cov-bar { height:100%; border-radius:4px; transition:width .5s ease; background:linear-gradient(90deg,#69b1ff,var(--primary)); }
+.cov-pct { font-size:12px; color:var(--text-secondary); font-variant-numeric:tabular-nums; width:38px; text-align:right; }
+.op-cell { white-space:nowrap; text-align:right; }
+.op-cell .lnk { color:var(--primary); cursor:pointer; margin-left:14px; font-size:13px; }
+.op-cell .lnk:hover { text-decoration:underline; }
+.tag { display:inline-flex; align-items:center; padding:2px 9px; border-radius:4px; font-size:12px; white-space:nowrap; }
+.tag-type-text { background:var(--primary-light); color:var(--primary); }
+.tag-type-img { background:#fff0f6; color:#c41d7f; }
+.tag-type-audio { background:#f9f0ff; color:#722ed1; }
+.tag-type-video { background:#fff7e6; color:#d46b08; }
+.dept-models-cell .big { font-weight:600; font-variant-numeric:tabular-nums; }
+.dept-models-cell .brk { font-size:12px; color:var(--text-secondary); margin-top:2px; }
+/* 多级部门树 */
+.tree-fold { display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; margin-right:6px; border:1px solid var(--border); border-radius:4px; font-size:12px; line-height:1; color:var(--text-secondary); background:#fff; cursor:pointer; user-select:none; flex-shrink:0; }
+.tree-fold:hover { border-color:var(--primary); color:var(--primary); }
+.lvl-tag { font-size:11px; padding:1px 6px; border-radius:4px; background:#f0f5ff; color:var(--primary); font-weight:400; margin-left:2px; }
+.dept-name .cnt { font-size:12px; color:var(--text-secondary); font-weight:400; }
+.inherit-tag { font-size:11px; padding:1px 6px; border-radius:4px; background:#f6ffed; color:#389e0d; border:1px solid #b7eb8f; margin-left:6px; font-weight:400; }
+.dept-path-mini { display:block; font-size:11px; color:var(--text-muted, rgba(0,0,0,.35)); font-weight:400; margin:2px 0 0 26px; white-space:nowrap; }
+.dept-row.sub-dept-row { background:#fcfdff; }
+.dept-row.sub-dept-row:hover { background:var(--primary-light); }
+
+/* 部门内模型子表 */
+.model-wrap td { padding:0; border-bottom:1px solid #f0f0f0; }
+.model-inner { display:none; background:#fafbfc; padding:6px 16px 14px 44px; }
+.model-wrap.open .model-inner { display:block; }
+.model-actions { display:flex; justify-content:flex-end; padding:6px 0 8px; }
+.model-actions .btn:disabled { background:var(--bg-base); color:var(--text-secondary); cursor:not-allowed; }
+.model-tbl { width:100%; border-collapse:collapse; font-size:12.5px; }
+.model-tbl th { text-align:left; padding:8px 10px; font-weight:500; color:var(--text-secondary); border-bottom:1px solid var(--border); font-size:12px; white-space:nowrap; }
+.model-tbl td { padding:9px 10px; border-bottom:1px solid #f0f0f0; }
+.model-tbl tr:last-child td { border-bottom:none; }
+.model-tbl tr.off-row { opacity:.5; }
+.tbl tr.off-row { opacity:.55; }
+/* 企业级表：紧凑小号行 */
+.tbl.compact { font-size:12.5px; }
+.tbl.compact th { padding:7px 12px; font-size:12px; }
+.tbl.compact td { padding:6px 12px; }
+.m-name { display:flex; align-items:center; gap:8px; white-space:nowrap; }
+.m-name .nm { font-weight:500; }
+.cellbox {
+  display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px;
+  border-radius:6px; border:1.5px solid var(--border); cursor:pointer; transition:all .15s;
+  font-size:14px; color:transparent; background:#fff; user-select:none;
+}
+.cellbox:hover { border-color:var(--primary); }
+.cellbox.on { background:var(--primary); border-color:var(--primary); color:#fff; }
+.cellbox.locked { background:#f5f5f5; border-color:#d9d9d9; color:#bfbfbf; cursor:not-allowed; }
+.cellbox.locked:hover { border-color:#d9d9d9; }
+.locked-reason { font-size:11px; color:var(--text-secondary); white-space:nowrap; }
+.locked-reason.warn { color:var(--warning); }
+.capped-tag { font-size:11px; padding:1px 6px; border-radius:4px; background:#fff7e6; color:#d46b08; border:1px solid #ffd591; margin-left:6px; font-weight:400; white-space:nowrap; }
+.switch-lnk { font-size:12px; cursor:pointer; }
+
+/* 开关（企业级状态，小号） */
+.sw2 { display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
+.sw2 .track { width:26px; height:15px; border-radius:8px; background:#d9d9d9; position:relative; transition:background .2s; flex-shrink:0; }
+.sw2 .track::after { content:''; position:absolute; top:2px; left:2px; width:11px; height:11px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.2); transition:left .2s; }
+.sw2.on .track { background:var(--success); }
+.sw2.on .track::after { left:13px; }
+.sw2 .lbl { font-size:12px; color:var(--text-secondary); white-space:nowrap; }
+.sw2.on .lbl { color:var(--success); }
+.sw2.disabled-tip { opacity:.45; cursor:not-allowed; }
+
+/* 部门色点列表 */
+.dept-dots { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.dept-dots .dd { display:inline-flex; align-items:center; gap:4px; font-size:12px; color:var(--text-secondary); padding:2px 8px; border-radius:10px; background:#f5f5f5; }
+.dept-dots .dd i { width:7px; height:7px; border-radius:2px; display:inline-block; }
+.dept-dots .none { font-size:12px; color:var(--text-secondary); }
+.ent-count { font-size:13px; color:var(--text-secondary); }
+.ent-count b { color:var(--text-primary); font-variant-numeric:tabular-nums; }
+.legend-row { display:flex; gap:20px; flex-wrap:wrap; margin-top:12px; font-size:12px; color:var(--text-secondary); }
+.legend-row .li { display:flex; align-items:center; gap:6px; }
+.legend-dot { width:9px; height:9px; border-radius:50%; }
+
+/* Toast */
+.toast { position:fixed; top:76px; left:50%; transform:translateX(-50%); z-index:300; padding:10px 20px; border-radius:8px; background:#fff; box-shadow:var(--shadow-md); font-size:14px; display:flex; align-items:center; gap:8px; animation:pop .2s ease; }
+.toast::before { content:'✓'; color:var(--success); font-weight:700; }
+.toast.toast-info::before { content:'ℹ'; color:var(--primary); }
+.toast.toast-error::before { content:'✕'; color:var(--danger); }
+
+/* 弹框 */
+.modal-mask { display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:200; align-items:flex-start; justify-content:center; padding:60px 20px 30px; }
+.modal-mask.show { display:flex; }
+.modal-box { background:#fff; border-radius:10px; box-shadow:var(--shadow-md); width:860px; max-width:96vw; max-height:calc(100vh - 110px); display:flex; flex-direction:column; animation:pop .2s ease; }
+.modal-head { display:flex; align-items:flex-start; justify-content:space-between; padding:18px 22px 14px; border-bottom:1px solid var(--border); }
+.modal-head h3 { font-size:16px; font-weight:600; }
+.modal-sub { font-size:12px; color:var(--text-secondary); margin-top:4px; }
+.modal-close { cursor:pointer; color:var(--text-secondary); font-size:16px; padding:2px 6px; }
+.modal-close:hover { color:var(--text-primary); }
+.modal-body { padding:16px 22px; overflow-y:auto; }
+.modal-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 22px; border-top:1px solid var(--border); }
+.modal-tip { font-size:12px; color:var(--text-secondary); }
+@keyframes pop { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:none; } }
+
+@media (max-width: 900px) {
+  .main { margin-left:0; }
+  .tbl { display:block; overflow-x:auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- 统一多级部门数据层（全站唯一部门来源，5 个页面共享） -->
+<script src="departments.js"></script>
+
+<!-- 侧边栏（企业工作台 IA，与模型广场一致） -->
+<aside class="sidebar" id="sidebar-root"></aside>
+
+<!-- 顶栏 -->
+<header class="topbar" id="topbar-root"></header>
+
+<!-- 主内容 -->
+<main class="main">
+  <div class="page-head">
+    <div>
+      <h1>模型范围控制</h1>
+      <div class="sub">以多级部门树为主要对象配置可用模型：<b>子部门可用模型不得超出父级</b> · 上级未开通的模型置灰不可勾选 · 上级取消后下级自动同步收紧</div>
+    </div>
+    <button class="btn btn-outline" onclick="openEntModal()">⚙ 企业模型管理</button>
+  </div>
+
+  <!-- 部门模型范围表 -->
+  <div class="table-card">
+    <div class="table-head">
+      <h3 id="deptTableTitle">部门模型范围<span class="hint">多级部门树 · 点击「−/+」折叠子部门，点击部门行展开模型配置 · 色块随所属一级部门</span></h3>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline btn-sm" onclick="expandAllDepts(true)">全部展开部门树</button>
+        <button class="btn btn-outline btn-sm" onclick="expandAllDepts(false)">仅看一级部门</button>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <div class="chip-group">
+        <span class="gk">能力</span>
+        <button class="fchip sel" data-t="" onclick="pickType(this)">全部</button>
+        <button class="fchip" data-t="text" onclick="pickType(this)">文本</button>
+        <button class="fchip" data-t="img" onclick="pickType(this)">图片</button>
+        <button class="fchip" data-t="audio" onclick="pickType(this)">语音</button>
+        <button class="fchip" data-t="video" onclick="pickType(this)">视频</button>
+      </div>
+      <div class="chip-group" style="margin-left:auto">
+        <span class="gk">筛选作用于展开后的模型列表</span>
+      </div>
+    </div>
+    <table class="tbl">
+      <thead><tr>
+        <th style="width:230px">部门</th>
+        <th style="width:200px">已开通模型</th>
+        <th class="cov-cell">开通覆盖（占企业启用模型）</th>
+        <th style="text-align:right">操作</th>
+      </tr></thead>
+      <tbody id="deptBody"></tbody>
+    </table>
+    <div class="legend-row">
+      <span class="li"><span class="legend-dot" style="background:var(--primary)"></span>已勾选 = 部门默认可用</span>
+      <span class="li"><span class="legend-dot" style="background:#d9d9d9"></span>未勾选 = 部门默认不可用</span>
+      <span class="li"><span class="legend-dot" style="background:#f0f0f0;border:1px solid #e0e0e0"></span>置灰行 = 企业级已停用，对所有员工不可见</span>
+    </div>
+  </div>
+</main>
+
+<!-- 企业模型管理弹框 -->
+<div class="modal-mask" id="entModal" onclick="if(event.target===this)closeEntModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h3>企业模型管理</h3>
+        <div class="modal-sub">企业级总开关 · 停用后模型对所有部门及员工不可见，并将此模型在所有部门下置为未授权，需重新配置部门范围</div>
+      </div>
+      <span class="modal-close" onclick="closeEntModal()">✕</span>
+    </div>
+    <div class="modal-body">
+      <div class="ent-count" id="entCount" style="margin-bottom:10px"></div>
+      <table class="tbl compact">
+        <thead><tr>
+          <th style="width:220px">模型</th>
+          <th style="width:70px">能力</th>
+          <th style="width:150px">计费</th>
+          <th>已开通部门</th>
+          <th style="width:130px">企业状态</th>
+        </tr></thead>
+        <tbody id="entBody"></tbody>
+      </table>
+    </div>
+    <div class="modal-foot">
+      <span class="modal-tip">启用 = 企业可用，各部门按主页面范围表进一步开通 · 停用 = 对所有员工不可见，且在所有部门下置为未授权</span>
+      <button class="btn btn-primary" onclick="closeEntModal()">完成</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== 基础 ===== */
+function showToast(msg, type='success') {
+  const t = document.createElement('div');
+  t.className = 'toast' + (type!=='success' ? ' toast-'+type : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2600);
+}
+function navTip(name){ showToast('原型演示：跳转「'+name+'」页面','info'); }
+const fmt = n => n.toLocaleString();
+
+/* ===== 数据（统一多级部门数据层 + 共享模型清单） ===== */
+const typeName = { text:'文本', img:'图片', audio:'语音', video:'视频' };
+const typeCls = { text:'tag-type-text', img:'tag-type-img', audio:'tag-type-audio', video:'tag-type-video' };
+
+/* 部门树：来自 departments.js。
+ * 【层级收敛口径】部门「生效模型」= 本级配置 ∩ 父级生效 ∩ 企业启用，
+ * 由 Dept.getFlat() 直接给出 effectiveModels / modelCeiling / isModelCapped。
+ * 页面一律按「生效值」展示，未生效的配置项不会误导用户。 */
+let deptNodes = Dept.getFlat();
+let nodeMap = {}; deptNodes.forEach(d => nodeMap[d.id] = d);
+const getNode = id => nodeMap[id] || null;
+const nodeChildren = pid => deptNodes.filter(d => d.parentId === pid);
+const nodePath = id => (getNode(id)?.pathNames || []).join(' / ');
+const deptEmpCount = id => (getNode(id)?.emps || []).length;
+
+/* 企业级启用状态：统一持久在 departments.js，停用后所有层级一律不可用 */
+function syncModelState(){
+  const st = Dept.getModelEnabled();
+  models = Dept.MODEL_CATALOG.map(m => ({ ...m, enabled: st[m.name] !== false }));
+}
+let models = [];
+syncModelState();
+const enabledModels = () => models.filter(m => m.enabled);
+const enabledNames = () => enabledModels().map(m => m.name);
+
+/* 折叠状态：默认完整展开多级部门树（DFS 顺序，父子相邻逐层展开），层级不限 */
+let collapsedSet = new Set();
+let openSet = new Set();
+let curType = '';
+
+/* 部门「生效」开通状态（不是配置值） */
+const deptHasModel = (deptId, modelName) => (getNode(deptId)?.effectiveModels || []).includes(modelName);
+/* 某模型在本部门是否可配置：必须在「父级生效模型上界」内 且 企业级已启用 */
+function modelAvail(deptId, modelName){
+  const n = getNode(deptId);
+  if(!n) return { ok:false, reason:'—' };
+  const entOn = enabledNames().includes(modelName);
+  if(!entOn) return { ok:false, reason:'企业级已停用' };
+  const inCeil = (n.modelCeiling || []).includes(modelName);
+  if(!inCeil){
+    const p = n.parentId ? getNode(n.parentId) : null;
+    return { ok:false, reason: p ? `上级「${p.name}」未开通` : '不可配置' };
+  }
+  return { ok:true, reason:'' };
+}
+/* 从统一数据层重载（含生效值重算） */
+function syncNodes(){
+  deptNodes = Dept.getFlat();
+  nodeMap = {}; deptNodes.forEach(d => nodeMap[d.id] = d);
+  syncModelState();
+}
+/* 写入部门模型授权：统一走 Dept.setDeptModels（带子集校验 + 影响面返回） */
+function writeDeptModels(deptId, names){
+  const res = Dept.setDeptModels(deptId, names);
+  if(!res.ok){ showToast(res.error + (res.invalid?.length ? '：'+res.invalid.join('、') : ''), 'error'); return res; }
+  syncNodes();
+  return res;
+}
+
+/* ===== 筛选 ===== */
+function pickType(btn){
+  curType = btn.dataset.t;
+  btn.parentElement.querySelectorAll('.fchip').forEach(c=>c.classList.remove('sel'));
+  btn.classList.add('sel');
+  renderDepts();
+}
+function filteredModels(){ return models.filter(m => !curType || m.type === curType); }
+
+/* ===== 企业级模型表（弹框内） ===== */
+function openEntModal(){
+  renderEntModels();
+  document.getElementById('entModal').classList.add('show');
+}
+function closeEntModal(){
+  document.getElementById('entModal').classList.remove('show');
+  renderDepts(); // 弹框内的开关变更同步回主表
+}
+function renderEntModels(){
+  const onCnt = models.filter(m=>m.enabled).length;
+  document.getElementById('entCount').innerHTML = `已启用 <b>${onCnt}</b> / ${models.length} 个模型 · 「已开通部门」按<b>生效口径</b>统计（子级 ⊆ 父级、企业停用即失效）`;
+  document.getElementById('entBody').innerHTML = models.map((m,i)=>{
+    /* 统计开通了该模型的部门（含各级子部门），按一级部门色点分组展示 */
+    const opened = deptNodes.filter(d => deptHasModel(d.id, m.name));
+    const rootSet = [...new Set(opened.map(d => d.rootIdx))];
+    const dots = rootSet.map(ri=>{
+      const root = deptNodes.find(d => d.lvl === 1 && d.rootIdx === ri);
+      const cnt = opened.filter(d => d.rootIdx === ri).length;
+      return `<span class="dd"><i style="background:${Dept.colorOf(ri)}"></i>${root ? root.name : '一级部门'}·${cnt}个</span>`;
+    }).join('');
+    return `
+    <tr class="${m.enabled?'':'off-row'}">
+      <td><div class="m-name">
+        <span class="nm">${m.name}</span><span class="tag ${typeCls[m.type]}">${typeName[m.type]}</span></div></td>
+      <td>${typeName[m.type]}</td>
+      <td style="font-variant-numeric:tabular-nums">${m.price} ${m.unit}</td>
+      <td><div class="dept-dots">${dots || '<span class="none">—</span>'}</div></td>
+      <td><span class="sw2 ${m.enabled?'on':''}" onclick="toggleModelEnabled(${i})">
+        <span class="track"></span><span class="lbl">${m.enabled?'启用中':'已停用'}</span></span></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ===== 部门表（多级树，主对象） ===== */
+function covBar(pct){
+  return `<div class="cov-flex">
+    <div class="cov-bar-box"><div class="cov-bar" style="width:${Math.min(pct,100)}%"></div></div>
+    <span class="cov-pct">${pct.toFixed(0)}%</span>
+  </div>`;
+}
+/* 判断某部门的祖先链是否被折叠 */
+function isAncestorCollapsed(id){
+  let pid = getNode(id)?.parentId;
+  while(pid){
+    if(collapsedSet.has(pid)) return true;
+    pid = getNode(pid)?.parentId;
+  }
+  return false;
+}
+function toggleTreeFold(id){
+  if(collapsedSet.has(id)) collapsedSet.delete(id); else collapsedSet.add(id);
+  renderDepts();
+}
+function expandAllDepts(open){
+  if(open) collapsedSet.clear();
+  else collapsedSet = new Set(deptNodes.filter(d => d.lvl >= 1 && nodeChildren(d.id).length).map(d => d.id));
+  renderDepts();
+}
+
+function renderDepts(){
+  const enabledTotal = enabledModels().length;
+  const visibleModels = filteredModels();
+  const deptBody = document.getElementById('deptBody');
+  const rows = [];
+  deptNodes.forEach(d=>{
+    if(isAncestorCollapsed(d.id)) return;
+    /* 展示「生效模型」：已按父级/企业级收敛后的真实可用集合 */
+    const onModels = enabledModels().filter(m => deptHasModel(d.id, m.name));
+    /* 可配置上界 = 父级生效模型 ∩ 企业启用（一级部门即企业启用全集） */
+    const ceiling = d.modelCeiling || [];
+    const canSelectAll = visibleModels.some(m=>m.enabled && ceiling.includes(m.name) && !deptHasModel(d.id, m.name));
+    const pct = enabledTotal ? onModels.length/enabledTotal*100 : 0;
+    const brk = Object.keys(typeName).map(t=>{
+      const n = onModels.filter(m=>m.type===t).length;
+      return n ? typeName[t]+n : null;
+    }).filter(Boolean).join(' · ');
+    const hasChild = nodeChildren(d.id).length > 0;
+    const isFolded = collapsedSet.has(d.id);
+    const indent = Math.min(180, (d.lvl - 1) * 20);   // 层级不限：缩进封顶，避免深层部门挤出可视区
+    /* 子部门若配置模型集合 == 父级生效集合，标注「继承上级」 */
+    const parent = d.parentId ? getNode(d.parentId) : null;
+    const inherited = parent && (d.models || []).length === (parent.effectiveModels || []).length
+      && (d.models || []).every(n => (parent.effectiveModels || []).includes(n));
+    /* 配置中存在、但因父级未开通而不生效的项 → 标注「被上级收敛」 */
+    const cappedTag = d.isModelCapped
+      ? `<span class="capped-tag" title="有 ${(d.models||[]).length - d.effectiveModels.length} 个模型因上级未开通而不生效">受上级范围限制</span>`
+      : '';
+    /* 折叠按钮单独拼好，避免模板字符串内再嵌套模板字符串 */
+    const foldHtml = hasChild
+      ? '<span class="tree-fold" title="' + (isFolded ? '展开子部门' : '折叠子部门') + '" onclick="event.stopPropagation();toggleTreeFold(\'' + d.id + '\')">' + (isFolded ? '+' : '−') + '</span>'
+      : '<span style="display:inline-block;width:22px"></span>';
+    const inheritTag = inherited ? '<span class="inherit-tag">继承上级</span>' : '';
+    const inheritNote = inherited ? ' · 当前继承上级范围，勾选后即独立配置' : '';
+    const disInherit = d.parentId ? '' : ' disabled';
+    const disAll = canSelectAll ? '' : ' disabled';
+    rows.push(`
+    <tr class="dept-row ${d.lvl>1?'sub-dept-row':''} ${openSet.has(d.id)?'open':''}" id="deptRow_${d.id}" onclick="toggleDept('${d.id}')">
+      <td style="padding-left:${12 + indent}px">
+        ${foldHtml}
+        <span class="chev">▶</span><span class="dept-name"><span class="sw" style="background:${d.color}"></span>${d.name}
+        <span class="lvl-tag">${d.lvl}级</span>
+        <span class="cnt">${deptEmpCount(d.id)} 人</span>
+        ${inheritTag}${cappedTag}</span>
+        <span class="dept-path-mini">${nodePath(d.id)}</span>
+      </td>
+      <td><div class="dept-models-cell">
+        <div class="big">${onModels.length} / ${enabledTotal}</div>
+        <div class="brk">${brk||'—'}${d.parentId ? ` · 上级可用 ${ceiling.length} 个` : ''}</div>
+      </div></td>
+      <td class="cov-cell">${covBar(pct)}</td>
+      <td class="op-cell"><span class="lnk" onclick="event.stopPropagation();focusDept('${d.id}')">配置模型</span></td>
+    </tr>
+    <tr class="model-wrap ${openSet.has(d.id)?'open':''}" id="modelWrap_${d.id}"><td colspan="4">
+      <div class="model-inner">
+        <div class="model-actions">
+          <span style="margin-right:auto;font-size:12px;color:var(--text-secondary)">${nodePath(d.id)} · ${d.lvl}级部门${d.parentId ? ` · 可配置上界：上级生效的 ${ceiling.length} 个模型（子级不可超出）` : ''}${inheritNote}</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="inheritFromParent('${d.id}')"${disInherit} title="恢复为与上级部门一致的模型范围">恢复继承上级</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="selectAllDeptModels('${d.id}')"${disAll}>全选模型</button>
+        </div>
+        <table class="model-tbl">
+          <thead><tr>
+            <th style="width:220px">模型</th><th>计费</th>
+            <th>企业状态</th><th style="text-align:center">本部门开通</th>
+          </tr></thead>
+          <tbody>
+          ${renderModelRows(d.id, visibleModels)}
+          </tbody>
+        </table>
+      </div>
+    </td></tr>`);
+  });
+  deptBody.innerHTML = rows.join('') || '<tr><td colspan="4" style="text-align:center;padding:30px;color:var(--text-secondary)">暂无部门，请先在「部门管理」中创建</td></tr>';
+}
+function renderModelRows(deptId, list){
+  if(!list.length){
+    return `<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text-secondary)">没有符合筛选条件的模型</td></tr>`;
+  }
+  return list.map(m=>{
+    const i = models.indexOf(m);
+    const on = deptHasModel(deptId, m.name);
+    const av = modelAvail(deptId, m.name);
+    const rowCls = (!m.enabled || !av.ok) ? 'off-row' : '';
+    const boxCls = on ? 'on' : (av.ok ? '' : 'locked');
+    const boxClick = av.ok ? `toggleDeptModel('${deptId}',${i})` : `showToast('${av.reason}，不可开通','error')`;
+    const reason = !av.ok ? `<div class="locked-reason warn">${av.reason}</div>` : '';
+    return `<tr class="${rowCls}">
+      <td><div class="m-name">
+        <span class="nm">${m.name}</span><span class="tag ${typeCls[m.type]}" style="margin-left:2px">${typeName[m.type]}</span></div>${reason}</td>
+      <td style="font-variant-numeric:tabular-nums">${m.price} ${m.unit}</td>
+      <td><span class="switch-lnk" style="color:${m.enabled?'var(--primary)':'var(--text-secondary)'}" onclick="toggleModelEnabled(${i})">${m.enabled?'启用中':'已停用'}</span></td>
+      <td style="text-align:center"><span class="cellbox ${boxCls}" onclick="${boxClick}">✓</span></td>
+    </tr>`;
+  }).join('');
+}
+function toggleDept(id){
+  if(openSet.has(id)) openSet.delete(id); else openSet.add(id);
+  const row = document.getElementById('deptRow_'+id);
+  const wrap = document.getElementById('modelWrap_'+id);
+  if(row) row.classList.toggle('open');
+  if(wrap) wrap.classList.toggle('open');
+}
+function focusDept(id){
+  if(!openSet.has(id)) toggleDept(id);
+  const row = document.getElementById('deptRow_'+id);
+  if(row){
+    row.scrollIntoView({behavior:'smooth', block:'center'});
+    row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash');
+  }
+}
+
+/* ===== 部门 × 模型勾选（统一走 Dept.setDeptModels，子级 ⊆ 父级） ===== */
+/* 影响面提示：父级取消模型后，哪些后代自动失去该模型 */
+function showImpact(res, leadMsg){
+  const lost = (res.changes || []).filter(c => c.lostModels && c.lostModels.length);
+  const msg = leadMsg + (lost.length
+    ? `；已同步收紧 ${lost.length} 个下级部门（${lost.slice(0,3).map(c=>c.name).join('、')}${lost.length>3?' 等':''}）`
+    : '');
+  showToast(msg);
+}
+function selectAllDeptModels(deptId){
+  const d = getNode(deptId);
+  const ceiling = d.modelCeiling || [];
+  const pending = filteredModels().filter(m=>m.enabled && ceiling.includes(m.name) && !deptHasModel(deptId, m.name));
+  if(!pending.length){ showToast('当前筛选下没有可新增开通的模型（不可超出上级范围）','info'); return; }
+  const names = [...new Set([...(d.effectiveModels||[]), ...pending.map(m=>m.name)])];
+  const res = writeDeptModels(deptId, names);
+  if(!res.ok) return;
+  renderDepts(); renderEntModels();
+  showToast(`已为「${d.name}」开通 ${pending.length} 个模型（均在上级允许范围内）`);
+}
+function toggleDeptModel(deptId, mi){
+  const m = models[mi];
+  const d = getNode(deptId);
+  const av = modelAvail(deptId, m.name);
+  if(!m.enabled){ showToast('「'+m.name+'」企业级已停用，先启用再配置范围','error'); return; }
+  if(!av.ok){ showToast(av.reason + '，子部门不可开通','error'); return; }
+  /* 以「生效集合」为基准增删，避免把已被上级收敛的旧配置重新写回 */
+  const names = [...(d.effectiveModels||[])];
+  const idx = names.indexOf(m.name);
+  if(idx>=0) names.splice(idx,1); else names.push(m.name);
+  const res = writeDeptModels(deptId, names);
+  if(!res.ok) return;
+  renderDepts(); renderEntModels();
+  showImpact(res, idx>=0
+    ? `「${d.name}」默认不再可用「${m.name}」`
+    : `「${d.name}」默认已可用「${m.name}」`);
+}
+/* 子部门恢复为继承上级：复制「父级生效模型」（而非父级原始配置，避免越权） */
+function inheritFromParent(deptId){
+  const d = getNode(deptId);
+  if(!d || !d.parentId) return;
+  const parent = getNode(d.parentId);
+  const res = writeDeptModels(deptId, [...(parent.effectiveModels||[])]);
+  if(!res.ok) return;
+  renderDepts();
+  showToast(`「${d.name}」已恢复继承上级「${parent.name}」的生效模型范围`);
+}
+/* 企业级启停：统一持久化到 departments.js；停用 → 所有层级该模型失效 */
+function toggleModelEnabled(i){
+  const m = models[i];
+  const next = !m.enabled;
+  const affectedCnt = deptNodes.filter(d => (d.effectiveModels||[]).includes(m.name)).length;
+  if(!next && affectedCnt > 0 &&
+     !confirm(`企业级停用「${m.name}」后，当前有 ${affectedCnt} 个部门正在使用该模型，将全部失效且需重新配置。\n确认停用吗？`)) return;
+  const res = Dept.setModelEnabledState(m.name, next);
+  if(!res.ok){ showToast(res.error,'error'); return; }
+  syncNodes();
+  renderDepts(); renderEntModels();
+  showToast(next
+    ? `已启用「${m.name}」，请按多级部门树逐级重新开通（子级不可超出父级）`
+    : `已停用「${m.name}」，全企业 ${affectedCnt} 个部门下均已失效`);
+}
+
+/* 跨标签页同步：部门管理 / 企业模型状态改动后本页自动刷新 */
+window.addEventListener('storage', function(e){
+  if(e.key === Dept.STORAGE_KEY || e.key === Dept.MODEL_STATE_KEY){ syncNodes(); renderDepts(); renderEntModels(); }
+});
+
+/* 初始化 */
+renderDepts();
+</script>
+<script src="topbar.js"></script>
+<script>renderTopbar('scope');</script>
+<script src="sidebar.js"></script>
+<script>renderSidebar('scope');</script>
+
+<!-- ===== 原型说明（yxj-原型标注注入：仅原型评审/开发对接用，非产品功能） ===== -->
+<style>
+/* 原型说明：悬浮按钮 + 右侧抽屉 */
+.proto-note-btn { position:fixed; right:24px; bottom:24px; z-index:9000; display:inline-flex; align-items:center; gap:6px; padding:10px 18px; border:none; border-radius:24px; background:var(--primary, #1677ff); color:#fff; font-size:14px; font-weight:600; font-family:inherit; cursor:pointer; box-shadow:0 4px 14px rgba(22,119,255,0.35); transition:all .15s; }
+.proto-note-btn:hover { filter:brightness(0.92); transform:translateY(-1px); }
+.drawer-mask { position:fixed; inset:0; z-index:9010; background:rgba(0,0,0,0.35); opacity:0; pointer-events:none; transition:opacity .25s; }
+.drawer-mask.open { opacity:1; pointer-events:auto; }
+.proto-drawer { position:fixed; top:0; right:0; bottom:0; z-index:9020; width:420px; max-width:90vw; background:#fff; box-shadow:-4px 0 16px rgba(0,0,0,0.1); transform:translateX(100%); transition:transform .25s ease; display:flex; flex-direction:column; font-family:inherit; }
+.proto-drawer.open { transform:translateX(0); }
+.pd-head { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid #f0f0f0; flex-shrink:0; }
+.pd-title { font-size:15px; font-weight:600; color:rgba(0,0,0,0.88); }
+.pd-close { border:none; background:none; font-size:16px; color:rgba(0,0,0,0.45); cursor:pointer; padding:4px 8px; border-radius:6px; }
+.pd-close:hover { background:#f5f5f5; color:rgba(0,0,0,0.88); }
+.pd-body { flex:1; overflow-y:auto; padding:16px 20px; }
+.pd-note { border:1px dashed var(--primary, #1677ff); background:var(--primary-light, #e6f4ff); border-radius:6px; padding:10px 12px; font-size:12px; line-height:1.7; color:rgba(0,0,0,0.88); margin-bottom:12px; }
+.pd-note .at { display:flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--primary, #1677ff); margin-bottom:6px; }
+.pd-note .at::before { content:'💬'; }
+.pd-note .m { font-weight:600; margin:4px 0 2px; }
+.pd-note ul { margin:0; padding-left:16px; }
+.pd-note.warn { border-color:var(--warning, #faad14); background:#fffbe6; }
+.pd-note.warn .at { color:#d46b08; }
+</style>
+<button class="proto-note-btn" onclick="protoNoteOpen()">📖 原型说明</button>
+<div class="drawer-mask" id="protoNoteMask" onclick="protoNoteClose()"></div>
+<aside class="proto-drawer" id="protoNoteDrawer">
+  <div class="pd-head">
+    <span class="pd-title">原型说明 · 模型范围控制（企业端）</span>
+    <button class="pd-close" onclick="protoNoteClose()">✕</button>
+  </div>
+  <div class="pd-body">
+    <div class="pd-note">
+      <div class="at">模型来源说明</div>
+      <ul>
+        <li>此处可配置的模型均为<strong>应用端模型</strong>（面向工作台应用/智能体对话等应用场景接入的模型），不含 API 端模型。</li>
+        <li>模型清单由平台统一上架（运营后台「模型管理」），企业侧只能控制启用范围，不能新增/删除模型本身。</li>
+      </ul>
+    </div>
+    <div class="pd-note">
+      <div class="at">多级部门树（与部门管理联动）</div>
+      <ul>
+        <li>部门清单统一读取 <code>departments.js</code>（全站唯一部门来源），与「部门管理」页的组织架构树完全一致，<b>层级不限</b>；部门行按<b>树形深度优先顺序</b>渲染，父部门紧跟其所有子部门、一层一层展开，层级缩进与所属一级部门色块一一对应；在部门管理中新建 / 重命名 / 调整上级 / 解散部门后，本页自动同步。</li>
+        <li>部门行按层级缩进，显示「N级」标签、所属一级部门色块与完整层级路径；点击「−/+」折叠 / 展开子部门，也可一键「全部展开部门树 / 仅看一级部门」。</li>
+        <li>筛选栏与弹窗中的部门下拉使用全站共用组件 <code>departments.js</code> 的树形选择器：可展开节点左侧提供带边框的展开/收起按钮，点击切换下级部门显示，无下级的节点不显示该按钮。</li>
+        <li>新建子部门时默认继承上级部门的可用模型范围，行内标注「<b>继承上级</b>」；可单独勾选调整，调整后即变为该部门独立配置。展开模型清单后点「恢复继承上级」可放弃自定义、回到与上级一致。</li>
+      </ul>
+    </div>
+    <div class="pd-note warn">
+      <div class="at">层级权限收敛：子部门可用模型 ⊆ 父级</div>
+      <ul>
+        <li><b>三层约束</b>：企业级总开关 &gt; 上级部门生效范围 &gt; 本部门配置。任一层的收紧都会自动传递到所有下级，下级永远不会获得上级没有的模型。</li>
+        <li><b>生效模型</b> = 本级配置 ∩ 父级生效模型 ∩ 企业启用模型；部门行「已开通模型」与覆盖率一律按<b>生效值</b>展示，配置中被上级收敛的项会标注「受上级范围限制」。</li>
+        <li><b>置灰不可勾选</b>：父级未开通 → 标注「上级「X」未开通」并锁定；企业级停用 → 整行置灰。展开区顶部显示本部门的「可配置上界」（上级生效模型数）。</li>
+        <li><b>上级收紧自动级联</b>：取消父级某模型后，所有后代立即自动失去该模型（交集天然传递，无需批量改写），toast 会提示受影响的下级部门数量；企业级停用同理，且需二次确认。</li>
+        <li><b>上级放宽不自动放开</b>：下级被收敛掉的模型不会自动恢复，需管理员重新勾选；「恢复继承上级」一键把下级配置对齐为父级<b>生效</b>范围。</li>
+        <li>数据层 <code>Dept.setDeptModels</code> 带子集校验（越权直接拒绝），<code>Dept.save()</code> 兜底归一化，三道闸保证存储中恒无越权配置。</li>
+      </ul>
+    </div>
+    <div class="pd-note">
+      <div class="at">两级控制逻辑</div>
+      <ul>
+        <li><strong>企业级（总开关）</strong>：页头「⚙ 企业模型管理」弹框内配置，状态统一持久化。停用后模型对全企业所有部门及员工不可见，并清空所有层级部门下的授权；恢复启用后需按多级部门树逐级重新开通。</li>
+        <li><strong>部门级（范围）</strong>：主页面按多级部门树展开任一部门勾选。<strong>子部门可配置范围 = 父级生效模型 ∩ 企业启用</strong>；一级部门上界即企业启用全集。</li>
+        <li>部门级勾选仅在企业级启用状态下生效；企业级停用或父级未开通的模型行置灰，不可勾选。</li>
+      </ul>
+    </div>
+    <div class="pd-note">
+      <div class="at">口径与边界</div>
+      <ul>
+        <li>「开通覆盖」= 该部门已开通模型数 ÷ 企业启用模型总数；企业模型管理弹框中「已开通部门」按一级部门归并统计，标注该一级部门下共多少个层级部门开通。</li>
+        <li>切换能力筛选仅更新展开后的模型列表。</li>
+        <li>「全选模型」立即为当前部门开通筛选命中的企业已启用模型。能力筛选为「全部」时，可一键开通企业已启用的所有模型。</li>
+        <li>计费按积分体系执行，切换启用状态不影响已产生的用量结算。</li>
+      </ul>
+    </div>
+  </div>
+</aside>
+<script>
+function protoNoteOpen(){
+  document.getElementById('protoNoteDrawer').classList.add('open');
+  document.getElementById('protoNoteMask').classList.add('open');
+}
+function protoNoteClose(){
+  document.getElementById('protoNoteDrawer').classList.remove('open');
+  document.getElementById('protoNoteMask').classList.remove('open');
+}
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') protoNoteClose(); });
+</script>
+<!-- ===== 原型说明 END ===== -->
+</body>
+</html>

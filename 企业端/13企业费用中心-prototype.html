@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业工作台 · 费用中心</title>
+<link rel="stylesheet" href="nav.css">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/dayjs@1/dayjs.min.js"></script>
+<script src="https://unpkg.com/antd@5/dist/antd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  --primary: #1677ff;
+  --primary-hover: #4096ff;
+  --primary-light: #e6f4ff;
+  --success: #52c41a;
+  --warning: #faad14;
+  --danger: #ff4d4f;
+  --bg-base: #f5f7fa;
+  --bg-card: #ffffff;
+  --text-primary: rgba(0,0,0,0.88);
+  --text-secondary: rgba(0,0,0,0.45);
+  --border: #e8e8e8;
+  --radius: 8px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.06),0 1px 3px rgba(0,0,0,0.1);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --font: -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --sidebar-width: 232px;
+  --header-height: 56px;
+  --consume: #91caff;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:var(--font); background:var(--bg-base); color:var(--text-primary); font-size:14px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* 侧边栏/顶栏样式见公共 nav.css（全站统一，配合 sidebar.js / topbar.js） */
+
+/* ===== 主区 ===== */
+.main { margin-left:var(--sidebar-width); padding:calc(var(--header-height) + 20px) 24px 32px; }
+.page-head { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:12px; }
+.page-head h1 { font-size:20px; font-weight:600; }
+.page-head .sub { font-size:13px; color:var(--text-secondary); margin-top:2px; }
+.btn { display:inline-flex; align-items:center; gap:6px; padding:8px 18px; border-radius:6px; font-size:14px; cursor:pointer; border:1px solid transparent; transition:all .2s; font-family:var(--font); background:#fff; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-hover); }
+.btn-outline { border-color:var(--border); }
+.btn-outline:hover { color:var(--primary); border-color:var(--primary); }
+.btn-sm { padding:4px 12px; font-size:13px; }
+
+/* ===== 指标卡 ===== */
+.stat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:16px; }
+.stat-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:16px 20px; box-shadow:var(--shadow-sm); }
+.stat-card .label { font-size:12px; color:var(--text-secondary); display:flex; align-items:center; gap:6px; }
+.stat-card .label i { width:8px; height:8px; border-radius:2px; flex-shrink:0; }
+.stat-card .value { font-size:24px; font-weight:700; margin:6px 0 2px; }
+.stat-card .value small { font-size:12px; font-weight:400; color:var(--text-secondary); margin-left:2px; }
+.stat-card .sub { font-size:12px; color:var(--text-secondary); }
+
+/* ===== Tabs（与政府监管端一致） ===== */
+.tabs-card { background:var(--bg-card); border-radius:var(--radius); box-shadow:var(--shadow-sm); }
+.tabs-bar { display:flex; border-bottom:1px solid var(--border); padding:0 20px; }
+.tab-btn {
+  padding:14px 4px; margin-right:32px; cursor:pointer; font-size:14px; color:var(--text-secondary);
+  border-bottom:2px solid transparent; transition:all .15s; display:flex; align-items:center; gap:6px;
+  background:none; border-top:none; border-left:none; border-right:none; font-family:var(--font);
+}
+.tab-btn:hover { color:var(--primary); }
+.tab-btn.active { color:var(--primary); border-bottom-color:var(--primary); font-weight:500; }
+.tab-pane { display:none; padding:20px; }
+.tab-pane.active { display:block; }
+
+/* ===== 筛选行 ===== */
+.filter-row { display:flex; gap:12px; margin-bottom:16px; flex-wrap:wrap; align-items:center; }
+.filter-row select, .filter-row input[type=text] {
+  padding:7px 10px; border:1px solid var(--border); border-radius:6px; font-size:13px;
+  font-family:var(--font); background:#fff; outline:none; cursor:pointer;
+}
+.filter-row input[type=text] { cursor:text; width:180px; }
+/* 部门筛选：多级路径较长，限定宽度避免撑破筛选行 */
+#usageDept { min-width:170px; max-width:260px; }
+.filter-row select:focus, .filter-row input:focus { border-color:var(--primary); }
+.filter-count { font-size:12px; color:var(--text-secondary); margin-left:auto; }
+
+/* ===== 表格 ===== */
+.tbl { width:100%; border-collapse:collapse; font-size:13px; }
+.tbl th { text-align:left; padding:10px 12px; background:#fafafa; font-weight:500; color:var(--text-secondary); border-bottom:1px solid var(--border); white-space:nowrap; }
+.tbl td { padding:12px; border-bottom:1px solid #f0f0f0; vertical-align:middle; }
+.tbl tbody tr:hover { background:var(--primary-light); }
+.num-cell { font-variant-numeric:tabular-nums; text-align:right; }
+.rec-id { font-family:'SFMono-Regular',Consolas,monospace; font-size:12px; color:var(--text-secondary); white-space:nowrap; }
+.tag { display:inline-flex; align-items:center; padding:2px 10px; border-radius:4px; font-size:12px; white-space:nowrap; }
+.tag-pending { background:#fff7e6; color:#d46b08; }
+.tag-done { background:#f6ffed; color:#389e0d; }
+.tag-rejected { background:#fff1f0; color:var(--danger); }
+.tag-progress { background:var(--primary-light); color:var(--primary); }
+.tag-api { background:#f9f0ff; color:#722ed1; }
+.op-cell { white-space:nowrap; }
+.op-cell .lnk { color:var(--primary); cursor:pointer; margin-right:14px; font-size:13px; }
+.op-cell .lnk:hover { text-decoration:underline; }
+.op-cell .lnk.warn { color:#d46b08; }
+.reject-reason { font-size:12px; color:var(--danger); margin-top:2px; }
+
+/* ===== 分页（ant-design Pagination 组件样式，同「运营后台-运营企业管理」） ===== */
+.pager { display:flex; justify-content:flex-end; padding-top:16px; }
+.pg-total { color:rgba(0,0,0,0.45); font-size:13px; font-variant-numeric:tabular-nums; margin-right:16px; white-space:nowrap; align-self:center; }
+.antPager { display:flex; align-items:center; margin:0; padding:0; list-style:none; }
+.antPager li { display:inline-flex; align-items:center; justify-content:center; margin-right:8px; }
+.antPager li:last-child { margin-right:0; }
+.antPager .ant-pagination-item {
+  min-width:32px; height:32px; padding:0 6px; border:1px solid #d9d9d9; border-radius:6px;
+  background:#fff; color:rgba(0,0,0,0.88); font-size:14px; cursor:pointer;
+  transition:border-color .2s, color .2s; user-select:none;
+}
+.antPager .ant-pagination-item a { display:block; width:100%; line-height:30px; text-align:center; text-decoration:none; color:inherit; font-family:var(--font); }
+.antPager .ant-pagination-item:not(.ant-pagination-item-active):hover { border-color:var(--primary); color:var(--primary); }
+.antPager .ant-pagination-item-active { background:var(--primary); border-color:var(--primary); }
+.antPager .ant-pagination-item-active a { color:#fff; }
+.antPager .ant-pagination-prev,
+.antPager .ant-pagination-next { width:32px; height:32px; }
+.antPager .ant-pagination-prev .ant-pagination-item-link,
+.antPager .ant-pagination-next .ant-pagination-item-link {
+  display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0;
+  border:1px solid #d9d9d9; border-radius:6px; background:#fff; color:rgba(0,0,0,0.88);
+  cursor:pointer; transition:border-color .2s, color .2s; font-family:var(--font);
+}
+.antPager .ant-pagination-prev:not(.ant-pagination-disabled):hover .ant-pagination-item-link,
+.antPager .ant-pagination-next:not(.ant-pagination-disabled):hover .ant-pagination-item-link { border-color:var(--primary); color:var(--primary); }
+.antPager .ant-pagination-prev.ant-pagination-disabled .ant-pagination-item-link,
+.antPager .ant-pagination-next.ant-pagination-disabled .ant-pagination-item-link {
+  color:rgba(0,0,0,0.25); cursor:not-allowed;
+}
+.antPager .ant-pagination-jump-prev,
+.antPager .ant-pagination-jump-next {
+  width:32px; height:32px; color:rgba(0,0,0,0.25); font-size:13px; letter-spacing:2px;
+  cursor:pointer; user-select:none; transition:color .2s;
+}
+.antPager .ant-pagination-jump-prev:hover,
+.antPager .ant-pagination-jump-next:hover { color:var(--primary); }
+.antPager .ant-pagination-options { margin-left:4px; }
+.antPager .ant-pagination-size-changer {
+  height:32px; border:1px solid #d9d9d9; border-radius:6px; background:#fff;
+  color:rgba(0,0,0,0.88); font-size:14px; font-family:var(--font);
+  padding:0 6px 0 10px; cursor:pointer; outline:none; transition:border-color .2s;
+}
+.antPager .ant-pagination-size-changer:hover,
+.antPager .ant-pagination-size-changer:focus { border-color:var(--primary); }
+
+/* ===== 弹窗 ===== */
+.modal-mask { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:200; align-items:center; justify-content:center; }
+.modal-mask.open { display:flex; }
+.modal { background:#fff; border-radius:12px; width:480px; max-width:94vw; max-height:88vh; overflow:auto; box-shadow:0 12px 48px rgba(0,0,0,0.2); animation:pop .2s ease; }
+@keyframes pop { from { transform:scale(.95); opacity:0; } to { transform:scale(1); opacity:1; } }
+.modal-head { display:flex; align-items:center; justify-content:space-between; padding:20px 24px 0; }
+.modal-head h3 { font-size:17px; }
+.modal-close { cursor:pointer; font-size:18px; color:var(--text-secondary); background:none; border:none; padding:4px; }
+.modal-body { padding:18px 24px 24px; }
+.form-item { margin-bottom:16px; }
+.form-item label { display:block; font-size:13px; margin-bottom:6px; }
+.form-item label .req { color:var(--danger); margin-right:2px; }
+.form-item input, .form-item select { width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:6px; font-size:14px; font-family:var(--font); outline:none; transition:border .2s; background:#fff; }
+.form-item input:focus, .form-item select:focus { border-color:var(--primary); }
+.form-item .err { display:none; font-size:12px; color:var(--danger); margin-top:4px; }
+.form-item.invalid input, .form-item.invalid select { border-color:var(--danger); }
+.form-item.invalid .err { display:block; }
+.form-hint { font-size:12px; color:var(--text-secondary); margin-top:4px; }
+.account-box { background:var(--bg-base); border-radius:8px; padding:14px 16px; margin-bottom:16px; font-size:13px; }
+.account-box .row { display:flex; justify-content:space-between; padding:3px 0; }
+.account-box .row .k { color:var(--text-secondary); }
+.account-box .row .v { font-weight:500; }
+/* 「已驳回 → 重新上传」提示条：重新上传不新增记录、记录 ID 不变 */
+.resubmit-note { display:none; background:#fff7e6; border:1px solid #ffd591; border-radius:8px; padding:12px 14px; margin-bottom:16px; font-size:12px; line-height:1.7; color:var(--text-primary); }
+.resubmit-note .rn-title { font-size:13px; color:#d46b08; font-weight:500; }
+.resubmit-note .rn-id { font-family:'SFMono-Regular',Consolas,monospace; font-weight:600; }
+.resubmit-note .rn-reason { color:#d46b08; }
+.resubmit-note .rn-flow { color:var(--text-secondary); }
+.upload-box { border:1px dashed var(--border); border-radius:8px; padding:16px; text-align:center; cursor:pointer; transition:border .2s; }
+.upload-box:hover { border-color:var(--primary); }
+.upload-box.has-file { border-style:solid; border-color:var(--success); background:#f6ffed; }
+.upload-box .u-icon { font-size:20px; margin-bottom:4px; }
+.upload-box .u-text { font-size:13px; color:var(--text-secondary); }
+.upload-box.has-file .u-text { color:#389e0d; }
+.modal-footer { display:flex; gap:12px; margin-top:8px; }
+.modal-footer .btn { flex:1; justify-content:center; }
+.readonly-field { background:var(--bg-base); border-radius:6px; padding:9px 12px; font-size:14px; }
+
+/* Toast */
+.toast { position:fixed; top:76px; left:50%; transform:translateX(-50%); z-index:300; padding:10px 20px; border-radius:8px; background:#fff; box-shadow:var(--shadow-md); font-size:14px; display:flex; align-items:center; gap:8px; animation:pop .2s ease; }
+.toast::before { content:'✓'; color:var(--success); font-weight:700; }
+.toast.toast-error::before { content:'✕'; color:var(--danger); }
+.toast.toast-info::before { content:'ℹ'; color:var(--primary); }
+
+@media (max-width: 900px) {
+  .main { margin-left:0; }
+  .stat-grid { grid-template-columns:repeat(2,1fr); }
+  .tbl { display:block; overflow-x:auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- 统一多级部门数据层：部门筛选下拉与匹配逻辑全站共用 -->
+<script src="departments.js"></script>
+
+<!-- 侧边栏（企业工作台 IA，与模型广场/额度管理一致） -->
+<aside class="sidebar" id="sidebar-root"></aside>
+
+<!-- 顶栏 -->
+<header class="topbar" id="topbar-root"></header>
+
+<!-- 主内容 -->
+<main class="main">
+  <div class="page-head">
+    <div>
+      <h1>费用中心</h1>
+      <div class="sub">充值、消耗明细与账单 · 所有数字与政府端汇总口径同源可对账</div>
+    </div>
+    <button class="btn btn-primary" onclick="openRechargeModal()">💎 发起充值</button>
+  </div>
+
+  <!-- 指标卡 -->
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="label"><i style="background:var(--primary)"></i>企业余额</div>
+      <div class="value num">128,460<small>积分</small></div>
+      <div class="sub num">约合 ¥12,846.00</div>
+    </div>
+    <div class="stat-card">
+      <div class="label"><i style="background:#0958d9"></i>累计充值（已入账）</div>
+      <div class="value num">200,000<small>积分</small></div>
+      <div class="sub num">约合 ¥20,000.00</div>
+    </div>
+    <div class="stat-card">
+      <div class="label"><i style="background:var(--consume)"></i>累计消耗</div>
+      <div class="value num">71,540<small>积分</small></div>
+      <div class="sub num">应用 52,797 · API 18,743</div>
+    </div>
+    <div class="stat-card">
+      <div class="label"><i style="background:var(--warning)"></i>预计可用天数</div>
+      <div class="value num" id="runwayDaysValue">45<small>天</small></div>
+      <div class="sub">按近7日日均消耗估算</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs-card">
+    <div class="tabs-bar">
+      <button class="tab-btn active" data-tab="recharge" onclick="switchTab(this)">余额与充值</button>
+      <button class="tab-btn" data-tab="usage" onclick="switchTab(this)">消耗明细</button>
+      <button class="tab-btn" data-tab="bill" onclick="switchTab(this)">账单</button>
+    </div>
+
+    <!-- Tab1 余额与充值 -->
+    <div class="tab-pane active" id="pane-recharge">
+      <table class="tbl">
+        <thead><tr>
+          <th>充值记录ID</th><th>提交时间</th><th>充值金额</th><th>换算积分</th><th>状态</th><th style="text-align:right">操作</th>
+        </tr></thead>
+        <tbody id="rechargeBody"></tbody>
+      </table>
+      <!-- 分页（ant-design Pagination 组件） -->
+      <div class="pager" id="rechargePager">
+        <span class="pg-total" id="rechargePgTotal"></span>
+        <ul class="antPager" id="rechargeAntPager"></ul>
+      </div>
+    </div>
+
+    <!-- Tab2 消耗明细 -->
+    <div class="tab-pane" id="pane-usage">
+      <div class="filter-row">
+        <input type="text" id="usageSearch" placeholder="搜索成员姓名" oninput="renderUsage()">
+        <select id="usageChannel" onchange="renderUsage()">
+          <option value="">全部产品</option><option value="app">应用端</option><option value="api">API 端</option>
+        </select>
+        <select id="usageDept" onchange="renderUsage()" title="支持选择任意层级部门；选父级自动包含所有下级子部门" data-dept-picker data-dp-mode="path" data-dp-placeholder="全部部门" data-dp-width="340"></select>
+        <select id="usageType" onchange="renderUsage()">
+          <option value="">全部功能类型</option>
+          <option>AI文本</option><option>AI图片</option><option>AI语音</option><option>AI视频</option><option>AI短剧</option>
+        </select>
+        <div id="usageRangePicker"></div>
+        <button class="btn btn-outline btn-sm" onclick="exportUsage()">导出</button>
+        <span class="filter-count" id="usageCount"></span>
+      </div>
+      <table class="tbl">
+        <thead><tr>
+          <th>时间</th><th>渠道</th><th>成员</th><th>部门</th><th>功能类型</th><th>模型</th><th>结算方式</th><th style="text-align:right">消耗积分</th><th>记录ID</th>
+        </tr></thead>
+        <tbody id="usageBody"></tbody>
+      </table>
+      <!-- 分页（ant-design Pagination 组件） -->
+      <div class="pager" id="usagePager">
+        <span class="pg-total" id="usagePgTotal"></span>
+        <ul class="antPager" id="usageAntPager"></ul>
+      </div>
+      <div style="font-size:12px;color:var(--text-secondary);margin-top:10px">仅展示近期明细，完整历史请见「账单」Tab 的月度汇总</div>
+    </div>
+
+    <!-- Tab3 账单 -->
+    <div class="tab-pane" id="pane-bill">
+      <table class="tbl">
+        <thead><tr id="billHead">
+          <th>账期</th><th style="text-align:right">充值合计（积分）</th><th style="text-align:right">应用端消耗</th><th style="text-align:right">API 端消耗</th><th style="text-align:right">消耗合计</th><th>账单状态</th><th style="text-align:right">操作</th>
+        </tr></thead>
+        <tbody id="billBody"></tbody>
+      </table>
+      <!-- 分页（ant-design Pagination 组件） -->
+      <div class="pager" id="billPager">
+        <span class="pg-total" id="billPgTotal"></span>
+        <ul class="antPager" id="billAntPager"></ul>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- 发起充值弹窗 -->
+<div class="modal-mask" id="rechargeModal" onclick="maskClose(event,'rechargeModal')">
+  <div class="modal">
+    <div class="modal-head"><h3 id="rechargeModalTitle">发起充值</h3><button class="modal-close" onclick="closeModal('rechargeModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="resubmit-note" id="resubmitNote">
+        <div class="rn-title">本次为「重新上传凭证」，记录 ID <span class="rn-id" id="resubmitNoteId"></span> 保持不变，不新增记录</div>
+        <div class="rn-reason" id="resubmitNoteReason"></div>
+        <div class="rn-flow">该记录状态将由「已驳回」回到「待确认」；提交时间刷新为本次提交时间，金额可按实际情况修改。</div>
+      </div>
+      <div class="form-item" id="f-amount">
+        <label><span class="req">*</span>充值金额（元）</label>
+        <input type="number" id="rechargeAmount" min="1" step="0.01" placeholder="如：500" oninput="updateRechargePoints()">
+        <div class="form-hint">按 1元 = 10积分 换算，到账后 <b class="num" id="rechargePointsPreview">0</b> 积分</div>
+        <div class="err">请输入有效的充值金额</div>
+      </div>
+      <div class="account-box">
+        <div class="row"><span class="k">收款户名</span><span class="v">上海海纳数创科技有限公司</span></div>
+        <div class="row"><span class="k">开户银行</span><span class="v">上海农村商业银行股份有限公司海纳小镇支行</span></div>
+        <div class="row"><span class="k">银行账号</span><span class="v num">5013 1001 1063 0555 0</span></div>
+      </div>
+      <div class="form-item" id="f-file">
+        <label><span class="req">*</span>上传转账凭证</label>
+        <div class="upload-box" id="uploadBox" onclick="mockUpload()">
+          <div class="u-icon">📎</div>
+          <div class="u-text" id="uploadText">点击选择转账截图或回单（模拟上传）</div>
+        </div>
+        <div class="err">请上传转账凭证</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('rechargeModal')">取消</button>
+        <button class="btn btn-primary" onclick="submitRecharge()">提交，等待确认</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+/* ===== Toast / 弹窗基础 ===== */
+function showToast(msg, type='success') {
+  const t = document.createElement('div');
+  t.className = 'toast' + (type!=='success' ? ' toast-'+type : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2600);
+}
+function navTip(name){ showToast('原型演示：跳转「'+name+'」页面','info'); }
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function maskClose(e,id){ if(e.target.classList.contains('modal-mask')) closeModal(id); }
+const fmt = n => n.toLocaleString('zh-CN', { maximumFractionDigits:2 });
+
+/* ===== Tabs ===== */
+function switchTab(btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('pane-'+btn.dataset.tab).classList.add('active');
+}
+function switchTabByName(name){
+  const btn = document.querySelector('.tab-btn[data-tab="'+name+'"]');
+  if(btn) switchTab(btn);
+}
+
+/* ===== 分页（ant-design Pagination，三个 Tab 各自独立状态） ===== */
+const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
+const PAGER_ARROW_L = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 1.5 3 6l4.5 4.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PAGER_ARROW_R = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 1.5 9 6l-4.5 4.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const rechargePg = { page:1, size:10, pages:1, total:0 };
+const usagePg    = { page:1, size:10, pages:1, total:0 };
+const billPg     = { page:1, size:10, pages:1, total:0 };
+
+/* 全量行 → 更新状态并返回当前页切片 */
+function slicePage(st, rows, keepPage){
+  st.total = rows.length;
+  if(!keepPage) st.page = 1;
+  st.pages = Math.max(1, Math.ceil(rows.length / st.size));
+  if(st.page > st.pages) st.page = st.pages;
+  return rows.slice((st.page-1)*st.size, st.page*st.size);
+}
+/* 生成页码序列：保留首末 2 页与当前页前后 1 页，中间用省略跳转填充 */
+function pagerSeq(cur, pages){
+  if(pages <= 7) return Array.from({length: pages}, (_, i)=>({ t:'n', v:i+1 }));
+  const keep = new Set([1, 2, pages-1, pages, cur-1, cur, cur+1]);
+  const nums = [];
+  for(let i=1; i<=pages; i++){ if(keep.has(i)) nums.push(i); }
+  const out = [];
+  let last = 0;
+  nums.forEach(n=>{
+    if(n - last > 1){
+      if(n - last === 2) out.push({ t:'n', v:n-1 });
+      else out.push({ t:'j', dir: n <= cur ? -5 : 5 });
+    }
+    out.push({ t:'n', v:n });
+    last = n;
+  });
+  return out;
+}
+function renderPagerUI(st, ulId, totalId, sizeSelId){
+  const ul = document.getElementById(ulId);
+  if(!ul) return;
+  const totalEl = document.getElementById(totalId);
+  if(totalEl){
+    totalEl.textContent = st.total === 0
+      ? '共 0 条'
+      : '第 '+((st.page-1)*st.size+1)+'–'+Math.min(st.page*st.size, st.total)+' 条，共 '+st.total+' 条';
+  }
+  const cur = st.page, pages = st.pages;
+  const prevDisabled = cur <= 1, nextDisabled = cur >= pages;
+  let h = '';
+  h += '<li title="上一页" class="ant-pagination-prev'+(prevDisabled?' ant-pagination-disabled':'')+'" data-nav="prev">'
+     + '<button class="ant-pagination-item-link" type="button" tabindex="-1"'+(prevDisabled?' disabled':'')+'>'+PAGER_ARROW_L+'</button></li>';
+  pagerSeq(cur, pages).forEach(it=>{
+    if(it.t === 'n'){
+      const active = it.v === cur ? ' ant-pagination-item-active' : '';
+      h += '<li title="'+it.v+'" class="ant-pagination-item'+active+'" data-pg="'+it.v+'"><a rel="nofollow">'+it.v+'</a></li>';
+    } else {
+      const isPrev = it.dir < 0;
+      h += '<li title="'+(isPrev?'向前 5 页':'向后 5 页')+'" class="'+(isPrev?'ant-pagination-jump-prev':'ant-pagination-jump-next')+'" data-jump="'+it.dir+'"><span class="ant-pagination-item-ellipsis">•••</span></li>';
+    }
+  });
+  h += '<li title="下一页" class="ant-pagination-next'+(nextDisabled?' ant-pagination-disabled':'')+'" data-nav="next">'
+     + '<button class="ant-pagination-item-link" type="button" tabindex="-1"'+(nextDisabled?' disabled':'')+'>'+PAGER_ARROW_R+'</button></li>';
+  const sizeOptions = PAGE_SIZE_OPTIONS.map(s=>'<option value="'+s+'"'+(s===st.size?' selected':'')+'>'+s+' 条/页</option>').join('');
+  h += '<li class="ant-pagination-options"><select class="ant-pagination-size-changer" id="'+sizeSelId+'" aria-label="每页条数">'+sizeOptions+'</select></li>';
+  ul.innerHTML = h;
+}
+function bindPager(containerId, ulId, st, renderFn){
+  const selId = ulId.replace('AntPager','PgSizeSel');
+  document.getElementById(containerId).addEventListener('click', function(e){
+    const li = e.target.closest('#'+ulId+' li');
+    if(!li) return;
+    if(li.dataset.pg){ st.page = +li.dataset.pg; renderFn(true); return; }
+    if(li.dataset.jump){
+      st.page = Math.min(st.pages, Math.max(1, st.page + (+li.dataset.jump)));
+      renderFn(true); return;
+    }
+    if(li.dataset.nav === 'prev' && st.page > 1){ st.page--; renderFn(true); }
+    if(li.dataset.nav === 'next' && st.page < st.pages){ st.page++; renderFn(true); }
+  });
+  document.getElementById(containerId).addEventListener('change', function(e){
+    if(e.target && e.target.id === selId){
+      st.size = +e.target.value;
+      renderFn(false);   /* 切换每页条数回到第 1 页 */
+    }
+  });
+}
+
+/* ===== 充值记录 =====
+   id：充值记录 ID，格式 RC-YYYYMMDD-当日流水号，在企业【首次】提交充值申请时生成，
+   全局唯一；企业端「余额与充值」列表第一列展示，与运营后台「充值管理」为同一 ID 口径。 */
+let rechargeList = [
+  { id:'RC-20260705-001', time:'2026-07-05 10:20', amount:200.00, status:'pending' },
+  { id:'RC-20260628-002', time:'2026-06-28 15:42', amount:800.00, status:'done' },
+  { id:'RC-20260610-001', time:'2026-06-10 09:15', amount:150.00, status:'rejected', reason:'转账凭证模糊，金额无法辨认，请重新上传清晰截图' },
+  { id:'RC-20260522-001', time:'2026-05-22 14:08', amount:500.00, status:'done' },
+  { id:'RC-20260502-001', time:'2026-05-02 11:30', amount:300.00, status:'done' },
+  { id:'RC-20260415-001', time:'2026-04-15 16:55', amount:250.00, status:'done' },
+  { id:'RC-20260308-001', time:'2026-03-08 10:02', amount:150.00, status:'done' }
+];
+/* 生成充值记录 ID：按提交日期取当日流水号（同日内已有记录数 +1，三位流水） */
+function nextRechargeId(timeStr){
+  const ymd = timeStr.slice(0,10).replace(/-/g,'');
+  const seq = rechargeList.filter(r=> r.id && r.id.startsWith('RC-'+ymd+'-')).length + 1;
+  return 'RC-'+ymd+'-'+String(seq).padStart(3,'0');
+}
+const statusTag = s => s==='done' ? '<span class="tag tag-done">已入账</span>'
+  : s==='pending' ? '<span class="tag tag-pending">待确认</span>'
+  : '<span class="tag tag-rejected">已驳回</span>';
+function renderRecharge(keepPage){
+  const view = slicePage(rechargePg, rechargeList, keepPage);
+  renderPagerUI(rechargePg, 'rechargeAntPager', 'rechargePgTotal', 'rechargePgSizeSel');
+  document.getElementById('rechargeBody').innerHTML = view.map((r,i)=>`
+    <tr>
+      <td class="rec-id" title="记录 ID 在企业首次提交时生成，被驳回后重新上传不改变 ID">${r.id}</td>
+      <td class="num">${r.time}</td>
+      <td class="num">¥${fmt(r.amount)}</td>
+      <td class="num">${fmt(r.amount*10)}</td>
+      <td>${statusTag(r.status)}${r.status==='rejected'?`<div class="reject-reason">${r.reason}</div>`:''}</td>
+      <td class="op-cell" style="text-align:right">
+        ${r.status==='rejected' ? `<span class="lnk warn" onclick="openRechargeModal('${r.id}')">重新上传</span>` : `<span class="lnk" onclick="showToast('凭证：转账截图_${i+1}.png（原型演示）','info')">查看凭证</span>`}
+      </td>
+    </tr>`).join('');
+}
+
+/* ===== 发起充值 ===== */
+function updateRechargePoints(){
+  const v = parseFloat(document.getElementById('rechargeAmount').value);
+  document.getElementById('rechargePointsPreview').textContent = isNaN(v) ? '0' : fmt(Math.round(v*10));
+}
+let uploaded = false;
+function mockUpload(){
+  uploaded = true;
+  document.getElementById('uploadBox').classList.add('has-file');
+  document.getElementById('uploadText').textContent = '已选择：转账回单_'+new Date().getTime().toString().slice(-6)+'.jpg';
+  document.getElementById('f-file').classList.remove('invalid');
+}
+/* 非空表示本次弹窗由「已驳回 → 重新上传」进入：提交时就地更新该记录，不新增记录、ID 不变 */
+let resubmitId = null;
+function openRechargeModal(id){
+  resubmitId = id || null;
+  const rec = resubmitId ? rechargeList.find(r=>r.id===resubmitId) : null;
+  if(!rec) resubmitId = null;   /* 记录不存在（或本就不是重传入口）→ 按「发起充值」处理 */
+  /* 重新上传时带入原记录金额（可按实际到账金额修改）；发起充值则为空 */
+  document.getElementById('rechargeAmount').value = rec ? rec.amount : '';
+  document.getElementById('rechargePointsPreview').textContent = rec ? fmt(Math.round(rec.amount*10)) : '0';
+  document.getElementById('f-amount').classList.remove('invalid');
+  document.getElementById('f-file').classList.remove('invalid');
+  uploaded = false;
+  document.getElementById('uploadBox').classList.remove('has-file');
+  document.getElementById('uploadText').textContent = '点击选择转账截图或回单（模拟上传）';
+  /* 弹窗标题与提示条区分「发起充值 / 重新上传凭证」 */
+  document.getElementById('rechargeModalTitle').textContent = rec ? '重新上传转账凭证' : '发起充值';
+  document.getElementById('resubmitNote').style.display = rec ? 'block' : 'none';
+  if(rec){
+    document.getElementById('resubmitNoteId').textContent = rec.id;
+    document.getElementById('resubmitNoteReason').textContent = '原驳回原因：' + (rec.reason || '—');
+  }
+  switchTabByName('recharge');
+  openModal('rechargeModal');
+}
+function submitRecharge(){
+  const v = parseFloat(document.getElementById('rechargeAmount').value);
+  let ok = true;
+  if(isNaN(v) || v<=0){ document.getElementById('f-amount').classList.add('invalid'); ok=false; }
+  else document.getElementById('f-amount').classList.remove('invalid');
+  if(!uploaded){ document.getElementById('f-file').classList.add('invalid'); ok=false; }
+  else document.getElementById('f-file').classList.remove('invalid');
+  if(!ok) return;
+  const now = new Date();
+  const time = now.toISOString().slice(0,10)+' '+now.toTimeString().slice(0,5);
+  /* 重新上传：在原记录上就地更新（ID 保持不变），追加一轮提交信息 */
+  const idx = resubmitId ? rechargeList.findIndex(r=>r.id===resubmitId) : -1;
+  if(idx >= 0){
+    const rec = rechargeList[idx];
+    rec.time = time;            /* 提交时间刷新为本次提交时间（ID 里的日期仍为首提日） */
+    rec.amount = v;             /* 金额可按实际到账金额修改 */
+    rec.status = 'pending';     /* 状态由「已驳回」回到「待确认」 */
+    delete rec.reason;          /* 清空上一轮驳回原因 */
+    rechargeList.splice(idx, 1);
+    rechargeList.unshift(rec);  /* 提交时间已刷新为最新 → 回到列表首位，保持按提交时间倒序 */
+    resubmitId = null;
+    renderRecharge();
+    closeModal('rechargeModal');
+    showToast('凭证已重新提交（记录ID '+rec.id+' 保持不变），等待运营方核对到账（1个工作日内）');
+    return;
+  }
+  const id = nextRechargeId(time);
+  rechargeList.unshift({ id, time, amount:v, status:'pending' });
+  renderRecharge();
+  closeModal('rechargeModal');
+  showToast('充值申请已提交（记录ID '+id+'），等待运营方核对到账（1个工作日内）');
+}
+
+/* ===== 消耗明细 ===== */
+const ANCHOR = '2026-07-05'; // 演示数据的“今天”，preset 以此为基准
+let usageStartD = '2026-06-06', usageEndD = ANCHOR; // 默认近30天
+/* settle：结算方式（正常结算 / 保底扣费 / 解冻退还），未填默认正常结算；解冻退还实扣为 0 */
+const USAGE = [
+  { time:'2026-07-05 09:12', channel:'api', name:'周雨桐', dept:'市场部', type:'API 文本', model:'DeepSeek-V3 API', points:86.42, task:'REQ-8F2A-09231' },
+  { time:'2026-07-04 16:40', channel:'app', name:'方泽宇', dept:'设计部', type:'AI图片', model:'即梦-文生图', points:120, task:'TSK-88219' },
+  { time:'2026-07-04 11:05', channel:'app', name:'林浩然', dept:'产品研发部', type:'AI文本', model:'通义千问-Max', points:64, task:'TSK-88203' },
+  { time:'2026-07-03 15:22', channel:'app', name:'冯雅婷', dept:'销售部', type:'AI语音', model:'混元语音', points:45, task:'TSK-88190' },
+  { time:'2026-07-03 10:48', channel:'api', name:'苏曼妮', dept:'设计部', type:'API 图片', model:'Hy-Image-3.0 API', points:680, task:'REQ-91C4-08816' },
+  { time:'2026-07-02 14:15', channel:'app', name:'郑凯文', dept:'产品研发部', type:'AI文本', model:'通义千问-Plus', points:52, task:'TSK-88155' },
+  { time:'2026-07-02 09:30', channel:'app', name:'王小雨', dept:'设计部', type:'AI图片', model:'即梦-文生图', points:95, task:'TSK-88142' },
+  { time:'2026-07-01 17:08', channel:'api', name:'杜俊熙', dept:'销售部', type:'API 文本', model:'通义千问-Max API', points:1240, task:'REQ-0D6B-08120' },
+  { time:'2026-06-30 13:52', channel:'app', name:'秦岚', dept:'行政部', type:'AI文本', model:'DeepSeek-V3', points:38, task:'TSK-88098', settle:'保底扣费' },
+  { time:'2026-06-29 10:20', channel:'api', name:'黄子睿', dept:'产品研发部', type:'API 文本', model:'DeepSeek-V3 API', points:56.33, task:'REQ-A72D-08075' },
+  { time:'2026-06-28 14:36', channel:'app', name:'方泽宇', dept:'设计部', type:'AI图片', model:'即梦-文生图', points:3260, task:'TSK-87986' },
+  { time:'2026-06-27 10:05', channel:'api', name:'周雨桐', dept:'市场部', type:'API 文本', model:'DeepSeek-V3 API', points:1286.45, task:'REQ-3B1E-07962' },
+  { time:'2026-06-26 15:20', channel:'app', name:'王小雨', dept:'设计部', type:'AI视频', model:'Seedance-2.5', points:0, task:'TSK-87910', settle:'解冻退还' },
+  { time:'2026-06-25 16:18', channel:'app', name:'林浩然', dept:'产品研发部', type:'AI文本', model:'通义千问-Max', points:2860, task:'TSK-87874' },
+  { time:'2026-06-22 11:42', channel:'app', name:'王小雨', dept:'设计部', type:'AI视频', model:'Seedance-2.5', points:4820, task:'TSK-87763' },
+  { time:'2026-06-21 09:27', channel:'api', name:'杜俊熙', dept:'销售部', type:'API 文本', model:'通义千问-Max API', points:2340.18, task:'REQ-C94F-07741' },
+  { time:'2026-06-18 15:03', channel:'app', name:'冯雅婷', dept:'销售部', type:'AI语音', model:'混元语音', points:1560, task:'TSK-87652' },
+  { time:'2026-06-15 13:50', channel:'api', name:'苏曼妮', dept:'设计部', type:'API 图片', model:'Hy-Image-3.0 API', points:1620, task:'REQ-77E2-07530' },
+  { time:'2026-06-14 10:31', channel:'app', name:'郑凯文', dept:'产品研发部', type:'AI文本', model:'通义千问-Plus', points:2420, task:'TSK-87541' },
+  { time:'2026-06-09 17:12', channel:'app', name:'秦岚', dept:'行政部', type:'AI文本', model:'DeepSeek-V3', points:1482, task:'TSK-87430' },
+  { time:'2026-06-08 14:08', channel:'api', name:'黄子睿', dept:'产品研发部', type:'API 文本', model:'DeepSeek-V3 API', points:517.04, task:'REQ-5A6C-07319' },
+  { time:'2026-06-03 11:20', channel:'app', name:'方泽宇', dept:'设计部', type:'AI图片', model:'即梦-文生图', points:2780, task:'TSK-87319' },
+  { time:'2026-06-02 09:46', channel:'api', name:'周雨桐', dept:'市场部', type:'API 文本', model:'DeepSeek-V3 API', points:1000, task:'REQ-E20D-07208' },
+  { time:'2026-05-28 16:22', channel:'app', name:'林浩然', dept:'产品研发部', type:'AI文本', model:'通义千问-Max', points:3120, task:'TSK-87208' },
+  { time:'2026-05-26 10:14', channel:'api', name:'杜俊熙', dept:'销售部', type:'API 文本', model:'通义千问-Max API', points:1860.5, task:'REQ-18AF-07097' },
+  { time:'2026-05-23 14:55', channel:'app', name:'方泽宇', dept:'设计部', type:'AI图片', model:'即梦-文生图', points:2860, task:'TSK-87097' },
+  { time:'2026-05-17 11:09', channel:'app', name:'王小雨', dept:'设计部', type:'AI视频', model:'Seedance-2.5', points:3640, task:'TSK-86986' },
+  { time:'2026-05-14 15:37', channel:'api', name:'周雨桐', dept:'市场部', type:'API 文本', model:'DeepSeek-V3 API', points:912.25, task:'REQ-6D3B-06986' },
+  { time:'2026-05-12 09:58', channel:'app', name:'冯雅婷', dept:'销售部', type:'AI语音', model:'混元语音', points:1180, task:'TSK-86875' },
+  { time:'2026-05-07 13:26', channel:'api', name:'苏曼妮', dept:'设计部', type:'API 图片', model:'Hy-Image-3.0 API', points:1227.25, task:'REQ-B84C-06875' },
+  { time:'2026-05-06 16:41', channel:'app', name:'郑凯文', dept:'产品研发部', type:'AI文本', model:'通义千问-Plus', points:1960, task:'TSK-86764' },
+  { time:'2026-05-03 10:17', channel:'app', name:'秦岚', dept:'行政部', type:'AI文本', model:'DeepSeek-V3', points:1440, task:'TSK-86653' },
+  { time:'2026-04-27 14:03', channel:'app', name:'方泽宇', dept:'设计部', type:'AI图片', model:'即梦-文生图', points:2640, task:'TSK-86542' },
+  { time:'2026-04-24 11:35', channel:'api', name:'周雨桐', dept:'市场部', type:'API 文本', model:'DeepSeek-V3 API', points:1140.6, task:'REQ-29FE-06764' },
+  { time:'2026-04-21 15:48', channel:'app', name:'林浩然', dept:'产品研发部', type:'AI文本', model:'通义千问-Max', points:2380, task:'TSK-86431' },
+  { time:'2026-04-15 10:24', channel:'app', name:'王小雨', dept:'设计部', type:'AI视频', model:'Seedance-2.5', points:2900, task:'TSK-86320' },
+  { time:'2026-04-11 16:12', channel:'api', name:'黄子睿', dept:'产品研发部', type:'API 文本', model:'DeepSeek-V3 API', points:959.4, task:'REQ-D07A-06653' },
+  { time:'2026-04-09 09:39', channel:'app', name:'郑凯文', dept:'产品研发部', type:'AI文本', model:'通义千问-Plus', points:1560, task:'TSK-86209' },
+  { time:'2026-04-03 13:15', channel:'app', name:'冯雅婷', dept:'销售部', type:'AI语音', model:'混元语音', points:1020, task:'TSK-86098' },
+  { time:'2026-03-29 15:06', channel:'app', name:'林浩然', dept:'产品研发部', type:'AI文本', model:'通义千问-Max', points:2260, task:'TSK-85987' },
+  { time:'2026-03-25 10:52', channel:'api', name:'杜俊熙', dept:'销售部', type:'API 文本', model:'通义千问-Max API', points:980.75, task:'REQ-4C9B-06542' },
+  { time:'2026-03-20 14:28', channel:'app', name:'方泽宇', dept:'设计部', type:'AI图片', model:'即梦-文生图', points:2480, task:'TSK-85876' },
+  { time:'2026-03-13 11:03', channel:'app', name:'郑凯文', dept:'产品研发部', type:'AI文本', model:'通义千问-Plus', points:1680, task:'TSK-85765' },
+  { time:'2026-03-10 16:34', channel:'api', name:'周雨桐', dept:'市场部', type:'API 文本', model:'DeepSeek-V3 API', points:619.25, task:'REQ-92E7-06431' },
+  { time:'2026-03-05 09:21', channel:'app', name:'秦岚', dept:'行政部', type:'AI文本', model:'DeepSeek-V3', points:1820, task:'TSK-85654' },
+  { time:'2026-02-26 15:44', channel:'app', name:'林浩然', dept:'产品研发部', type:'AI文本', model:'通义千问-Max', points:1480, task:'TSK-85543' },
+  { time:'2026-02-23 10:30', channel:'api', name:'周雨桐', dept:'市场部', type:'API 文本', model:'DeepSeek-V3 API', points:650, task:'REQ-F15C-06320' },
+  { time:'2026-02-17 14:11', channel:'app', name:'方泽宇', dept:'设计部', type:'AI图片', model:'即梦-文生图', points:1650, task:'TSK-85432' },
+  { time:'2026-02-09 11:57', channel:'app', name:'郑凯文', dept:'产品研发部', type:'AI文本', model:'通义千问-Plus', points:1080, task:'TSK-85321' },
+  // 多级部门消耗记录（用于验证「选父级含子部门 / 选子级精确匹配」）
+  { time:'2026-07-05 08:31', channel:'app', name:'刘婧雯', dept:'产品研发中心 / AI 平台研发部', type:'AI文本', model:'通义千问-Max', points:210, task:'TSK-90001' },
+  { time:'2026-07-04 14:20', channel:'api', name:'唐梓轩', dept:'产品研发中心 / AI 平台研发部 / 大模型推理架构组 / 多云网关专项组', type:'API 文本', model:'DeepSeek-V3 API', points:430.6, task:'REQ-90002' },
+  { time:'2026-07-03 09:15', channel:'app', name:'林浩然', dept:'市场营销部 / 品牌策划组', type:'AI图片', model:'即梦-文生图', points:158, task:'TSK-90003' },
+  { time:'2026-07-02 16:44', channel:'app', name:'何语桐', dept:'产品研发中心 / AI 平台研发部 / 大模型推理架构组 / 多云网关专项组 / 算力调度攻关小组', type:'AI文本', model:'混元-Turbo', points:96, task:'TSK-90004' }
+];
+/* 旧单层部门名统一迁移为多级路径，并生成部门筛选下拉 */
+if(typeof Dept !== 'undefined'){
+  Dept.normalizeDeptField(USAGE);
+  var usageDeptSel = document.getElementById('usageDept');
+  if(usageDeptSel) usageDeptSel.innerHTML = Dept.buildFilterOptions('', '全部部门');
+}
+function mountUsageRangePicker(){
+  const { DatePicker } = antd;
+  const a = dayjs(ANCHOR);
+  const presets = [
+    { label:'近1天',  value:[a, a] },
+    { label:'近7天',  value:[a.subtract(6,'day'), a] },
+    { label:'近30天', value:[a.subtract(29,'day'), a] },
+    { label:'近90天', value:[a.subtract(89,'day'), a] }
+  ];
+  const App = () => React.createElement(DatePicker.RangePicker, {
+    allowClear:false,
+    presets,
+    defaultValue:[a.subtract(29,'day'), a],
+    onChange:(dates)=>{
+      if(dates && dates[0] && dates[1]){
+        usageStartD = dates[0].format('YYYY-MM-DD');
+        usageEndD = dates[1].format('YYYY-MM-DD');
+      }
+      renderUsage();
+    }
+  });
+  ReactDOM.createRoot(document.getElementById('usageRangePicker')).render(React.createElement(App));
+}
+function getUsageRows(){
+  const kw = (document.getElementById('usageSearch').value||'').trim();
+  const channel = document.getElementById('usageChannel').value;
+  const dept = document.getElementById('usageDept').value;
+  const type = document.getElementById('usageType').value;
+  // 时间范围筛选（按天，含首尾两天），由 antd RangePicker 写入 usageStartD/usageEndD
+  const startD = usageStartD, endD = usageEndD;
+  /* 部门筛选：选父级自动包含所有下级子部门（统一走 Dept.matchDept） */
+  const deptOk = (typeof Dept !== 'undefined') ? d => Dept.matchDept(d, dept) : d => !dept || d === dept;
+  return USAGE.filter(u => {
+    const day = u.time.slice(0,10);
+    return (!kw || u.name.includes(kw)) && (!channel || u.channel===channel) && deptOk(u.dept) && (!type || u.type===type)
+      && (!startD || day>=startD) && (!endD || day<=endD);
+  });
+}
+const SETTLE_TAG = { '正常结算':'tag-done', '保底扣费':'tag-pending', '解冻退还':'tag-progress' };
+function renderUsage(keepPage){
+  const rows = getUsageRows();
+  document.getElementById('usageCount').textContent = '共 '+rows.length+' 条';
+  const view = slicePage(usagePg, rows, keepPage);
+  renderPagerUI(usagePg, 'usageAntPager', 'usagePgTotal', 'usagePgSizeSel');
+  document.getElementById('usageBody').innerHTML = view.length ? view.map(u=>`
+    <tr>
+      <td class="num">${u.time}</td><td><span class="tag ${u.channel==='api'?'tag-api':'tag-progress'}">${u.channel==='api'?'API 端':'应用端'}</span></td><td>${u.name}</td><td>${u.dept}</td>
+      <td><span class="tag tag-progress">${u.type}</span></td><td>${u.model}</td>
+      <td><span class="tag ${SETTLE_TAG[u.settle||'正常结算']}">${u.settle||'正常结算'}</span></td>
+      <td class="num-cell">${fmt(u.points)}</td><td class="num" style="color:var(--text-secondary)">${u.task}</td>
+    </tr>`).join('') : `<tr><td colspan="9" style="text-align:center;color:var(--text-secondary);padding:36px">没有匹配的消耗记录，换个筛选条件试试</td></tr>`;
+}
+
+/* ===== 账单 ===== */
+const BILLS = [
+  { period:'2026-07', recharge:20000, app:0, api:0, status:'progress' },
+  { period:'2026-06', recharge:80000, app:19220, api:6820, status:'done' },
+  { period:'2026-05', recharge:80000, app:14200, api:4000, status:'done' },
+  { period:'2026-04', recharge:25000, app:10500, api:2100, status:'done' },
+  { period:'2026-03', recharge:15000, app:8240, api:1600, status:'done' },
+  { period:'2026-02', recharge:0, app:4210, api:650, status:'done' }
+];
+function renderBills(keepPage){
+  const channel=document.getElementById('billChannel')?.value||'';
+  document.getElementById('billHead').innerHTML='<th>账期</th><th style="text-align:right">充值合计（积分）</th>'+(channel===''?'<th style="text-align:right">应用端消耗</th><th style="text-align:right">API 端消耗</th><th style="text-align:right">消耗合计</th>':'<th style="text-align:right">'+(channel==='api'?'API 端':'应用端')+'消耗</th>')+'<th>账单状态</th><th style="text-align:right">操作</th>';
+  const view = slicePage(billPg, BILLS, keepPage);
+  renderPagerUI(billPg, 'billAntPager', 'billPgTotal', 'billPgSizeSel');
+  document.getElementById('billBody').innerHTML = view.map(b=>`
+    <tr>
+      <td class="num">${b.period}</td>
+      <td class="num-cell">${fmt(b.recharge)}</td>
+      ${channel===''?`<td class="num-cell">${fmt(b.app)}</td><td class="num-cell" style="color:#531dab">${fmt(b.api)}</td><td class="num-cell">${fmt(b.app+b.api)}</td>`:`<td class="num-cell" style="color:${channel==='api'?'#531dab':'inherit'}">${fmt(channel==='api'?b.api:b.app)}</td>`}
+      <td>${b.status==='progress' ? '<span class="tag tag-pending">本月进行中</span>' : '<span class="tag tag-done">已出账</span>'}</td>
+      <td class="op-cell" style="text-align:right">
+        ${b.status==='progress' ? `<span class="lnk" style="color:var(--text-secondary);cursor:default">月末生成</span>` : `<span class="lnk" onclick="downloadBill('${b.period}')">下载对账单</span>`}
+      </td>
+    </tr>`).join('');
+}
+
+/* ===== 下载对账单（SheetJS 生成 Excel .xlsx，含汇总/充值/消耗三个工作表） ===== */
+const BILL_ENT = { name:'晨光文创', id:'88231' };
+const BILL_ORG = '上海海纳数创科技有限公司';
+/* 消耗明细工作表：账单 Sheet3 与消耗明细 Tab 导出共用 */
+function buildUsageSheet(rows, emptyText){
+  const data = [['序号','时间','渠道','成员','部门','功能类型','模型','结算方式','消耗积分','记录ID']];
+  rows.forEach((u,i)=> data.push([i+1, u.time, u.channel==='api'?'API 端':'应用端', u.name, u.dept, u.type, u.model, u.settle||'正常结算', u.points, u.task]));
+  if(!rows.length) data.push([emptyText]);
+  const sheet = XLSX.utils.aoa_to_sheet(data);
+  sheet['!cols'] = [{wch:6},{wch:18},{wch:9},{wch:10},{wch:12},{wch:10},{wch:28},{wch:10},{wch:10},{wch:16}];
+  return sheet;
+}
+/* 消耗明细 Tab 导出：按当前筛选条件导出全部结果（不受分页影响） */
+function exportUsage(){
+  if(typeof XLSX==='undefined'){ showToast('Excel 组件未加载成功，请检查网络后刷新重试','error'); return; }
+  const rows = getUsageRows();
+  if(!rows.length){ showToast('当前筛选条件下没有可导出的记录','error'); return; }
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, buildUsageSheet(rows, ''), '消耗明细');
+  XLSX.writeFile(wb, '消耗明细-'+BILL_ENT.name+'-'+usageStartD+'至'+usageEndD+'.xlsx');
+  showToast('消耗明细 Excel 已开始下载（共 '+rows.length+' 条）');
+}
+function downloadBill(period){
+  const b = BILLS.find(x=>x.period===period);
+  if(!b){ showToast('未找到该账期账单','error'); return; }
+  if(typeof XLSX==='undefined'){ showToast('Excel 组件未加载成功，请检查网络后刷新重试','error'); return; }
+  /* 期初/期末余额：按账期逐月累计（充值 - 消耗） */
+  const sorted = BILLS.slice().sort((x,y)=> x.period<y.period ? -1 : 1);
+  let bal = 0, openBal = 0, closeBal = 0;
+  sorted.forEach(x=>{
+    const o = bal;
+    bal += x.recharge - x.app - x.api;
+    if(x.period===period){ openBal = o; closeBal = bal; }
+  });
+  const statusText = s => s==='done' ? '已入账' : s==='pending' ? '待确认' : '已驳回';
+  const genTime = new Date().toLocaleString('zh-CN', { hour12:false });
+
+  /* Sheet1 账户汇总 */
+  const sumSheet = XLSX.utils.aoa_to_sheet([
+    ['企业费用对账单'],
+    ['单据编号', 'CG-'+period+'-'+BILL_ENT.id, '', '生成时间', genTime],
+    ['企业名称', BILL_ENT.name+'（企业ID '+BILL_ENT.id+'）', '', '账期', period],
+    ['出具方', BILL_ORG],
+    [],
+    ['期初余额（积分）','本期充值（积分）','应用端消耗（积分）','API 端消耗（积分）','本期消耗合计（积分）','期末余额（积分）'],
+    [openBal, b.recharge, b.app, b.api, b.app+b.api, closeBal],
+    [],
+    ['备注', '1 元 = 10 积分；本对账单数据与平台消耗记录同源，可作为费用核对依据']
+  ]);
+  sumSheet['!cols'] = [{wch:20},{wch:36},{wch:20},{wch:20},{wch:22},{wch:18}];
+
+  /* Sheet2 充值明细 */
+  const recharges = rechargeList.filter(r=>r.time.slice(0,7)===period);
+  const rcData = [['序号','充值记录ID','提交时间','充值金额（元）','换算积分','状态']];
+  recharges.forEach((r,i)=> rcData.push([i+1, r.id, r.time, r.amount, r.amount*10, statusText(r.status)]));
+  if(!recharges.length) rcData.push(['本期无充值记录']);
+  const rcSheet = XLSX.utils.aoa_to_sheet(rcData);
+  rcSheet['!cols'] = [{wch:6},{wch:20},{wch:18},{wch:14},{wch:12},{wch:10}];
+
+  /* Sheet3 消耗明细 */
+  const usSheet = buildUsageSheet(USAGE.filter(u=>u.time.slice(0,7)===period), '本期无消耗明细');
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, sumSheet, '账户汇总');
+  XLSX.utils.book_append_sheet(wb, rcSheet, '充值明细');
+  XLSX.utils.book_append_sheet(wb, usSheet, '消耗明细');
+  XLSX.writeFile(wb, '企业费用对账单-'+BILL_ENT.name+'-'+period+'.xlsx');
+  showToast('对账单 Excel 已开始下载');
+}
+
+/* 初始化 */
+/* 绑定三个表格的分页交互（余额与充值 / 消耗明细 / 账单 各自独立状态） */
+bindPager('rechargePager', 'rechargeAntPager', rechargePg, renderRecharge);
+bindPager('usagePager', 'usageAntPager', usagePg, renderUsage);
+bindPager('billPager', 'billAntPager', billPg, renderBills);
+renderRecharge(); renderUsage(); renderBills();
+mountUsageRangePicker();
+</script>
+<script src="topbar.js"></script>
+<script>renderTopbar('cost');</script>
+<script src="sidebar.js"></script>
+<script>renderSidebar('cost');</script>
+</body>
+</html>

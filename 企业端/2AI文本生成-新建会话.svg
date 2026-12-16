@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28" fill="none" role="img" aria-labelledby="new-chat-svg-title">
+  <title id="new-chat-svg-title">新建会话</title>
+  <path d="M8 4H20C22.209 4 24 5.791 24 8V15C24 17.209 22.209 19 20 19H12L7 23V18.875C5.275 18.431 4 16.864 4 15V8C4 5.791 5.791 4 8 4Z" fill="#EDF4FF" stroke="#3977CF" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M9 9.5H18.5M9 13H14.5" stroke="#3977CF" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="21" cy="21" r="5.6" fill="#FFFFFF"/>
+  <circle cx="21" cy="21" r="4.7" fill="#2367CF"/>
+  <path d="M21 18.6V23.4M18.6 21H23.4" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

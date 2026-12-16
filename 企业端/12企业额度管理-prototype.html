@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业工作台 · 额度管理</title>
+<link rel="stylesheet" href="nav.css">
+<style>
+:root {
+  --primary: #1677ff;
+  --primary-hover: #4096ff;
+  --primary-light: #e6f4ff;
+  --success: #52c41a;
+  --warning: #faad14;
+  --danger: #ff4d4f;
+  --bg-base: #f5f7fa;
+  --bg-card: #ffffff;
+  --text-primary: rgba(0,0,0,0.88);
+  --text-secondary: rgba(0,0,0,0.45);
+  --border: #e8e8e8;
+  --radius: 8px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.06),0 1px 3px rgba(0,0,0,0.1);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --font: -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --sidebar-width: 232px;
+  --header-height: 56px;
+  --d1:#1677ff; --d2:#13c2c2; --d3:#fa8c16; --d4:#722ed1; --d5:#52c41a;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:var(--font); background:var(--bg-base); color:var(--text-primary); font-size:14px; }
+
+/* 侧边栏/顶栏样式见公共 nav.css（全站统一，配合 sidebar.js / topbar.js） */
+
+/* ===== 主区 ===== */
+.main { margin-left:var(--sidebar-width); padding:calc(var(--header-height) + 20px) 24px 32px; }
+.page-head { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:12px; }
+.page-head h1 { font-size:20px; font-weight:600; }
+.page-head .sub { font-size:13px; color:var(--text-secondary); margin-top:2px; }
+.btn { display:inline-flex; align-items:center; gap:6px; padding:8px 18px; border-radius:6px; font-size:14px; cursor:pointer; border:1px solid transparent; transition:all .2s; font-family:var(--font); background:#fff; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-hover); }
+.btn-outline { border-color:var(--border); }
+.btn-outline:hover { color:var(--primary); border-color:var(--primary); }
+.btn-sm { padding:4px 12px; font-size:13px; }
+
+/* ===== 签名元素：分配水位条 ===== */
+.pool-card { background:var(--bg-card); border-radius:var(--radius); box-shadow:var(--shadow-sm); padding:20px 24px; margin-bottom:16px; }
+.pool-head { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:14px; }
+.pool-nums { display:flex; gap:40px; flex-wrap:wrap; }
+.pn-item .k { font-size:12px; color:var(--text-secondary); }
+.pn-item .v { font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; }
+.pn-item .v .unit { font-size:12px; font-weight:400; color:var(--text-secondary); margin-left:2px; }
+.pool-bar { display:flex; height:36px; border-radius:8px; overflow:hidden; background:#f0f0f0; }
+.pool-seg { height:100%; position:relative; min-width:3px; }
+.pool-seg-used { background:var(--primary); }
+.pool-seg-alloc { background:#91caff; }
+.pool-seg-free { background:repeating-linear-gradient(45deg,#e9edf2,#e9edf2 6px,#f3f6f9 6px,#f3f6f9 12px); }
+.pool-legend { display:flex; flex-wrap:wrap; gap:6px 20px; margin-top:12px; }
+.pl-item { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-secondary); padding:2px 4px; border-radius:4px; }
+.pl-item .sw { width:9px; height:9px; border-radius:2px; flex-shrink:0; }
+.pl-item b { color:var(--text-primary); font-variant-numeric:tabular-nums; font-weight:600; }
+.pool-note { font-size:12px; color:var(--text-secondary); margin-top:10px; }
+.pool-note b { color:var(--text-primary); }
+
+/* ===== 部门表 ===== */
+.table-card { background:var(--bg-card); border-radius:var(--radius); box-shadow:var(--shadow-sm); padding:20px; }
+.table-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:10px; }
+.table-head h3 { font-size:15px; font-weight:600; }
+.table-head .hint { font-size:12px; color:var(--text-secondary); font-weight:400; margin-left:8px; }
+.tbl { width:100%; border-collapse:collapse; font-size:13px; table-layout:fixed; }
+/* 主表列宽固定，保证部门树展开/收起时数值列严格对齐 */
+.tbl col.c-dept { width:34%; }
+.tbl col.c-limit { width:12%; }
+.tbl col.c-used { width:16%; }
+.tbl col.c-remain { width:11%; }
+.tbl col.c-bar { width:18%; }
+.tbl col.c-op { width:9%; }
+.tbl th { text-align:left; padding:10px 12px; background:#fafafa; font-weight:500; color:var(--text-secondary); border-bottom:1px solid var(--border); white-space:nowrap; }
+.tbl td { padding:12px; border-bottom:1px solid #f0f0f0; vertical-align:middle; }
+.dept-row { cursor:pointer; transition:background .15s; }
+.dept-row:hover { background:var(--primary-light); }
+.dept-row.warn-row { background:#fffbf0; }
+.dept-row.warn-row:hover { background:#fff7e0; }
+.dept-row.flash { animation:flash 1.2s ease; }
+@keyframes flash { 0%,100% { background:transparent; } 30% { background:var(--primary-light); } }
+.chev { display:inline-block; transition:transform .2s; font-size:11px; color:var(--text-secondary); }
+.dept-row.open .chev { transform:rotate(90deg); }
+.dept-name { display:inline-flex; align-items:center; gap:6px; font-weight:500; }
+.dept-name .sw { width:10px; height:10px; border-radius:3px; flex-shrink:0; }
+.dept-name .cnt { font-size:12px; color:var(--text-secondary); font-weight:400; }
+/* 第一列固定栅格：折叠区 / 展开箭头 / 色点 / 名称 —— 所有行严格对齐 */
+.dept-cell { display:flex; align-items:center; min-height:34px; white-space:nowrap; }
+.dept-cell .dc-fold { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; flex:none; margin-right:6px; border-radius:4px; font-size:11px; color:var(--text-secondary); cursor:pointer; user-select:none; border:1px solid var(--border); background:#fff; }
+.dept-cell .dc-fold:hover { border-color:var(--primary); color:var(--primary); }
+.dept-cell .dc-fold.blank { border-color:transparent; background:transparent; cursor:default; visibility:hidden; }
+.dept-cell .dc-chev { display:inline-flex; align-items:center; justify-content:center; width:16px; flex:none; margin-right:6px; }
+/* 部门名与标签分两行，避免多个标签挤在一行重叠 */
+.dept-cell .dc-main { display:flex; flex-direction:column; align-items:flex-start; gap:3px; min-width:0; }
+.dept-cell .dc-line1 { display:inline-flex; align-items:center; gap:6px; }
+.dept-cell .dc-tags { display:flex; align-items:center; flex-wrap:wrap; gap:6px; min-height:0; }
+.dept-cell .dc-tags:empty { display:none; }
+.dept-cell .dc-tags > * { margin:0 !important; }
+/* 层级导轨：缩进只作用于栅格本身，不挤占后续列 */
+.dept-cell .dc-rail { display:inline-block; flex:none; height:20px; border-left:1px solid #e3e8f0; margin-right:10px; }
+.lvl-tag { font-size:10.5px; padding:1px 5px; border-radius:3px; background:#f0f5ff; color:#2f54eb; font-weight:400; }
+.cap-tag, .ceil-tag { display:inline-flex; align-items:center; font-size:11px; padding:1px 6px; border-radius:4px; margin-left:6px; white-space:nowrap; font-weight:400; }
+.cap-tag { background:#fff7e6; color:#d46b08; border:1px solid #ffd591; }
+.ceil-tag { background:#f6ffed; color:#389e0d; border:1px solid #b7eb8f; }
+/* 配置额度总和超配提示（不阻止保存，只说明共享额度池、先到先得） */
+.over-tag { display:inline-flex; font-size:11px; padding:1px 6px; border-radius:4px; background:#fff7e6; color:#d46b08; border:1px solid #ffd591; white-space:nowrap; font-weight:400; }
+.overalloc-tip { margin-top:10px; padding:10px 12px; border:1px solid #ffd591; border-radius:6px; background:#fffbe6; font-size:12px; line-height:1.65; }
+.overalloc-tip .ot-h { font-weight:600; color:#d46b08; margin-bottom:5px; }
+.overalloc-tip .ot-l { color:var(--text-primary); margin-bottom:3px; }
+.overalloc-tip .ot-f { color:var(--text-secondary); margin-top:5px; padding-top:5px; border-top:1px dashed #ffe7a8; }
+.tree-fold { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:4px; font-size:11px; color:var(--text-secondary); margin-right:4px; cursor:pointer; user-select:none; border:1px solid var(--border); background:#fff; }
+.tree-fold:hover { border-color:var(--primary); color:var(--primary); }
+.sub-num { display:block; font-size:11px; color:var(--text-secondary); font-weight:400; margin-top:2px; }
+.num-cell { font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
+/* 使用进度：左侧留出更大间距，避免进度条紧贴「剩余可用」的数字（表头与进度条一起右移，保持对齐） */
+.usage-cell { padding-left:16px; }
+.usage-flex { display:flex; align-items:center; gap:10px; }
+.usage-bar-box { flex:1; height:8px; background:var(--bg-base); border-radius:4px; overflow:hidden; }
+.usage-bar { height:100%; border-radius:4px; transition:width .5s ease; }
+.usage-pct { font-size:12px; color:var(--text-secondary); font-variant-numeric:tabular-nums; width:38px; text-align:right; }
+.u-ok { background:linear-gradient(90deg,#95de64,#52c41a); }
+.u-warn { background:linear-gradient(90deg,#ffd666,#faad14); }
+.u-danger { background:linear-gradient(90deg,#ff7875,#ff4d4f); }
+.op-cell { white-space:nowrap; text-align:right; }
+.op-cell .lnk { color:var(--primary); cursor:pointer; margin-left:14px; font-size:13px; }
+.op-cell .lnk:hover { text-decoration:underline; }
+.op-cell .lnk.warn { color:#d46b08; }
+.tag { display:inline-flex; align-items:center; padding:2px 9px; border-radius:4px; font-size:12px; white-space:nowrap; }
+.tag-warn { background:#fff7e6; color:#d46b08; }
+.tag-blocked { background:#fff1f0; color:var(--danger); }
+.tag-role { background:#f5f5f5; color:var(--text-secondary); }
+.tag-role.mgr { background:var(--primary-light); color:var(--primary); }
+
+/* 不限额 */
+.tag-unl { background:#f0f5ff; color:#2f54eb; }
+.tag-nohead { background:#fafafa; color:var(--text-secondary); border:1px dashed #d9d9d9; }
+.unl-text { font-size:12px; color:var(--text-secondary); }
+.pn-item .v.is-unl { color:#2f54eb; }
+.pool-unl { display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:8px; background:#f6f9ff; border:1px dashed #adc6ff; font-size:13px; line-height:1.7; }
+.pool-unl .ic { font-size:22px; font-weight:700; color:#2f54eb; flex-shrink:0; }
+.onboard-tip { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:12px 16px; margin-bottom:16px; border-radius:8px; background:var(--primary-light); border:1px solid #91caff; font-size:13px; line-height:1.7; }
+.onboard-tip[hidden], .pool-unl[hidden], #poolUsage[hidden], .form-item[hidden], .form-hint[hidden] { display:none; }
+/* 企业用量条：已用 / 额度，带 80% 预警刻度 */
+.ent-bar { position:relative; height:14px; border-radius:7px; background:#f0f0f0; overflow:hidden; }
+.ent-fill { height:100%; border-radius:7px; transition:width .5s ease; }
+.ent-mark { position:absolute; top:0; bottom:0; left:80%; width:2px; background:rgba(0,0,0,0.25); }
+.ent-cap { display:flex; justify-content:space-between; margin-top:8px; font-size:12px; color:var(--text-secondary); }
+.ent-cap b { color:var(--text-primary); font-variant-numeric:tabular-nums; }
+.onboard-tip .ops { display:flex; gap:8px; flex-shrink:0; }
+.mode-group { display:flex; gap:10px; }
+.mode-opt { flex:1; border:1px solid var(--border); border-radius:8px; padding:9px 12px; cursor:pointer; transition:all .15s; }
+.mode-opt:hover { border-color:var(--primary); }
+.mode-opt .t { font-size:13px; font-weight:600; }
+.mode-opt .d { font-size:12px; color:var(--text-secondary); margin-top:2px; }
+.mode-opt.active { border-color:var(--primary); background:var(--primary-light); }
+.mode-opt.active .t { color:var(--primary); }
+
+/* 员工子表 */
+.emp-wrap td { padding:0; border-bottom:1px solid #f0f0f0; }
+.emp-inner { display:none; background:#fafbfc; padding:10px 16px 14px 20px; border-left:3px solid var(--primary-light); }
+.emp-wrap.open .emp-inner { display:block; }
+/* 员工区：卡片式网格，每个字段独立一格 + 小标签，不再堆叠 */
+.emp-head { font-size:11.5px; color:var(--text-secondary); padding:0 0 10px; display:flex; gap:16px; align-items:center; }
+.emp-head b { color:var(--text-primary); font-weight:600; }
+.emp-list { display:flex; flex-direction:column; gap:8px; }
+.emp-card { display:grid; grid-template-columns: 1.6fr .9fr 1fr 1fr 1fr 1.5fr .8fr; gap:10px; align-items:center;
+  background:#fff; border:1px solid #edf0f4; border-radius:7px; padding:10px 12px; }
+.emp-card .ec-name { display:flex; align-items:center; gap:8px; min-width:0; flex-wrap:wrap; }
+.emp-card .ec-name .nm { font-weight:500; white-space:nowrap; }
+.emp-card .ec-field { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.emp-card .ec-field .lb { font-size:10.5px; color:var(--text-secondary); white-space:nowrap; }
+.emp-card .ec-field .vl { font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.emp-card .ec-field.right { text-align:right; }
+.emp-card .ec-bar { min-width:90px; }
+.emp-card .ec-op { text-align:right; white-space:nowrap; }
+.emp-card .ec-tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:2px; }
+.emp-card .ec-tags .cap-tag { margin:0; }
+@media(max-width:1100px){ .emp-card { grid-template-columns: 1.4fr .9fr 1fr 1fr 1.3fr .8fr; } .emp-card .ec-remain { display:none; } }
+.emp-name { display:flex; align-items:center; gap:8px; }
+.emp-avatar { width:26px; height:26px; border-radius:50%; color:#fff; font-size:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+
+/* ===== 弹窗 ===== */
+.modal-mask { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:200; align-items:center; justify-content:center; }
+.modal-mask.open { display:flex; }
+.modal { background:#fff; border-radius:12px; width:440px; max-width:94vw; max-height:88vh; overflow:auto; box-shadow:0 12px 48px rgba(0,0,0,0.2); animation:pop .2s ease; }
+@keyframes pop { from { transform:scale(.95); opacity:0; } to { transform:scale(1); opacity:1; } }
+.modal-head { display:flex; align-items:center; justify-content:space-between; padding:20px 24px 0; }
+.modal-head h3 { font-size:17px; }
+.modal-close { cursor:pointer; font-size:18px; color:var(--text-secondary); background:none; border:none; padding:4px; }
+.modal-body { padding:18px 24px 24px; }
+.adjust-info { background:var(--bg-base); border-radius:8px; padding:12px 16px; margin-bottom:16px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; text-align:center; }
+.adjust-info.two { grid-template-columns:1fr 1fr; }
+.ai-item .k { font-size:11px; color:var(--text-secondary); }
+.ai-item .v { font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; margin-top:2px; }
+.form-item { margin-bottom:16px; }
+.form-item label { display:block; font-size:13px; margin-bottom:6px; }
+.form-item input, .form-item select { width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:6px; font-size:14px; font-family:var(--font); outline:none; transition:border .2s; background:#fff; }
+.form-item input:focus, .form-item select:focus { border-color:var(--primary); }
+.form-item .err { display:none; font-size:12px; color:var(--danger); margin-top:4px; }
+.form-item.invalid input { border-color:var(--danger); }
+.form-item.invalid .err { display:block; }
+.form-hint { font-size:12px; color:var(--text-secondary); margin-top:4px; }
+.quick-amounts { display:flex; gap:8px; margin-top:8px; }
+.qa-chip { padding:3px 12px; border:1px solid var(--border); border-radius:13px; font-size:12px; cursor:pointer; transition:all .15s; }
+.qa-chip:hover { border-color:var(--primary); color:var(--primary); }
+.modal-footer { display:flex; gap:12px; margin-top:6px; }
+.modal-footer .btn { flex:1; justify-content:center; }
+
+/* Toast */
+.toast { position:fixed; top:76px; left:50%; transform:translateX(-50%); z-index:300; padding:10px 20px; border-radius:8px; background:#fff; box-shadow:var(--shadow-md); font-size:14px; display:flex; align-items:center; gap:8px; animation:pop .2s ease; }
+.toast::before { content:'✓'; color:var(--success); font-weight:700; }
+.toast.toast-info::before { content:'ℹ'; color:var(--primary); }
+.toast.toast-error::before { content:'✕'; color:var(--danger); }
+.toast.toast-warn { background:#fffbe6; border:1px solid #ffd591; color:#874d00; max-width:min(560px,86vw); line-height:1.6; }
+.toast.toast-warn::before { content:'⚠'; color:#d46b08; }
+.toast.toast-long { padding:12px 20px; font-size:13px; }
+
+/* ============ 视角切换（原型专用，生产移除） ============ */
+/* 悬浮按钮组：与"原型说明"按钮紧挨排列于右下角 */
+.proto-actions { position: fixed; right: 24px; bottom: 24px; z-index: 9050; display: flex; align-items: center; gap: 10px; }
+.proto-actions .proto-note-btn { position: static; }
+/* 点击"视角切换"弹出的选择面板 */
+.view-panel {
+  position: fixed; right: 24px; bottom: 86px; z-index: 9060;
+  width: 290px; background: #fff; border: 1px solid #e8e8e8;
+  border-radius: 12px; box-shadow: 0 10px 30px rgba(10,33,72,0.18);
+  font-size: 12px; overflow: hidden; font-family: var(--font);
+}
+.view-panel[hidden] { display: none; }
+.vp-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 14px; background: #0a2148; color: #fff;
+  font-weight: 600; font-size: 12px; letter-spacing: 0.5px;
+}
+.vp-head .tag { font-weight: 400; color: rgba(255,255,255,0.6); font-size: 11px; margin-left: 4px; }
+.vp-body { padding: 10px 14px 12px; }
+.vp-label { font-size: 11px; color: var(--text-secondary); margin: 2px 0 6px; }
+.vp-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.vp-btn {
+  flex: 1; height: 32px; border-radius: 6px; font-size: 12px;
+  border: 1px solid var(--border); background: #fff; color: var(--text-secondary); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  transition: all .15s; white-space: nowrap;
+}
+.vp-btn:hover { border-color: var(--primary); color: var(--primary); }
+.vp-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.vp-btn.active:hover { background: var(--primary-hover); color: #fff; }
+.vp-note { color: var(--text-secondary); line-height: 1.7; margin-top: 4px; font-size: 11px; }
+.vp-select {
+  width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
+  font-size: 12px; background: #fff; font-family: var(--font); color: var(--text-primary); outline: none;
+}
+.vp-select:focus { border-color: var(--primary); }
+
+@media (max-width: 900px) {
+  .main { margin-left:0; }
+  .tbl { display:block; overflow-x:auto; }
+  .pool-nums { gap:20px; }
+  .view-panel { right: 14px; bottom: 82px; width: 250px; }
+  .proto-actions { right: 14px; bottom: 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- 统一多级部门数据层（全站唯一部门来源，5 个页面共享） -->
+<script src="departments.js"></script>
+
+<!-- 侧边栏（企业工作台 IA，与模型广场一致） -->
+<aside class="sidebar" id="sidebar-root"></aside>
+
+<!-- 顶栏 -->
+<header class="topbar" id="topbar-root"></header>
+
+<!-- 主内容 -->
+<main class="main">
+  <div class="page-head">
+    <div>
+      <h1>额度管理</h1>
+      <div class="sub">为部门和员工设置每月额度 · <b>子部门额度不得超过父级、个人额度不得超过所属部门</b> · 上级收紧自动压低下级 · 用量达80%预警，用完即拦截</div>
+    </div>
+    <button class="btn btn-primary" id="rechargeBtn" onclick="location.href='13企业费用中心-prototype.html'">💎 去充值</button>
+  </div>
+
+  <!-- 新企业引导：部门与员工全部为不限时出现 -->
+  <div class="onboard-tip" id="onboardTip" hidden>
+    <div>🎉 <b>额度默认不限，员工开通即可使用</b>：当前所有部门和员工都没有设额度，消耗只受企业积分余额约束。如需防止个人滥用，可在下方为部门或员工调整额度。</div>
+    <div class="ops">
+      <button class="btn btn-outline btn-sm" onclick="protoNoteOpen()">查看规则</button>
+      <button class="btn btn-outline btn-sm" onclick="closeTip()">知道了</button>
+    </div>
+  </div>
+
+  <!-- 企业用量概览（仅企业管理员可见） -->
+  <div class="pool-card">
+    <div class="pool-head">
+      <div class="pool-nums">
+        <div class="pn-item"><div class="k">本月已用（全企业）</div><div class="v" id="pnUsed" style="color:var(--primary)">—</div></div>
+        <div class="pn-item"><div class="k">企业积分余额</div><div class="v">120,000.23<span class="unit">积分</span></div></div>
+      </div>
+    </div>
+    <div class="pool-note">没有设额度的部门和员工，只受企业积分余额约束 · 额度只限制用量、不占用积分 · 每月1日已用清零，额度设置保留</div>
+    <div id="poolOverTip" hidden></div>
+  </div>
+
+  <!-- 部门用量表 -->
+  <div class="table-card">
+    <div class="table-head">
+      <h3 id="deptTableTitle">部门用量</h3>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline btn-sm" onclick="expandAllTree(true)">全部展开部门树</button>
+        <button class="btn btn-outline btn-sm" onclick="expandAllTree(false)">仅看一级部门</button>
+      </div>
+    </div>
+    <table class="tbl">
+      <colgroup><col class="c-dept"><col class="c-limit"><col class="c-used"><col class="c-remain"><col class="c-bar"><col class="c-op"></colgroup>
+      <thead><tr>
+        <th>部门层级树</th>
+        <th style="text-align:right">月额度</th>
+        <th style="text-align:right">本月已用（含下级汇总）</th>
+        <th style="text-align:right">剩余可用</th>
+        <th class="usage-cell">使用进度</th>
+        <th style="text-align:right">操作</th>
+      </tr></thead>
+      <tbody id="deptBody"></tbody>
+    </table>
+  </div>
+</main>
+
+<!-- 调整额度弹窗（部门/员工） -->
+<div class="modal-mask" id="adjustModal" onclick="maskClose(event,'adjustModal')">
+  <div class="modal">
+    <div class="modal-head"><h3 id="adjTitle">调整额度</h3><button class="modal-close" onclick="closeModal('adjustModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="adjust-info" id="adjInfo">
+        <div class="ai-item"><div class="k">当前额度</div><div class="v" id="adjCur">—</div></div>
+        <div class="ai-item"><div class="k">本月已用</div><div class="v" id="adjUsed">—</div></div>
+        <div class="ai-item" id="adjRefItem"><div class="k" id="adjRefK">—</div><div class="v" id="adjRef">—</div></div>
+      </div>
+      <div class="form-item">
+        <label>月额度</label>
+        <div class="mode-group" id="adjModeGroup">
+          <div class="mode-opt" data-mode="unl" onclick="setMode('unl')"><div class="t">不限</div><div class="d" id="adjUnlDesc">不单独限制</div></div>
+          <div class="mode-opt" data-mode="cap" onclick="setMode('cap')"><div class="t">设定额度</div><div class="d">本月用完即拦截</div></div>
+        </div>
+      </div>
+      <div class="form-item" id="f-amount">
+        <label>每月最多可用（积分）</label>
+        <input type="number" id="adjInput" min="0" step="1000" placeholder="请输入额度" oninput="adjLiveHint()">
+        <div class="err" id="adjErr">数值无效</div>
+        <div class="quick-amounts" id="quickAmounts"></div>
+        <div class="form-hint" id="adjHint"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('adjustModal')">取消</button>
+        <button class="btn btn-primary" id="adjSaveBtn" onclick="saveAdjust()">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== 基础 ===== */
+function showToast(msg, type='success', ms) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (type!=='success' ? ' toast-'+type : '') + (type==='warn' ? ' toast-long' : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), ms || 2600);
+}
+function navTip(name){ showToast('原型演示：跳转「'+name+'」页面','info'); }
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function maskClose(e,id){ if(e.target.classList.contains('modal-mask')) closeModal(id); }
+const fmt = n => n.toLocaleString();
+
+/* 额度模型（层级收敛版）：个人额度 + 多级部门树额度，逐层取 min，积分余额兜底
+   - 个人额度 ≤ 所属部门生效额度；部门额度 ≤ 父级生效额度（单层配置值本身不得越权）
+   - 不强求「所有子部门/个人额度之和 ≤ 父部门额度」（不做强分配校验）
+   - null = 不限（配置语义 = 不单独限制，仍会被上级/部门封顶）
+   - 调用时：个人生效 → 部门生效 → 各级上级生效 → 积分余额，任一不满足即拦截 */
+const UNL  = v => v === null || v === undefined;
+const fmtQ = v => UNL(v) ? '不限' : fmt(v);
+
+/* ===== 数据 ===== */
+const deptColors = ['var(--d1)','var(--d2)','var(--d3)','var(--d4)','var(--d5)'];
+const empColors = ['linear-gradient(135deg,#1677ff,#69b1ff)','linear-gradient(135deg,#13c2c2,#5cdbd3)','linear-gradient(135deg,#fa8c16,#ffc069)','linear-gradient(135deg,#722ed1,#b37feb)','linear-gradient(135deg,#eb2f96,#ff85c0)'];
+
+/* 演示场景：部门树统一来自 departments.js（与部门管理 / 模型范围控制 / 成员管理 / 用量分析 同源）
+ * - configured：已按需调整额度的企业（统一数据层中的原始额度与用量）
+ * - fresh：刚入驻的新企业（同一棵部门树，但部门与员工额度全部置为「不限」，用量按 0.25 缩放演示）
+ *
+ * 【层级收敛口径】每个部门/员工同时保留「配置值 limit」与「生效值 effective」：
+ *   · 部门生效额度 = min(本级配置, 父级生效额度)   （null = 不限 = ∞）
+ *   · 员工生效额度 = min(个人配置, 所属部门生效额度)
+ * 页面一律按生效值展示进度条 / 剩余 / 拦截标签；编辑弹窗按配置值回填、以上界约束输入。
+ * 场景数据本身也按同一规则重算，保证 configured 里没有任何子级越权。 */
+function buildScenarioDepts(key){
+  const flat = Dept.getFlat();
+  const list = flat.map(d => ({
+    id: d.id, name: d.name, parentId: d.parentId, lvl: d.lvl, rootIdx: d.rootIdx,
+    limit: key === 'fresh' ? null : (d.limit ?? null),
+    // 上界：父级生效额度（null = 无上界）
+    ceil: key === 'fresh' ? null : d.limitCeiling,
+    emps: (d.emps || []).map(e => ({
+      name: e.name, phone: e.phone, role: e.role,
+      limit: key === 'fresh' ? null : (e.limit ?? null),
+      used: key === 'fresh' ? Math.round((e.used || 0) * 0.25) : (e.used || 0)
+    }))
+  }));
+  /* 自顶向下算生效值（DFS 顺序保证父在子前） */
+  const map = {}; list.forEach(d => map[d.id] = d);
+  list.forEach(d => {
+    const parentEff = d.parentId && map[d.parentId] ? map[d.parentId].effective : null;
+    d.effective = Dept.minLimit(d.limit, parentEff);
+    d.capped = d.parentId && d.limit !== null && d.effective !== null && d.effective < d.limit;
+    d.empCeil = d.effective;
+    (d.emps || []).forEach(e => {
+      e.effective = Dept.minLimit(e.limit, d.effective);
+      e.capped = e.limit !== null && e.effective !== null && e.effective < e.limit;
+    });
+  });
+  return list;
+}
+let scenario = 'configured';
+let depts, openSet;
+let treeCollapsedSet = new Set();
+function loadScenario(key){
+  scenario = key;
+  depts = buildScenarioDepts(key);
+  /* 默认完整展开多级部门树（与原版「已配置企业」演示一致），
+   * 用户可通过页头「仅看一级部门」按钮收起，或点行内 −/+ 单独折叠 */
+  openSet = new Set([0]);
+  treeCollapsedSet = new Set();
+}
+/* 额度调整写回统一部门数据层（部门/员工额度共享） */
+function persistLimits(){
+  const raw = Dept.read();
+  raw.forEach(d => {
+    const cur = depts.find(x => x.id === d.id);
+    if(!cur) return;
+    d.limit = cur.limit;
+    (cur.emps || []).forEach(e => {
+      const src = (d.emps || []).find(x => x.name === e.name);
+      if(src) src.limit = e.limit;
+    });
+  });
+  Dept.save(raw);
+}
+loadScenario('configured');
+
+function getChildDepts(id){ return depts.filter(d => d.parentId === id); }
+function getDescendantDepts(id){
+  let res = [];
+  getChildDepts(id).forEach(ch => {
+    res.push(ch);
+    res = res.concat(getDescendantDepts(ch.id));
+  });
+  return res;
+}
+function getDirectUsed(d){ return d.emps.reduce((s,e)=>s+e.used, 0); }
+// 部门已用 = 本级直属成员已用 + 所有下级子部门成员已用汇总
+const deptUsed = d => getDirectUsed(d) + getDescendantDepts(d.id).reduce((s,ch)=>s+getDirectUsed(ch), 0);
+const deptTotalEmpCnt = d => d.emps.length + getDescendantDepts(d.id).reduce((s,ch)=>s+ch.emps.length, 0);
+const entUsed  = () => depts.reduce((s,d)=>s+getDirectUsed(d), 0);
+const hasHead  = d => d.emps.some(e=>e.role==='部门主管');
+const hitCap   = (limit, used) => !UNL(limit) && used >= limit;
+const pctOf    = (limit, used) => limit > 0 ? used/limit*100 : 100;
+const isWarn   = (limit, used) => !UNL(limit) && !hitCap(limit, used) && pctOf(limit, used) >= 80;
+
+/* 拦截判定：个人 → 所属部门及上级部门链（任一层级触顶即拦截）
+ * 一律按「生效额度」判定：配置值高于父级的部分不生效，不应按配置值拦截。 */
+function blockedBy(d, e){
+  if(e && hitCap(e.effective !== undefined ? e.effective : e.limit, e.used)) return '个人';
+  let cur = d;
+  while(cur){
+    const lim = cur.effective !== undefined ? cur.effective : cur.limit;
+    if(hitCap(lim, deptUsed(cur))) return cur.id === d.id ? '部门' : '上级部门';
+    cur = cur.parentId ? depts.find(x => x.id === cur.parentId) : null;
+  }
+  return null;
+}
+function statusTag(by, limit, used){
+  if(by) return `<span class="tag tag-blocked">${by}额度已用完</span>`;
+  if(isWarn(limit, used)) return '<span class="tag tag-warn">⚠ 预警</span>';
+  return '';
+}
+
+/* ===== 企业用量概览 ===== */
+function renderPool(){
+  const emps = depts.flatMap(d=>d.emps.map(e=>({d,e})));
+  const cappedDept = depts.filter(d=>!UNL(d.limit)).length;
+  const cappedEmp  = emps.filter(x=>!UNL(x.e.limit)).length;
+
+  document.getElementById('pnUsed').innerHTML = fmt(entUsed()) + '<span class="unit">积分</span>';
+
+  // 新企业引导条：企业管理员视角 + 部门与员工全部不限时出现
+  const allUnl = cappedDept === 0 && cappedEmp === 0;
+  document.getElementById('onboardTip').hidden = !(role === 'admin' && allUnl && !tipClosed);
+  /* 一级部门配置额度总和 vs 企业可用积分余额：超配时概览卡常驻提示 */
+  const tip = document.getElementById('poolOverTip');
+  if(tip){
+    const r = rootSumOverEnt();
+    tip.hidden = !r.over;
+    tip.innerHTML = r.over
+      ? overallocHtml([r.msg, '各一级部门共享企业积分余额这一个额度池，' + TXT_FIRST_COME + '。'])
+      : '';
+  }
+}
+let tipClosed = false;
+function closeTip(){ tipClosed = true; document.getElementById('onboardTip').hidden = true; }
+
+/* ===== 部门表 ===== */
+function usageBar(limit, used){
+  if(UNL(limit)) return `<span class="unl-text">不限</span>`;
+  const pct = pctOf(limit, used);
+  const cls = pct>=100 ? 'u-danger' : pct>=80 ? 'u-warn' : 'u-ok';
+  return `<div class="usage-flex">
+    <div class="usage-bar-box"><div class="usage-bar ${cls}" style="width:${Math.min(pct,100)}%"></div></div>
+    <span class="usage-pct">${pct.toFixed(0)}%</span>
+  </div>`;
+}
+const limitCell = v => UNL(v) ? '<span class="tag tag-unl">不限</span>' : fmt(v);
+const remainCell = (limit, used) => UNL(limit) ? '<span class="unl-text">—</span>' : fmt(Math.max(0, limit-used));
+
+function isAncestorCollapsed(d){
+  let pid = d.parentId;
+  while(pid){
+    if(treeCollapsedSet.has(pid)) return true;
+    const p = depts.find(x => x.id === pid);
+    pid = p ? p.parentId : null;
+  }
+  return false;
+}
+function toggleTreeFold(id){
+  if(treeCollapsedSet.has(id)) treeCollapsedSet.delete(id);
+  else treeCollapsedSet.add(id);
+  renderDepts();
+}
+function expandAllTree(open){
+  if(open) treeCollapsedSet.clear();
+  else depts.forEach(d => { if(getChildDepts(d.id).length) treeCollapsedSet.add(d.id); });
+  renderDepts();
+}
+
+function renderDepts(){
+  const list = visibleDepts();
+  const tableTitle = document.getElementById('deptTableTitle');
+  if(role === 'dept'){
+    tableTitle.innerHTML = '本部门及下级用量（' + CURRENT_USER.dept + '）<span class="hint">您是本部门主管，可设置本部门及下级员工的个人额度 · 部门额度由企业管理员设置</span>';
+  } else {
+    tableTitle.innerHTML = '部门用量（多级部门树）<span class="hint">月额度按<b>生效值</b>展示（受上级封顶）· 父部门「本月已用」自动汇总本级直属与所有下级子部门消耗 · 点击「−/+」折叠子部门，点击部门行展开本级直属员工</span>';
+  }
+
+  const deptBody = document.getElementById('deptBody');
+  if(list.length === 0){
+    deptBody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-secondary)">当前角色无可见部门</td></tr>';
+    return;
+  }
+
+  const baseLvl = role === 'dept' ? (list[0]?.d.lvl || 1) : 1;
+
+  deptBody.innerHTML = list.map(({d, i:di})=>{
+    if(isAncestorCollapsed(d)) return '';
+    const used = deptUsed(d);
+    const directUsed = getDirectUsed(d);
+    const children = getChildDepts(d.id);
+    const hasChild = children.length > 0;
+    const isFolded = treeCollapsedSet.has(d.id);
+    /* 层级缩进改由 .dc-rail 竖线表达，不再叠加 padding，保证所有行名称起始位置一致 */
+    const indent = 0;
+    const dBy = blockedBy(d);
+    const eff = d.effective !== undefined ? d.effective : d.limit;   // 生效额度
+    const warnRow = dBy || isWarn(eff, used);
+    const totalEmp = deptTotalEmpCnt(d);
+    const cntText = hasChild ? `直属 ${d.emps.length} 人 / 含下级 ${totalEmp} 人` : `${d.emps.length} 人`;
+    /* 被上级封顶：配置值 > 生效值，标出真实上界 */
+    const cappedTag = d.capped
+      ? `<span class="cap-tag" title="配置 ${fmt(d.limit)} 积分，但受上级限制，实际生效 ${fmt(eff)} 积分">受上级封顶 · 上限 ${fmt(eff)}</span>`
+      : (d.parentId && d.ceil !== null && d.ceil !== undefined
+          ? `<span class="ceil-tag" title="上级生效额度">上限 ≤ ${fmt(d.ceil)}</span>` : '');
+    /* 配置总和超配标记：本部门员工额度总和 / 直属子部门额度总和 超过本部门生效额度 */
+    const empOver = empSumOverDept(d);
+    const childOver = childSumOverParent(d);
+    const overTag = (empOver.over || childOver.over)
+      ? `<span class="over-tag" title="${(empOver.msg||'')+' '+(childOver.msg||'')} 额度共享、${TXT_FIRST_COME}">配置总和超配 · 先到先得</span>` : '';
+    /* 折叠占位：所有行都有等宽区（无子部门时透明占位），保证第一列严格对齐 */
+    const foldHtml = hasChild
+      ? `<span class="dc-fold" title="${isFolded?'展开子部门':'折叠子部门'}" onclick="event.stopPropagation();toggleTreeFold('${d.id}')">${isFolded?'+':'−'}</span>`
+      : `<span class="dc-fold blank"></span>`;
+    /* 层级导轨：每多一级多一条竖线，缩进只作用于第一列栅格 */
+    const railHtml = Array.from({length: Math.min(6, Math.max(0, d.lvl - baseLvl))})
+      .map(()=>'<span class="dc-rail"></span>').join('');
+    return `
+    <tr class="dept-row ${warnRow?'warn-row':''} ${openSet.has(di)?'open':''}" id="deptRow${di}" onclick="toggleDept(${di})">
+      <td>
+        <div class="dept-cell" style="padding-left:${12 + indent}px">
+          ${railHtml}${foldHtml}
+          <span class="dc-chev"><span class="chev">▶</span></span>
+          <span class="dc-main">
+            <span class="dc-line1"><span class="dept-name"><span class="sw" style="background:${deptColors[(d.rootIdx||0)%5]}"></span>${d.name}</span>
+            <span class="lvl-tag">${d.lvl||1}级</span>
+            <span class="cnt">${cntText}</span>${role==='dept'&&d.name===CURRENT_USER.dept?'<span class="tag tag-role mgr">本部门</span>':''}</span>
+            <span class="dc-tags">${!hasHead(d)&&role==='admin'?'<span class="tag tag-nohead" title="该部门未设部门主管，员工额度由企业管理员直接设置">未设主管</span>':''}${cappedTag}${overTag}${statusTag(dBy, eff, used)}</span>
+          </span>
+        </div>
+      </td>
+      <td class="num-cell">${limitCell(eff)}${d.capped ? `<span class="sub-num">配置 ${fmt(d.limit)}（超出部分不生效）</span>` : ''}</td>
+      <td class="num-cell">
+        ${fmt(used)}
+        ${hasChild ? `<span class="sub-num">直属 ${fmt(directUsed)} + 下级 ${fmt(used - directUsed)}</span>` : ''}
+      </td>
+      <td class="num-cell">${remainCell(eff, used)}</td>
+      <td class="usage-cell">${usageBar(eff, used)}</td>
+      <td class="op-cell">
+        ${role === 'admin'
+          ? `<span class="lnk" onclick="event.stopPropagation();openAdjust('dept',${di})">调整额度</span>`
+          : `<span class="lnk" style="color:var(--text-secondary);cursor:not-allowed" title="部门额度由企业管理员设置" onclick="event.stopPropagation();showToast('部门额度由企业管理员设置','error')">调整额度</span>`}
+      </td>
+    </tr>
+    <tr class="emp-wrap ${openSet.has(di)?'open':''}" id="empWrap${di}"><td colspan="6">
+      <div class="emp-inner">
+        ${d.emps.length ? `
+          <div class="emp-head"><span>本级直属员工 <b>${d.emps.length}</b> 人 · 各字段独立对齐</span></div>
+          <div class="emp-list">
+          ${d.emps.map((e,j)=>{
+            const ee = e.effective !== undefined ? e.effective : e.limit;
+            const cap = e.capped ? `<span class="cap-tag" title="所属部门生效额度 ${fmt(d.effective)}，个人配置超出部分不生效">受部门封顶 · 上限 ${fmt(ee)}</span>` : '';
+            return `<div class="emp-card">
+              <div class="ec-name"><div class="emp-avatar" style="background:${empColors[j%5]}">${e.name[0]}</div><span class="nm">${e.name}</span>
+                <div class="ec-tags">${cap}${statusTag(blockedBy(d, e), ee, e.used)}</div></div>
+              <div class="ec-field"><span class="lb">角色</span><span class="vl"><span class="tag tag-role ${e.role==='部门主管'?'mgr':''}">${e.role}</span></span></div>
+              <div class="ec-field right"><span class="lb">月额度${e.capped?'（生效）':''}</span><span class="vl">${limitCell(ee)}${e.capped ? `<span class="sub-num">配置 ${fmt(e.limit)}</span>` : ''}</span></div>
+              <div class="ec-field right"><span class="lb">本月已用</span><span class="vl">${fmt(e.used)}</span></div>
+              <div class="ec-field right ec-remain"><span class="lb">剩余可用</span><span class="vl">${remainCell(ee, e.used)}</span></div>
+              <div class="ec-bar"><span class="lb">使用进度</span>${usageBar(ee, e.used)}</div>
+              <div class="ec-op"><span class="lnk" onclick="openAdjust('emp',${di},${j})">调整额度</span></div>
+            </div>`;
+          }).join('')}
+          </div>` : `<div style="padding:10px 4px;font-size:12.5px;color:var(--text-secondary)">本级部门暂无直属员工（消耗来自下属子部门）</div>`}
+      </div>
+    </td></tr>`;
+  }).join('');
+}
+function toggleDept(i){
+  if(openSet.has(i)) openSet.delete(i); else openSet.add(i);
+  document.getElementById('deptRow'+i).classList.toggle('open');
+  document.getElementById('empWrap'+i).classList.toggle('open');
+}
+
+/* ===== 不限 / 设定额度 切换 ===== */
+let adjMode = 'cap';
+function setMode(mode){
+  adjMode = mode;
+  document.querySelectorAll('#adjModeGroup .mode-opt').forEach(el=>el.classList.toggle('active', el.dataset.mode === mode));
+  document.getElementById('f-amount').hidden = mode === 'unl';
+  resetConfirm();
+  if(mode === 'cap' && document.getElementById('adjInput').value === '') document.getElementById('adjInput').focus();
+}
+
+/* ===== 设置部门 / 员工额度（层级收敛：子级 ≤ 父级、个人 ≤ 部门） ===== */
+let adjCtx = null;
+function openAdjust(kind, di, ej){
+  if(kind === 'dept' && role === 'dept'){
+    showToast('部门额度由企业管理员设置，请联系企业管理员','error');
+    return;
+  }
+  const d = depts[di];
+  const eff = d.effective !== undefined ? d.effective : d.limit;
+  /* 第三格统一显示「可配置上界」：部门=父级生效额度，员工=所属部门生效额度 */
+  document.getElementById('adjRefItem').style.display = '';
+  document.getElementById('adjInfo').classList.remove('two');
+  if(kind==='dept'){
+    adjCtx = { kind, di, cur:d.limit, used:deptUsed(d), ceiling:d.ceil,
+               scopeName: d.parentId ? (depts.find(x=>x.id===d.parentId)?.name || '上级部门') : '企业',
+               empCaps:d.emps.filter(e=>!UNL(e.effective!==undefined?e.effective:e.limit)).map(e=>e.effective!==undefined?e.effective:e.limit) };
+    document.getElementById('adjTitle').textContent = '设置部门额度 · '+d.name;
+    document.getElementById('adjUnlDesc').textContent = '本级不单独封顶（仍受上级限制）';
+    document.getElementById('adjRefK').textContent = '上级可配上限';
+    document.getElementById('adjRef').textContent = UNL(d.ceil) ? '不限（顶级部门）' : fmt(d.ceil)+' 积分';
+  } else {
+    const e = d.emps[ej];
+    adjCtx = { kind, di, ej, cur:e.limit, used:e.used, ceiling:eff, scopeName:d.name, empCaps:[] };
+    document.getElementById('adjTitle').textContent = '设置个人额度 · '+e.name+'（'+d.name+'）';
+    document.getElementById('adjUnlDesc').textContent = '不单独封顶（仍受部门额度约束）';
+    document.getElementById('adjRefK').textContent = '部门可配上限';
+    document.getElementById('adjRef').textContent = UNL(eff) ? '不限' : fmt(eff)+' 积分';
+  }
+  const curEff = adjCtx.kind==='dept' ? eff : (d.emps[ej] && d.emps[ej].effective !== undefined ? d.emps[ej].effective : d.emps[ej].limit);
+  document.getElementById('adjCur').textContent = fmtQ(adjCtx.cur) + (UNL(adjCtx.cur)?'':'（生效 '+fmtQ(curEff)+'）');
+  document.getElementById('adjUsed').textContent = fmt(adjCtx.used);
+  const inp = document.getElementById('adjInput');
+  inp.value = UNL(adjCtx.cur) ? '' : adjCtx.cur;
+  /* 输入上界：有上限时设置 max，阻止用户输入越界值 */
+  if(!UNL(adjCtx.ceiling)) inp.setAttribute('max', adjCtx.ceiling); else inp.removeAttribute('max');
+  document.getElementById('f-amount').classList.remove('invalid');
+  /* 快捷金额按上界过滤，避免出现一键就超限的按钮 */
+  const base = kind==='dept' ? [10000,20000,50000] : [1000,3000,5000];
+  const chips = UNL(adjCtx.ceiling) ? base : base.filter(v => v <= adjCtx.ceiling);
+  document.getElementById('quickAmounts').innerHTML = (chips.length ? chips : [adjCtx.ceiling])
+    .map(v=>`<span class="qa-chip" onclick="document.getElementById('adjInput').value=${v};adjLiveHint()">${v>=1000?(v/1000)+'k':v}</span>`).join('');
+  setMode(UNL(adjCtx.cur) ? 'unl' : 'cap');
+  adjLiveHint();
+  openModal('adjustModal');
+}
+/* 输入时实时提示：显示上界、超限阻止、低于已用提示 */
+function adjLiveHint(){
+  resetConfirm();
+  const v = parseInt(document.getElementById('adjInput').value, 10);
+  const tips = [];
+  const ceil = adjCtx.ceiling;
+  tips.push(UNL(ceil)
+    ? (adjCtx.kind==='dept' ? '顶级部门无上级限制，此值为该部门及所有下级合计上限' : '所属部门额度不限，个人用到此值即拦截')
+    : `<b>不得超过 ${fmt(ceil)} 积分</b>（${adjCtx.kind==='dept'?'上级':'所属部门'}生效额度），超出将阻止保存`);
+  if(!isNaN(v)){
+    if(!UNL(ceil) && v > ceil) tips.push(`⚠ 输入 ${fmt(v)} 已超出上限 ${fmt(ceil)}，请调低`);
+    if(adjCtx.kind==='dept'){
+      const over = adjCtx.empCaps.filter(c=> c > v).length;
+      if(over) tips.push(`⚠ 有 ${over} 名员工的个人额度高于此值，保存后将被自动收敛`);
+    }
+    if(v < adjCtx.used) tips.push(`⚠ 当前已用 ${fmt(adjCtx.used)} 积分，保存后达到额度即拦截`);
+  }
+  /* 总和超配预览：按当前输入值（或"不限"=null）试算，实时提示先到先得 */
+  const previewVal = (adjMode === 'unl' || isNaN(v)) ? null : v;
+  const warns = overallocWarnings(adjCtx.kind, adjCtx.di, adjCtx.ej, previewVal);
+  document.getElementById('adjHint').innerHTML = tips.join('<br>') +
+    (warns.length ? overallocHtml(warns) : '');
+}
+/* 重置保存按钮 */
+function resetConfirm(){
+  const btn = document.getElementById('adjSaveBtn');
+  btn.textContent = '保存'; btn.style.background = '';
+}
+function saveAdjust(){
+  const d = depts[adjCtx.di];
+  const target = adjCtx.kind==='dept' ? d : d.emps[adjCtx.ej];
+  const label  = adjCtx.kind==='dept' ? target.name+'额度' : target.name+'的个人额度';
+  const ceil = adjCtx.ceiling;
+  let val;
+  if(adjMode === 'unl'){
+    val = null;
+  } else {
+    const v = parseInt(document.getElementById('adjInput').value, 10);
+    const item = document.getElementById('f-amount');
+    const err = document.getElementById('adjErr');
+    if(isNaN(v) || v < 0){ err.textContent = '请输入不小于 0 的数值'; item.classList.add('invalid'); return; }
+    /* 硬校验：子级/个人额度不得超过上级 / 部门生效额度 */
+    if(!UNL(ceil) && v > ceil){
+      err.textContent = `不可超过 ${fmt(ceil)} 积分（${adjCtx.kind==='dept'?'上级':'所属部门'}生效额度）`;
+      item.classList.add('invalid');
+      showToast(err.textContent, 'error');
+      return;
+    }
+    item.classList.remove('invalid');
+    val = v;
+  }
+  /* 父级下调会连带压低后代 → 二次确认，列明影响面 */
+  let impact = [];
+  if(adjCtx.kind==='dept' && scenario==='configured' && !UNL(val)){
+    impact = getDescendantDepts(d.id).filter(ch => {
+      const chEff = ch.effective !== undefined ? ch.effective : ch.limit;
+      return !UNL(chEff) && chEff > val;
+    });
+    if(impact.length && !confirm(
+      `将「${d.name}」额度设为 ${fmt(val)} 积分后，有 ${impact.length} 个下级部门的生效额度会被自动压低：\n` +
+      impact.slice(0,6).map(x=>`　· ${x.name}：${fmt(x.effective)} → ≤ ${fmt(val)}`).join('\n') +
+      (impact.length>6?`\n　… 等共 ${impact.length} 个`:'') +
+      `\n\n子部门额度不得高于父级，确认继续吗？`)) return;
+  }
+  /* 保存前试算总和超配（不改变保存行为，只用于提示） */
+  const finalWarns = overallocWarnings(adjCtx.kind, adjCtx.di, adjCtx.ej, val);
+  target.limit = val;
+  /* 写回前先在本页场景数据里重算生效值，再同步到统一数据层 */
+  recalcEffective();
+  if(scenario === 'configured') persistLimits();
+  closeModal('adjustModal');
+  renderPool(); renderDepts();
+  showToast(UNL(val)
+    ? `${label}已设为不限（仍受上级/部门约束）`
+    : `${label}已设为 ${fmt(val)} 积分${impact.length?`，已同步收紧 ${impact.length} 个下级部门`:''}` + (val <= adjCtx.used ? '，已立即拦截' : ''));
+  /* 超配提示：单独一条醒目 toast，明确共享额度池、先到先得 */
+  if(finalWarns.length) showToast(finalWarns[0] + (finalWarns.length>1 ? `（另有 ${finalWarns.length-1} 项超配）` : ''), 'warn', 4200);
+}
+/* 场景数据内重算所有生效值（保存后、跨页同步后调用） */
+function recalcEffective(){
+  const map = {}; depts.forEach(d => map[d.id] = d);
+  depts.forEach(d => {
+    const parentEff = d.parentId && map[d.parentId] ? map[d.parentId].effective : null;
+    d.effective = Dept.minLimit(d.limit, parentEff);
+    d.capped = d.parentId && d.limit !== null && d.effective !== null && d.effective < d.limit;
+    (d.emps || []).forEach(e => {
+      e.effective = Dept.minLimit(e.limit, d.effective);
+      e.capped = e.limit !== null && e.effective !== null && e.effective < e.limit;
+    });
+  });
+}
+
+/* ==========================================================================
+ * ===== 配置额度「总和超配」检测与提示 =====
+ * 口径说明：额度只限制用量、不占用积分（不做强分配校验），
+ * 因此「同一父级下各子项配置额度之和 > 父级额度」是允许的正常场景，
+ * 系统不阻止保存，但必须明示「共享额度池、先到先得」，避免管理员误以为已独占分配。
+ * 只统计显式有限值；null（不限）不参与求和（否则总和必然超配、提示泛滥）。
+ * ========================================================================== */
+const ENT_BALANCE = 120000;   // 企业可用积分余额（与页头「120,000.23 积分」一致）
+const TXT_FIRST_COME = '谁先用的谁先消耗，先到先得';
+
+/* 求和：只累加显式有限值，返回 { sum, count } */
+function sumLimits(vals){
+  const finite = vals.filter(v => v !== null && v !== undefined && !isNaN(v));
+  return { sum: finite.reduce((s,v)=>s+Number(v), 0), count: finite.length };
+}
+/* 员工个人配置额度总和 vs 部门生效额度 */
+function empSumOverDept(dept, overrideEmpIdx, overrideVal){
+  const vals = (dept.emps || []).map((e,j) => (overrideEmpIdx!=null && j===overrideEmpIdx) ? overrideVal : e.limit);
+  const { sum, count } = sumLimits(vals);
+  const eff = dept.effective !== undefined ? dept.effective : dept.limit;
+  const over = eff !== null && eff !== undefined && count > 0 && sum > eff;
+  return { over, sum, count, cap: eff,
+    msg: over ? `当前配置额度总和已超过部门额度，${TXT_FIRST_COME}。（${count} 名员工合计 ${fmt(sum)} 积分 > 部门额度 ${fmt(eff)} 积分）` : '' };
+}
+/* 直属子部门配置额度总和 vs 本部门生效额度 */
+function childSumOverParent(dept, overrideChildId, overrideVal){
+  const kids = getChildDepts(dept.id);
+  const vals = kids.map(ch => (overrideChildId!=null && ch.id===overrideChildId) ? overrideVal : ch.limit);
+  const { sum, count } = sumLimits(vals);
+  const eff = dept.effective !== undefined ? dept.effective : dept.limit;
+  const over = eff !== null && eff !== undefined && count > 0 && sum > eff;
+  return { over, sum, count, cap: eff,
+    msg: over ? `当前配置额度总和已超过本部门额度，${TXT_FIRST_COME}。（${count} 个下级部门合计 ${fmt(sum)} 积分 > 本部门额度 ${fmt(eff)} 积分）` : '' };
+}
+/* 所有一级部门配置额度总和 vs 企业可用积分余额 */
+function rootSumOverEnt(overrideRootId, overrideVal){
+  const roots = depts.filter(d => !d.parentId);
+  const vals = roots.map(r => (overrideRootId!=null && r.id===overrideRootId) ? overrideVal : r.limit);
+  const { sum, count } = sumLimits(vals);
+  const over = count > 0 && sum > ENT_BALANCE;
+  return { over, sum, count, cap: ENT_BALANCE,
+    msg: over ? `当前配置额度总和已超过企业可用积分余额，${TXT_FIRST_COME}。（${count} 个一级部门合计 ${fmt(sum)} 积分 > 企业余额 ${fmt(ENT_BALANCE)} 积分）` : '' };
+}
+/* 汇总：调整某部门 / 某员工额度（预览值）后，所有相关的超配提示 */
+function overallocWarnings(kind, di, ej, previewVal){
+  const d = depts[di];
+  const out = [];
+  if(kind === 'emp'){
+    const r = empSumOverDept(d, ej, previewVal);
+    if(r.over) out.push(r.msg);
+  } else {
+    // 部门额度变化 → 影响它所在层级的「同级总和」与「企业总和」
+    if(d.parentId){
+      const parent = depts.find(x => x.id === d.parentId);
+      if(parent){ const r = childSumOverParent(parent, d.id, previewVal); if(r.over) out.push(r.msg); }
+    } else {
+      const r = rootSumOverEnt(d.id, previewVal);
+      if(r.over) out.push(r.msg);
+    }
+    // 该部门自己的直属子部门总和（保存后本部门额度作为上界）
+    const eff = previewVal;
+    if(eff !== null && eff !== undefined){
+      const kids = getChildDepts(d.id);
+      const s = sumLimits(kids.map(ch => ch.limit));
+      if(s.count && s.sum > eff) out.push(`当前配置额度总和已超过「${d.name}」部门额度，${TXT_FIRST_COME}。（${s.count} 个下级部门合计 ${fmt(s.sum)} 积分 > ${fmt(eff)} 积分）`);
+      const es = sumLimits((d.emps||[]).map(e => e.limit));
+      if(es.count && es.sum > eff) out.push(`当前配置额度总和已超过部门额度，${TXT_FIRST_COME}。（${es.count} 名员工合计 ${fmt(es.sum)} 积分 > ${fmt(eff)} 积分）`);
+    }
+  }
+  return out;
+}
+/* 统一话术样式（弹窗内提示块） */
+function overallocHtml(msgs){
+  if(!msgs || !msgs.length) return '';
+  return `<div class="overalloc-tip"><div class="ot-h">⚠ 配置额度总和已超配（不影响保存）</div>` +
+    msgs.map(m=>`<div class="ot-l">${m}</div>`).join('') +
+    `<div class="ot-f">额度只限制用量、不预先占用额度；同一父级下各子项共享这一个额度池，${TXT_FIRST_COME}。</div></div>`;
+}
+
+/* 初始化渲染移至视角切换脚本末尾统一执行（渲染函数依赖 role/visibleDepts，避免提前调用报错） */
+</script>
+<script src="topbar.js"></script>
+<script>renderTopbar('quota');</script>
+<script src="sidebar.js"></script>
+<script>renderSidebar('quota');</script>
+
+<!-- ===== 原型说明（yxj-原型标注注入：仅原型评审/开发对接用，非产品功能） ===== -->
+<style>
+/* 原型说明：悬浮按钮 + 右侧抽屉 */
+.proto-note-btn { position:fixed; right:24px; bottom:24px; z-index:9000; display:inline-flex; align-items:center; gap:6px; padding:10px 18px; border:none; border-radius:24px; background:var(--primary, #1677ff); color:#fff; font-size:14px; font-weight:600; font-family:inherit; cursor:pointer; box-shadow:0 4px 14px rgba(22,119,255,0.35); transition:all .15s; }
+.proto-note-btn:hover { filter:brightness(0.92); transform:translateY(-1px); }
+.drawer-mask { position:fixed; inset:0; z-index:9010; background:rgba(0,0,0,0.35); opacity:0; pointer-events:none; transition:opacity .25s; }
+.drawer-mask.open { opacity:1; pointer-events:auto; }
+.proto-drawer { position:fixed; top:0; right:0; bottom:0; z-index:9020; width:420px; max-width:90vw; background:#fff; box-shadow:-4px 0 16px rgba(0,0,0,0.1); transform:translateX(100%); transition:transform .25s ease; display:flex; flex-direction:column; font-family:inherit; }
+.proto-drawer.open { transform:translateX(0); }
+.pd-head { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid #f0f0f0; flex-shrink:0; }
+.pd-title { font-size:15px; font-weight:600; color:rgba(0,0,0,0.88); }
+.pd-close { border:none; background:none; font-size:16px; color:rgba(0,0,0,0.45); cursor:pointer; padding:4px 8px; border-radius:6px; }
+.pd-close:hover { background:#f5f5f5; color:rgba(0,0,0,0.88); }
+.pd-body { flex:1; overflow-y:auto; padding:16px 20px; }
+.pd-note { border:1px dashed var(--primary, #1677ff); background:var(--primary-light, #e6f4ff); border-radius:6px; padding:10px 12px; font-size:12px; line-height:1.7; color:rgba(0,0,0,0.88); margin-bottom:12px; }
+.pd-note .at { display:flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--primary, #1677ff); margin-bottom:6px; }
+.pd-note .at::before { content:'💬'; }
+.pd-note ul { margin:0; padding-left:16px; }
+.pd-note.warn { border-color:var(--warning, #faad14); background:#fffbe6; }
+.pd-note.warn .at { color:#d46b08; }
+</style>
+<div class="proto-actions">
+  <button class="proto-note-btn" id="viewSwitchBtn" onclick="toggleViewPanel(event)">👤 视角切换</button>
+  <button class="proto-note-btn" onclick="protoNoteOpen()">📖 原型说明</button>
+</div>
+<div class="drawer-mask" id="protoNoteMask" onclick="protoNoteClose()"></div>
+<aside class="proto-drawer" id="protoNoteDrawer">
+  <div class="pd-head">
+    <span class="pd-title">原型说明 · 额度管理（企业端）</span>
+    <button class="pd-close" onclick="protoNoteClose()">✕</button>
+  </div>
+  <div class="pd-body">
+    <div class="pd-note warn">
+      <div class="at">层级权限收敛：子部门额度 ≤ 父级，个人额度 ≤ 部门</div>
+      <ul>
+        <li><b>核心规则</b>：任一层级的「生效额度」= min(本级配置额度, 上级生效额度)；员工的生效额度 = min(个人配置额度, 所属部门生效额度)。<b>null = 不限 = +∞</b>，但"不限"仍会被上级/部门额度封顶，不是绝对无限。</li>
+        <li><b>三道闸</b>：① 调整弹窗显示「可配上限」并给输入框设 max、快捷金额按上界过滤；② 保存时硬校验，超限直接阻止并提示；③ 数据层 <code>Dept.setDeptLimit / setEmpLimit</code> 校验 + <code>Dept.save()</code> 兜底归一化，保证存储恒无越权。</li>
+        <li><b>上级收紧自动级联</b>：父级额度下调后，所有后代的生效额度自动被压低（min 天然传递），保存前二次确认并列出受影响的下级部门；进度条、剩余可用、拦截标签一律按<b>生效值</b>计算，配置值超出部分标注「超出不生效」。</li>
+        <li><b>上级放宽不自动放开</b>：下级被压低的显式有限值不自动恢复，需管理员重新调整；若下级当时设为「不限」，则上级放宽后自动跟随放宽。</li>
+        <li><b>单层配置值的上界</b>：个人配置额度不得超过所属部门生效额度，部门配置额度不得超过父级生效额度；调整弹窗显示「可配上限」，超限输入直接阻止保存。</li>
+      </ul>
+    </div>
+    <div class="pd-note">
+      <div class="at">额度目的与多级部门树层级汇总规则</div>
+      <ul>
+        <li><b>目的</b>：防止个人滥用，避免某个人或某个子团队用光企业积分。</li>
+        <li><b>部门树全站统一、层级不限</b>：本页的部门树统一读取 <code>departments.js</code>，与「部门管理」「模型范围控制」「成员管理」「用量分析」完全一致，可创建任意深度的子部门。表格按<b>树形深度优先顺序</b>渲染，父部门紧跟其所有子部门、一层一层展开；跨页改动自动同步。</li>
+        <li><b>个人额度 + 多级部门树额度</b>：<b>个人额度</b>（这个人每月最多用多少）+ <b>各层级部门额度</b>（该部门本级直属与所有下级子部门每月合计最多用多少）。<b>不设企业额度</b>，企业积分余额本身就是总上限。</li>
+        <li><b>子部门已用向上汇总</b>：父部门的「本月已用」= 父部门本级直属员工已用 + 所有下级子部门员工已用之和。</li>
+        <li><b>不做强分配校验</b>：不强制要求"所有子部门或个人额度之和 ≤ 父部门额度"；但<b>单层配置值本身</b>不得超过其直接上级的生效额度。</li>
+        <li><b>配置总和超配提示</b>：同一父级下各子项的配置额度之和超过父级额度时，保存<b>照常生效、不被阻止</b>，系统按下列三处检测结果给出提示：① 部门内员工个人额度总和 &gt; 部门生效额度；② 直属子部门额度总和 &gt; 父部门生效额度；③ 一级部门额度总和 &gt; 企业可用积分余额。求和只统计显式有限值，设为"不限"的项不参与。</li>
+        <li><b>提示话术与出现位置</b>：提示文案为「当前配置额度总和已超过部门额度，谁先用的谁先消耗，先到先得」，括号内附带合计值与父级额度。出现在四处：调整弹窗输入时实时预览、保存后的醒目 toast、部门行的「配置总和超配 · 先到先得」标记、企业概览卡的常驻提示块。同一父级下各子项共享这一个额度池，按实际消耗先后扣减。</li>
+      </ul>
+    </div>
+    <div class="pd-note">
+      <div class="at">页面展示结构</div>
+      <ul>
+        <li><b>部门行</b>：第一列分两行——上行为部门名称、级数、人数，下行为「未设主管」「受上级封顶」「配置总和超配」「额度已用完」等状态标签，标签之间独立排布不重叠。数值列依次展示生效额度、本月已用（含下级拆分）、剩余可用、使用进度与操作入口。</li>
+        <li><b>员工区</b>：展开部门后以卡片网格展示本级直属员工，每名员工一张卡片，角色、月额度、本月已用、剩余可用、使用进度、调整额度各自独立成格并带字段标签；员工额度被部门封顶时，月额度格内标注生效值与配置值。</li>
+        <li><b>企业概览卡</b>：展示本月已用（全企业）、企业积分余额，以及一级部门配置总和超配时的常驻提示。</li>
+      </ul>
+    </div>
+    <div class="pd-note">
+      <div class="at">调用时校验（每次调用前）</div>
+      <ul>
+        <li>依次检查：① <b>个人已用 + 本次 ≤ 个人生效额度</b> → ② <b>部门已用 + 本次 ≤ 部门生效额度</b> → ③ <b>各级上级部门生效额度</b> → ④ <b>企业积分余额 ≥ 本次</b>。任一不满足即拦截；"生效额度为不限"的层级跳过。</li>
+        <li>本次预估费用超过剩余额度时直接拦截，<b>不允许最后一次透支</b>。</li>
+        <li>拦截提示写明原因：个人额度已用完 / 部门额度已用完 / 积分余额不足。页面标签同口径。</li>
+        <li>部门已用 = 本月在该部门时产生的用量之和（员工月中换部门：个人已用跟人走，部门已用按调用时所在部门统计）。</li>
+      </ul>
+    </div>
+    <div class="pd-note">
+      <div class="at">默认值</div>
+      <ul>
+        <li>新员工个人额度、新部门额度<b>默认均为"不限"</b>（数据为空值，<b>不等于 0</b>；设为 0 = 本月不可用）。</li>
+        <li>新企业无需配置额度即可使用，只受积分余额约束；部门与员工全部为"不限"时，企业管理员视角顶部显示引导条，可关闭。</li>
+        <li>演示：右下角「视角切换」→「新入驻企业」。</li>
+      </ul>
+    </div>
+    <div class="pd-note">
+      <div class="at">设置规则与权限</div>
+      <ul>
+        <li><b>企业管理员</b>：设置部门额度、全企业员工的个人额度；查看顶部企业用量概览。</li>
+        <li><b>部门主管</b>：只看本部门；可设置本部门员工的个人额度，但<b>不得超过本部门生效额度</b>；部门额度只读；不展示顶部企业概览。</li>
+        <li><b>未设部门主管的部门</b>：显示"未设主管"标签，员工额度由企业管理员设置。</li>
+        <li><b>可以调到低于本月已用</b>：允许保存（输入时提示"已用高于此值将立即拦截"）；之后每次调用按规则校验，已用达到或超过额度即拦截，用于发现滥用时立即止损。</li>
+        <li><b>层级收敛（口径已更新）</b>：个人额度<b>不得高于</b>所属部门生效额度、部门额度<b>不得高于</b>父级生效额度，超限直接阻止保存；设"不限"时仍受上级/部门约束。实际可用 = min(个人生效额度, 部门生效额度, 各级上级生效额度, 企业积分余额)。</li>
+      </ul>
+    </div>
+    <div class="pd-note">
+      <div class="at">预警与拦截（阈值系统固定）</div>
+      <ul>
+        <li><b>80% 预警</b>（橙色）、<b>100% 拦截</b>（红色）；"不限"的层级无进度、无预警。</li>
+        <li><b>通知范围</b>：额度预警 / 用完时不在本页发送站内信、短信，仅在页面进度条与调用拦截提示中体现；个人层通知本人 + 部门主管、部门层通知部门主管 + 企业管理员、未设主管时通知企业管理员，均不在本期功能范围内。</li>
+        <li>拦截后由管理员手动调高额度，一期不做员工申请提额。</li>
+        <li>每月 1 日已用清零，额度设置保留。</li>
+      </ul>
+    </div>
+  </div>
+</aside>
+<script>
+function protoNoteOpen(){
+  document.getElementById('protoNoteDrawer').classList.add('open');
+  document.getElementById('protoNoteMask').classList.add('open');
+}
+function protoNoteClose(){
+  document.getElementById('protoNoteDrawer').classList.remove('open');
+  document.getElementById('protoNoteMask').classList.remove('open');
+}
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') protoNoteClose(); });
+</script>
+<!-- ===== 原型说明 END ===== -->
+
+<!-- ==================== 视角切换面板（原型专用，生产移除） ==================== -->
+<div class="view-panel" id="viewPanel" hidden>
+  <div class="vp-head"><span>演示视角切换 <span class="tag">仅原型</span></span></div>
+  <div class="vp-body">
+    <div class="vp-label">演示场景</div>
+    <div class="vp-row">
+      <button type="button" class="vp-btn active" id="btnScnConf">📊 已配置企业</button>
+      <button type="button" class="vp-btn" id="btnScnFresh">🆕 新入驻企业</button>
+    </div>
+    <div class="vp-label">选择演示视角，页面数据范围随之变化</div>
+    <div class="vp-row">
+      <button type="button" class="vp-btn active" id="btnViewAdmin">🏢 企业管理员</button>
+      <button type="button" class="vp-btn" id="btnViewDept">👤 部门管理员</button>
+    </div>
+    <div id="deptPickRow" style="display:none">
+      <div class="vp-label">以哪个部门的部门管理员身份登录</div>
+      <select class="vp-select" id="deptPick" data-dept-picker data-dp-mode="name" data-dp-placeholder="选择部门" data-dp-root="— 未选择 —" data-dp-width="340"></select>
+    </div>
+    <p class="vp-note">部门主管仅能看本部门、可设置员工个人额度，无权设置部门额度；点击页面空白处可关闭本面板。</p>
+  </div>
+</div>
+<script>
+/* ===== 演示视角切换 ===== */
+const CURRENT_USER = { name:'郑凯文', dept:'产品研发中心' };
+let role = 'admin'; // 'admin' | 'dept'
+
+function visibleDepts(){
+  if(role === 'admin') return depts.map((d,i)=>({d,i}));
+  const rootIdx = depts.findIndex(d=>d.name === CURRENT_USER.dept);
+  if(rootIdx < 0) return [];
+  const rootDept = depts[rootIdx];
+  const descIds = new Set([rootDept.id, ...getDescendantDepts(rootDept.id).map(x=>x.id)]);
+  return depts.map((d,i)=>({d,i})).filter(x => descIds.has(x.d.id));
+}
+
+/* 按当前角色刷新整页（标题、权限按钮、汇总指标与表格） */
+function applyRoleView(){
+  document.getElementById('btnViewAdmin').classList.toggle('active', role === 'admin');
+  document.getElementById('btnViewDept').classList.toggle('active', role === 'dept');
+  document.getElementById('deptPickRow').style.display = role === 'dept' ? 'block' : 'none';
+
+  const titleEl = document.querySelector('.page-head h1');
+  const subEl   = document.querySelector('.page-head .sub');
+  const rechargeBtn = document.getElementById('rechargeBtn');
+  // 企业用量统计栏仅企业管理员可见，部门主管不展示
+  document.querySelector('.pool-card').style.display = role === 'admin' ? '' : 'none';
+
+  if(role === 'admin'){
+    titleEl.textContent = '额度管理';
+    subEl.innerHTML = '为部门和员工设置每月额度（每月最多可用多少积分），防止个人滥用（默认不限）· 用量达80%预警，额度用完即拦截';
+    rechargeBtn.outerHTML = '<button class="btn btn-primary" id="rechargeBtn" onclick="location.href=\'13企业费用中心-prototype.html\'">💎 去充值</button>';
+  } else {
+    titleEl.textContent = '额度管理 · ' + CURRENT_USER.dept;
+    subEl.innerHTML = '当前为 <b style="color:var(--primary)">部门管理员视角</b>（' + CURRENT_USER.name + '），仅展示 <b>' + CURRENT_USER.dept + '</b> 的用量数据 · 部门额度由企业管理员设置';
+    rechargeBtn.outerHTML = '<button class="btn btn-outline btn-sm" id="rechargeBtn" disabled title="部门管理员无充值权限" style="opacity:.5;cursor:not-allowed">💎 去充值</button>';
+  }
+  renderPool(); renderDepts();
+}
+
+function setRole(t){
+  role = t;
+  applyRoleView();
+}
+
+/* 面板显隐 */
+function toggleViewPanel(e){
+  if(e){ e.stopPropagation(); }
+  const p = document.getElementById('viewPanel');
+  p.hidden = !p.hidden;
+}
+function closeViewPanel(){ document.getElementById('viewPanel').hidden = true; }
+document.addEventListener('click', function(e){
+  const p = document.getElementById('viewPanel');
+  if(p.hidden) return;
+  if(p.contains(e.target)) return;
+  if(document.getElementById('viewSwitchBtn').contains(e.target)) return;
+  closeViewPanel();
+});
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeViewPanel(); });
+
+document.getElementById('btnViewAdmin').addEventListener('click', function(){ setRole('admin'); });
+document.getElementById('btnViewDept').addEventListener('click', function(){ setRole('dept'); });
+
+/* 仅设了部门主管的部门可切换为部门管理员视角（未设主管的部门由企业管理员直接管理） */
+function renderDeptPicker(){
+  const sel = document.getElementById('deptPick');
+  /* 显示全部层级部门（与全站部门树选择器一致），父子相邻、逐层展开 */
+  const list = depts;
+  if(!list.some(d=>d.name===CURRENT_USER.dept) && list.length){
+    const first = list.find(d=>d.emps.some(e=>e.role==='部门主管')) || list[0];
+    CURRENT_USER.dept = first.name;
+    CURRENT_USER.name = (first.emps.find(e=>e.role==='部门主管') || {}).name || first.name;
+  }
+  sel.innerHTML = list.map(d=>{
+    const head = d.emps.find(e=>e.role==='部门主管');
+    return `<option value="${d.name}" ${d.name===CURRENT_USER.dept?'selected':''}>${d.name}（${d.lvl||1}级${head?' · '+head.name:' · 未设主管'}）</option>`;
+  }).join('');
+}
+function setScenario(key){
+  loadScenario(key);
+  tipClosed = false;
+  document.getElementById('btnScnConf').classList.toggle('active', key === 'configured');
+  document.getElementById('btnScnFresh').classList.toggle('active', key === 'fresh');
+  renderDeptPicker();
+  applyRoleView();
+}
+document.getElementById('btnScnConf').addEventListener('click', function(){ setScenario('configured'); });
+document.getElementById('btnScnFresh').addEventListener('click', function(){ setScenario('fresh'); });
+document.getElementById('deptPick').addEventListener('change', function(){
+  const nm = this.value;
+  if(!nm) return;
+  const d = depts.find(x=>x.name===nm) || { emps: [] };
+  CURRENT_USER.dept = nm;
+  CURRENT_USER.name = ((d.emps || []).find(e=>e.role==='部门主管') || {}).name || nm;
+  applyRoleView(); // 已在部门视角时也强制重渲染
+});
+renderDeptPicker();
+/* 初始渲染：默认企业管理员视角（全量数据） */
+applyRoleView();
+
+/* 跨标签页同步：部门管理页改动部门树（新建/重命名/调整上级/解散/转移成员）后，
+ * 本页按当前场景重载部门结构，保证多级部门树与全站一致。 */
+window.addEventListener('storage', function(e){
+  if(e.key === Dept.STORAGE_KEY){
+    loadScenario(scenario);
+    renderDeptPicker();
+    applyRoleView();
+  }
+});
+</script>
+
+</body>
+</html>

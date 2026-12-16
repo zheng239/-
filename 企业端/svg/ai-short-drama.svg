@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">AI 短剧</title>
+  <desc id="desc">珊瑚红渐变圆角短剧图标，包含场记板、分集画面和播放符号</desc>
+  <defs>
+    <linearGradient id="dramaTile" x1="8" y1="5" x2="59" y2="59" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB5B8"/>
+      <stop offset="0.48" stop-color="#F47782"/>
+      <stop offset="1" stop-color="#E74D68"/>
+    </linearGradient>
+    <linearGradient id="dramaShine" x1="14" y1="8" x2="49" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="0.58" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="dramaGlow" x="-30%" y="-30%" width="160%" height="180%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.2" flood-color="#EF6175" flood-opacity="0.25"/>
+    </filter>
+    <clipPath id="dramaClip"><rect x="4" y="3" width="56" height="56" rx="10"/></clipPath>
+  </defs>
+  <g filter="url(#dramaGlow)">
+    <rect x="4" y="3" width="56" height="56" rx="10" fill="url(#dramaTile)"/>
+    <g clip-path="url(#dramaClip)">
+      <rect x="4" y="3" width="56" height="56" rx="10" fill="url(#dramaShine)"/>
+      <rect x="14" y="23" width="36" height="25" rx="4.5" fill="#FFE9EA" fill-opacity="0.88"/>
+      <path d="M15.5 22.5 18 14l35 9-2.2 7.4-35.3-7.9Z" fill="#FFFFFF" fill-opacity="0.92"/>
+      <path d="m20 15 4.5 7.8M30 17.5l4.4 7.8M40 20l4.4 7.8" stroke="#EF6A78" stroke-width="2" stroke-opacity="0.68"/>
+      <path d="M23 33h18M23 39h12" stroke="#F06B79" stroke-width="2.4" stroke-linecap="round" stroke-opacity="0.62"/>
+      <path d="m43 35 5 3-5 3v-6Z" fill="#EF6677" fill-opacity="0.86"/>
+    </g>
+    <rect x="4.5" y="3.5" width="55" height="55" rx="9.5" stroke="#FFFFFF" stroke-opacity="0.28"/>
+  </g>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 224" fill="none">
+  <defs>
+    <linearGradient id="market-platform" x1="65" y1="130" x2="300" y2="195" gradientUnits="userSpaceOnUse"><stop stop-color="#a8d9ff"/><stop offset=".5" stop-color="#f5fbff"/><stop offset="1" stop-color="#c8b7ff"/></linearGradient>
+    <linearGradient id="market-front" x1="149" y1="75" x2="216" y2="165" gradientUnits="userSpaceOnUse"><stop stop-color="#76b9ff"/><stop offset=".45" stop-color="#447aff"/><stop offset="1" stop-color="#6654eb"/></linearGradient>
+    <linearGradient id="market-top" x1="145" y1="62" x2="240" y2="92" gradientUnits="userSpaceOnUse"><stop stop-color="#f2fbff"/><stop offset="1" stop-color="#9fc7ff"/></linearGradient>
+    <linearGradient id="market-side" x1="214" y1="89" x2="253" y2="137" gradientUnits="userSpaceOnUse"><stop stop-color="#8bc8ff" stop-opacity=".8"/><stop offset="1" stop-color="#a997f8" stop-opacity=".75"/></linearGradient>
+    <filter id="market-stage-shadow" x="-30%" y="-50%" width="160%" height="220%"><feDropShadow dx="0" dy="10" stdDeviation="7" flood-color="#748adb" flood-opacity=".2"/></filter>
+    <symbol id="icon-file-text" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4.5h16V7M12 4.5v15M8.5 19.5h7"/></g></symbol>
+    <symbol id="icon-picture" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 16 4-4 4 4 4.5-6 4 5"/></g></symbol>
+    <symbol id="icon-audio" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4m4-8v12m4-15v18m4-15v12m4-8v4"/></g></symbol>
+    <symbol id="icon-video-camera" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></g></symbol>
+  </defs>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif; }
+    @media (prefers-reduced-motion: no-preference) {
+      svg { animation: capability-arrive .8s cubic-bezier(.16,1,.3,1) both; }
+      @keyframes capability-arrive { from { transform: translateY(8px); } to { transform: translateY(0); } }
+    }
+  </style>
+  <g filter="url(#market-stage-shadow)">
+    <path d="m70 163.5 71.1-46.6 167.9 46.6v10l-71.1 46.6-167.9-46.6z" fill="url(#market-platform)" stroke="#fff"/>
+    <path d="m70 163.5 71.1-46.6 167.9 46.6-71.1 46.6z" fill="#fff" fill-opacity=".7" stroke="#fff"/>
+    <path d="m100.8 155 52.7-34.6 124.7 34.6v8l-52.7 34.6-124.7-34.6z" fill="url(#market-platform)" stroke="#fff"/>
+    <path d="m100.8 155 52.7-34.6 124.7 34.6-52.7 34.6z" fill="#eef7ff" fill-opacity=".8" stroke="#fff"/>
+  </g>
+  <path d="M89 53h28l27 33M290 48h-20l-23 32M90 128h23l29 15M287 132h-16l-24 13" fill="none" stroke="#a5baf6" stroke-width="1" stroke-dasharray="3 4"/>
+  <g filter="url(#market-stage-shadow)" transform="translate(-5.5 6)">
+    <path d="m143 79 40-19 64 18-32 21z" fill="url(#market-top)" stroke="#fff" stroke-linejoin="round"/>
+    <path d="m215 99 32-21v69l-32 22z" fill="url(#market-side)" stroke="#d2e5ff" stroke-linejoin="round"/>
+    <path d="m143 79 72 20v70l-72-20z" fill="url(#market-front)" stroke="#e3f2ff" stroke-linejoin="round"/>
+    <path d="m150 88 57 16" stroke="#fff" stroke-opacity=".6" stroke-linecap="round"/>
+    <g transform="translate(164 96) skewY(15)" stroke="#fff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="17" rx="3"/><path d="M6 22h15a5 5 0 0 0 5-5V6M5 6h9M5 11h5"/></g>
+    <text transform="translate(151 134) skewY(15)" fill="#fff" font-size="15" font-weight="650">模型能力</text>
+  </g>
+  <g transform="translate(8 34) rotate(-5 43 18)"><rect width="86" height="36" rx="8" fill="#fff" stroke="#e0e6fc"/><svg x="12" y="9" width="18" height="18" color="#7958e8"><use href="#icon-file-text"/></svg><text x="40" y="23" fill="#334f8f" font-size="12">文本</text></g>
+  <g transform="translate(286 26) rotate(5 43 18)"><rect width="86" height="36" rx="8" fill="#fff" stroke="#e0e6fc"/><svg x="12" y="9" width="18" height="18" color="#3d80ee"><use href="#icon-picture"/></svg><text x="40" y="23" fill="#334f8f" font-size="12">图片</text></g>
+  <g transform="translate(9 110) rotate(-5 43 18)"><rect width="86" height="36" rx="8" fill="#fff" stroke="#e0e6fc"/><svg x="12" y="9" width="18" height="18" color="#279dac"><use href="#icon-audio"/></svg><text x="40" y="23" fill="#334f8f" font-size="12">语音</text></g>
+  <g transform="translate(283 117) rotate(5 43 18)"><rect width="86" height="36" rx="8" fill="#fff" stroke="#e0e6fc"/><svg x="12" y="9" width="18" height="18" color="#7958e8"><use href="#icon-video-camera"/></svg><text x="40" y="23" fill="#334f8f" font-size="12">视频</text></g>
+</svg>

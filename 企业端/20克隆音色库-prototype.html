@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业工作台 · 克隆音色库</title>
+<link rel="stylesheet" href="nav.css">
+<style>
+:root {
+  --primary: #1677ff;
+  --primary-hover: #4096ff;
+  --primary-light: #e6f4ff;
+  --success: #52c41a;
+  --success-light: #f6ffed;
+  --warning: #faad14;
+  --warning-light: #fff7e6;
+  --danger: #ff4d4f;
+  --danger-light: #fff1f0;
+  --bg-base: #f5f7fa;
+  --bg-card: #ffffff;
+  --text-primary: rgba(0,0,0,0.88);
+  --text-secondary: rgba(0,0,0,0.45);
+  --border: #e8e8e8;
+  --radius: 8px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.06),0 1px 3px rgba(0,0,0,0.1);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --font: -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --sidebar-width: 232px;
+  --header-height: 56px;
+  --clone: #722ed1;
+  --clone-light: #f9f0ff;
+  --volc: #e01e2b; --ali: #ff6a00;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:var(--font); background:var(--bg-base); color:var(--text-primary); font-size:14px; }
+button, select, input, textarea { font-family:var(--font); }
+:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.001ms !important; transition-duration:.001ms !important; } }
+
+/* 侧边栏/顶栏样式见公共 nav.css（全站统一，配合 sidebar.js / topbar.js） */
+
+/* ===== 主区 ===== */
+.main { margin-left:var(--sidebar-width); padding:calc(var(--header-height) + 20px) 24px 32px; }
+.page-head { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:12px; }
+.page-head h1 { font-size:20px; font-weight:600; }
+.page-head .sub { font-size:13px; color:var(--text-secondary); margin-top:2px; }
+.btn { display:inline-flex; align-items:center; gap:6px; padding:8px 18px; border-radius:6px; font-size:14px; cursor:pointer; border:1px solid transparent; transition:all .2s; font-family:var(--font); background:#fff; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-hover); }
+.btn-clone { background:var(--clone); color:#fff; }
+.btn-clone:hover { background:#531dab; }
+.btn-outline { border-color:var(--border); }
+.btn-outline:hover { color:var(--primary); border-color:var(--primary); }
+.btn-sm { padding:4px 12px; font-size:13px; }
+.btn:disabled { opacity:.5; cursor:not-allowed; }
+
+/* ===== 合规提示条 ===== */
+.compliance-bar { display:flex; align-items:flex-start; gap:10px; background:var(--clone-light); border:1px solid #d3adf7; border-radius:var(--radius); padding:12px 16px; margin-bottom:16px; font-size:13px; line-height:1.7; color:#391085; }
+.compliance-bar .ico { font-size:16px; flex-shrink:0; }
+.compliance-bar b { color:var(--clone); }
+
+/* ===== 统计卡 ===== */
+.stat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:18px; }
+.stat-card { background:var(--bg-card); border-radius:var(--radius); box-shadow:var(--shadow-sm); padding:16px 18px; }
+.stat-label { font-size:12px; color:var(--text-secondary); }
+.stat-value { font-size:26px; font-weight:700; margin-top:4px; font-variant-numeric:tabular-nums; }
+.stat-value .unit { font-size:12px; font-weight:400; color:var(--text-secondary); margin-left:4px; }
+.stat-sub { font-size:12px; color:var(--text-secondary); margin-top:4px; }
+
+/* ===== 签名元素：克隆音色卡（声波头像） ===== */
+.vlib-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; }
+.vlib-card { background:var(--bg-card); border-radius:var(--radius); box-shadow:var(--shadow-sm); padding:18px; border-top:3px solid var(--clone); transition:all .2s; }
+.vlib-card:hover { box-shadow:var(--shadow-md); transform:translateY(-2px); }
+.vlib-card.training { border-top-color:var(--warning); }
+.vlib-card.failed { border-top-color:var(--danger); }
+.vc-top { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.vc-avatar { width:46px; height:46px; border-radius:10px; background:linear-gradient(135deg,#722ed1,#9254de); display:flex; align-items:flex-end; justify-content:center; gap:2px; padding:12px 8px; flex-shrink:0; }
+.vc-avatar i { width:3px; border-radius:2px; background:rgba(255,255,255,0.92); }
+.vlib-card.training .vc-avatar { background:linear-gradient(135deg,#faad14,#ffc53d); }
+.vlib-card.failed .vc-avatar { background:linear-gradient(135deg,#ff4d4f,#ff7875); }
+.vc-name { font-size:15px; font-weight:600; display:flex; align-items:center; gap:6px; }
+.vc-sub { font-size:12px; color:var(--text-secondary); margin-top:2px; }
+.vc-status { margin-left:auto; flex-shrink:0; }
+.tag { display:inline-flex; align-items:center; gap:5px; padding:2px 10px; border-radius:10px; font-size:12px; }
+.tag-success { background:var(--success-light); color:#389e0d; }
+.tag-warning { background:var(--warning-light); color:#d48806; }
+.tag-danger { background:var(--danger-light); color:#cf1322; }
+.tag-clone { background:var(--clone-light); color:var(--clone); }
+.vc-info { display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; font-size:12px; margin-bottom:12px; }
+.vc-info .k { color:var(--text-secondary); }
+.vc-info .v { font-weight:500; font-variant-numeric:tabular-nums; }
+.vc-ops { display:flex; gap:8px; border-top:1px dashed #f0f0f0; padding-top:12px; }
+.op-btn { flex:1; text-align:center; font-size:12px; padding:6px 0; border:1px solid var(--border); border-radius:6px; cursor:pointer; color:var(--text-primary); background:#fff; transition:all .15s; font-family:var(--font); }
+.op-btn:hover { color:var(--primary); border-color:var(--primary); }
+.op-btn.danger:hover { color:var(--danger); border-color:var(--danger); }
+.op-btn:disabled { opacity:.45; cursor:not-allowed; }
+
+/* 训练进度条 */
+.train-bar { margin:4px 0 10px; }
+.train-bar .tp-line { height:6px; border-radius:3px; background:#f0f0f0; overflow:hidden; }
+.train-bar .tp-fill { height:100%; background:linear-gradient(90deg,#faad14,#ffc53d); border-radius:3px; animation:tp 1.6s ease-in-out infinite alternate; }
+@keyframes tp { from { opacity:.75; } to { opacity:1; } }
+.train-tip { font-size:12px; color:#d48806; }
+
+/* 新建卡片 */
+.vlib-new { border:1px dashed #d3adf7; background:#fcfbff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; cursor:pointer; color:var(--clone); min-height:200px; border-radius:var(--radius); transition:all .2s; }
+.vlib-new:hover { background:var(--clone-light); }
+.vlib-new .plus { font-size:30px; font-weight:300; }
+.vlib-new p { font-size:13px; }
+.vlib-new .hint { font-size:11px; color:var(--text-secondary); }
+
+/* ===== 新建向导弹窗 ===== */
+.modal-mask { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:200; align-items:center; justify-content:center; }
+.modal-mask.open { display:flex; }
+.modal { background:#fff; border-radius:10px; width:560px; max-width:94vw; max-height:88vh; display:flex; flex-direction:column; box-shadow:0 12px 48px rgba(0,0,0,0.2); }
+.modal-head { display:flex; align-items:center; justify-content:space-between; padding:18px 22px 0; }
+.modal-head h3 { font-size:16px; }
+.modal-close { cursor:pointer; font-size:17px; color:var(--text-secondary); background:none; border:none; padding:4px; }
+.steps { display:flex; align-items:center; padding:16px 22px 4px; }
+.step { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-secondary); }
+.step .sn { width:20px; height:20px; border-radius:50%; background:#f0f0f0; display:flex; align-items:center; justify-content:center; font-size:11px; }
+.step.active { color:var(--clone); font-weight:600; }
+.step.active .sn { background:var(--clone); color:#fff; }
+.step.done .sn { background:var(--success); color:#fff; }
+.step-line { flex:1; height:1px; background:var(--border); margin:0 10px; }
+.modal-body { padding:16px 22px 8px; overflow-y:auto; }
+.modal-foot { display:flex; gap:10px; padding:14px 22px 18px; }
+.modal-foot .btn { flex:1; justify-content:center; }
+.modal-foot .btn-clone { border-color:var(--clone); }
+
+/* 步骤1：授权 */
+.auth-box { border:1px solid #d3adf7; background:#fcfbff; border-radius:8px; padding:14px 16px; font-size:13px; line-height:1.8; }
+.auth-box ol { padding-left:18px; margin:6px 0; }
+.auth-check { display:flex; align-items:flex-start; gap:8px; margin-top:14px; font-size:13px; cursor:pointer; line-height:1.6; }
+.auth-check input { margin-top:3px; accent-color:var(--clone); }
+
+/* 步骤2：上传 */
+.field { margin-bottom:14px; }
+.field label { display:block; font-size:13px; font-weight:600; margin-bottom:6px; }
+.field label .req { color:var(--danger); }
+.field input[type=text] { width:100%; padding:8px 12px; border:1px solid var(--border); border-radius:6px; font-size:13px; outline:none; }
+.field input[type=text]:focus { border-color:var(--primary); }
+.field select { width:100%; padding:8px 12px; border:1px solid var(--border); border-radius:6px; font-size:13px; outline:none; background:#fff; cursor:pointer; }
+.field .tip { font-size:12px; color:var(--text-secondary); margin-top:4px; line-height:1.6; }
+.dropzone { border:2px dashed #d3adf7; border-radius:8px; padding:26px 16px; text-align:center; cursor:pointer; background:#fcfbff; transition:all .15s; }
+.dropzone:hover { border-color:var(--clone); background:var(--clone-light); }
+.dropzone .dz-ico { font-size:26px; }
+.dropzone .dz-t { font-size:13px; margin-top:6px; }
+.dropzone .dz-h { font-size:11px; color:var(--text-secondary); margin-top:4px; }
+.file-ok { display:flex; align-items:center; gap:10px; border:1px solid var(--border); border-radius:8px; padding:10px 14px; background:#fafafa; font-size:13px; }
+.file-ok .fname { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.file-ok .fmeta { color:var(--text-secondary); font-size:12px; font-variant-numeric:tabular-nums; }
+.file-ok .rm { color:var(--text-secondary); cursor:pointer; }
+.file-ok .rm:hover { color:var(--danger); }
+
+/* 步骤3：确认 */
+.confirm-list { border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+.confirm-row { display:flex; padding:10px 16px; font-size:13px; border-bottom:1px solid #f0f0f0; }
+.confirm-row:last-child { border-bottom:none; }
+.confirm-row .k { width:110px; color:var(--text-secondary); flex-shrink:0; }
+.confirm-row .v { font-weight:500; }
+.fee-note { background:var(--warning-light); border:1px solid #ffe58f; border-radius:8px; padding:10px 14px; font-size:12px; color:#ad6800; line-height:1.7; margin-top:12px; }
+
+/* Toast */
+.toast { position:fixed; top:76px; left:50%; transform:translateX(-50%); z-index:300; padding:10px 20px; border-radius:8px; background:#fff; box-shadow:var(--shadow-md); font-size:14px; display:flex; align-items:center; gap:8px; animation:pop .2s ease; }
+@keyframes pop { from { transform:translateX(-50%) scale(.95); opacity:0; } to { transform:translateX(-50%) scale(1); opacity:1; } }
+.toast::before { content:'✓'; color:var(--success); font-weight:700; }
+.toast.toast-info::before { content:'ℹ'; color:var(--primary); }
+.toast.toast-error::before { content:'✕'; color:var(--danger); }
+.toast.toast-warning::before { content:'⚠'; color:var(--warning); }
+
+@media (max-width: 900px) {
+  .sidebar { display:none; }
+  .topbar { left:0; }
+  .main { margin-left:0; }
+  .stat-grid { grid-template-columns:1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- 侧边栏 -->
+<aside class="sidebar" id="sidebar-root"></aside>
+
+<!-- 顶栏 -->
+<header class="topbar" id="topbar-root"></header>
+
+<!-- 主内容 -->
+<main class="main">
+  <div class="page-head">
+    <div>
+      <h1>克隆音色库</h1>
+      <div class="sub">企业专属克隆音色的创建与管理 · 克隆音色归属企业，员工离职不丢失，仅本企业成员可用</div>
+    </div>
+    <button class="btn btn-clone" onclick="openWizard()">＋ 新建克隆音色</button>
+  </div>
+
+  <!-- 合规提示 -->
+  <div class="compliance-bar">
+    <span class="ico">🛡</span>
+    <div>
+      <b>声音克隆合规要求：</b>创建克隆音色前，必须取得声音本人的书面授权（可使用平台提供的授权承诺书模板）；克隆音色仅本企业可见可用，不会进入公共音色库；企业停用后克隆音色随租户冻结，重新启用后恢复。所有创建与使用记录均留存审计日志。
+    </div>
+  </div>
+
+  <!-- 统计 -->
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-label">克隆音色总数</div>
+      <div class="stat-value" id="statTotal">3<span class="unit">个</span></div>
+      <div class="stat-sub">本企业已创建</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">可用音色</div>
+      <div class="stat-value" style="color:var(--success)" id="statOk">2<span class="unit">个</span></div>
+      <div class="stat-sub">可直接用于语音生成</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">训练中</div>
+      <div class="stat-value" style="color:var(--warning)" id="statTraining">1<span class="unit">个</span></div>
+      <div class="stat-sub">完成后站内信通知</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">本月克隆合成消耗</div>
+      <div class="stat-value" style="color:var(--clone)">316<span class="unit">积分</span></div>
+      <div class="stat-sub">按 800 积分/万字符实扣</div>
+    </div>
+  </div>
+
+  <!-- 音色卡网格 -->
+  <div class="vlib-grid" id="vlibGrid"></div>
+</main>
+
+<!-- 新建克隆音色向导 -->
+<div class="modal-mask" id="wizardMask" onclick="if(event.target===this)closeWizard()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>新建克隆音色</h3>
+      <button class="modal-close" onclick="closeWizard()">✕</button>
+    </div>
+    <div class="steps" id="wizSteps">
+      <div class="step active" data-s="1"><span class="sn">1</span>授权确认</div>
+      <div class="step-line"></div>
+      <div class="step" data-s="2"><span class="sn">2</span>上传录音</div>
+      <div class="step-line"></div>
+      <div class="step" data-s="3"><span class="sn">3</span>确认并训练</div>
+    </div>
+    <div class="modal-body" id="wizBody"></div>
+    <div class="modal-foot" id="wizFoot"></div>
+  </div>
+</div>
+
+<script>
+/* ===== 基础 ===== */
+function showToast(msg, type='success') {
+  const t = document.createElement('div');
+  t.className = 'toast' + (type!=='success' ? ' toast-'+type : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2600);
+}
+function navTip(name){ showToast('原型演示：跳转「'+name+'」页面','info'); }
+
+/* ===== 数据 ===== */
+const MODELS = {
+  volc: { name:'火山引擎 · 声音复刻大模型', color:'var(--volc)', trainFee:5000, note:'5 秒以上录音即可复刻' },
+  ali:  { name:'阿里云 · CosyVoice 复刻',   color:'var(--ali)',  trainFee:2000, note:'建议 10–20 秒清晰朗读' },
+};
+let seq = 10;
+const VOICES = [
+  { id:1, name:'品牌官音色·李总', model:'volc', status:'ok', creator:'李经理', created:'2026-08-26', usage:186, file:'lizong-brand.wav' },
+  { id:2, name:'客服音色·小周',   model:'ali',  status:'ok', creator:'李经理', created:'2026-09-02', usage:130, file:'xiaozhou-cs.mp3' },
+  { id:3, name:'讲解员音色·展馆', model:'volc', status:'training', creator:'李经理', created:'2026-09-08', usage:0, file:'guide-15s.wav' },
+];
+
+/* 声波头像条 */
+function avatarBars(seed){
+  const hs = [10,18,26,14,22,30,16];
+  return hs.map((h,i)=>`<i style="height:${Math.max(8,h+((seed*3+i*7)%9)-4)}px"></i>`).join('');
+}
+
+function render(){
+  const grid = document.getElementById('vlibGrid');
+  grid.innerHTML = VOICES.map(v=>{
+    const m = MODELS[v.model];
+    const statusTag = v.status==='ok' ? '<span class="tag tag-success">可用</span>'
+      : v.status==='training' ? '<span class="tag tag-warning">训练中</span>'
+      : '<span class="tag tag-danger">训练失败</span>';
+    const trainHtml = v.status==='training' ? `
+      <div class="train-bar"><div class="tp-line"><div class="tp-fill" style="width:64%"></div></div></div>
+      <div class="train-tip">训练进行中，预计几分钟内完成，完成后站内信通知</div>` : '';
+    const failHtml = v.status==='failed' ? `
+      <div class="train-tip" style="color:var(--danger)">训练失败：录音背景噪音过大，请重新上传 · 训练积分已退还</div>` : '';
+    return `<div class="vlib-card ${v.status}">
+      <div class="vc-top">
+        <div class="vc-avatar">${avatarBars(v.id)}</div>
+        <div style="min-width:0">
+          <div class="vc-name">${v.name} <span class="tag tag-clone">克隆</span></div>
+          <div class="vc-sub" style="color:${m.color}">${m.name}</div>
+        </div>
+        <div class="vc-status">${statusTag}</div>
+      </div>
+      ${trainHtml}${failHtml}
+      <div class="vc-info">
+        <div><span class="k">创建人</span><br><span class="v">${v.creator}</span></div>
+        <div><span class="k">创建时间</span><br><span class="v">${v.created}</span></div>
+        <div><span class="k">本月合成消耗</span><br><span class="v">${v.usage} 积分</span></div>
+        <div><span class="k">可用范围</span><br><span class="v">本企业全员</span></div>
+      </div>
+      <div class="vc-ops">
+        <button class="op-btn" ${v.status!=='ok'?'disabled':''} onclick="audition(${v.id})">▶ 试听</button>
+        <button class="op-btn" ${v.status!=='ok'?'disabled':''} onclick="renameVoice(${v.id})">重命名</button>
+        <button class="op-btn danger" onclick="removeVoice(${v.id})">删除</button>
+      </div>
+    </div>`;
+  }).join('') + `
+  <div class="vlib-new" onclick="openWizard()">
+    <div class="plus">＋</div>
+    <p>新建克隆音色</p>
+    <span class="hint">训练费 2,000–5,000 积分/次 · 合成 800 积分/万字符</span>
+  </div>`;
+
+  document.getElementById('statTotal').innerHTML = VOICES.length + '<span class="unit">个</span>';
+  document.getElementById('statOk').innerHTML = VOICES.filter(v=>v.status==='ok').length + '<span class="unit">个</span>';
+  document.getElementById('statTraining').innerHTML = VOICES.filter(v=>v.status==='training').length + '<span class="unit">个</span>';
+}
+
+function audition(id){
+  const v = VOICES.find(x=>x.id===id);
+  showToast('试听中：'+v.name,'info');
+}
+function renameVoice(id){
+  const v = VOICES.find(x=>x.id===id);
+  const name = prompt('输入新的音色名称', v.name);
+  if(name && name.trim()){
+    v.name = name.trim();
+    render();
+    showToast('音色已重命名为「'+v.name+'」');
+  }
+}
+function removeVoice(id){
+  const v = VOICES.find(x=>x.id===id);
+  if(!confirm('确定删除克隆音色「'+v.name+'」？\n删除后使用该音色的历史记录仍可播放，但不可再用于新合成。\n此操作不可恢复。')) return;
+  VOICES.splice(VOICES.indexOf(v),1);
+  render();
+  showToast('克隆音色已删除，删除动作已记录审计日志','info');
+}
+
+/* ===== 新建向导 ===== */
+const wiz = { step:1, agreed:false, file:null, name:'', model:'volc' };
+
+function openWizard(){
+  wiz.step = 1; wiz.agreed = false; wiz.file = null; wiz.name = ''; wiz.model = 'volc';
+  renderWizard();
+  document.getElementById('wizardMask').classList.add('open');
+}
+function closeWizard(){ document.getElementById('wizardMask').classList.remove('open'); }
+
+function renderWizard(){
+  document.querySelectorAll('#wizSteps .step').forEach(s=>{
+    const n = Number(s.dataset.s);
+    s.classList.toggle('active', n===wiz.step);
+    s.classList.toggle('done', n<wiz.step);
+    s.querySelector('.sn').textContent = n<wiz.step ? '✓' : n;
+  });
+  const body = document.getElementById('wizBody');
+  const foot = document.getElementById('wizFoot');
+
+  if(wiz.step===1){
+    body.innerHTML = `
+      <div class="auth-box">
+        创建克隆音色前，请确认已完成以下合规事项：
+        <ol>
+          <li>已取得<b>声音本人的书面授权</b>，授权范围包含 AI 声音复刻与合成语音的商用；</li>
+          <li>克隆音色仅用于本企业合法业务场景，不用于冒充他人、虚假宣传等违规用途；</li>
+          <li>知晓克隆音色创建与使用全程留痕，平台与监管方有权审计。</li>
+        </ol>
+        <span class="lnk" onclick="showToast('已开始下载《声音克隆授权承诺书》模板','info')">⬇ 下载授权承诺书模板（需本人签字后线下归档）</span>
+      </div>
+      <label class="auth-check">
+        <input type="checkbox" id="agreeChk" ${wiz.agreed?'checked':''} onchange="wiz.agreed=this.checked;renderWizard()">
+        <span>本企业已取得声音本人授权，并承诺按上述规范使用克隆音色。<br><span style="color:var(--text-secondary);font-size:12px">勾选人：李经理（企业管理员）· 勾选时间将记录审计日志</span></span>
+      </label>`;
+    foot.innerHTML = `
+      <button class="btn btn-outline" onclick="closeWizard()">取消</button>
+      <button class="btn btn-clone" ${wiz.agreed?'':'disabled'} onclick="wiz.step=2;renderWizard()">下一步：上传录音</button>`;
+  }
+  else if(wiz.step===2){
+    const m = MODELS[wiz.model];
+    body.innerHTML = `
+      <div class="field">
+        <label>音色名称 <span class="req">*</span></label>
+        <input type="text" id="wizName" placeholder="如：品牌官音色·李总" value="${wiz.name}" oninput="wiz.name=this.value">
+      </div>
+      <div class="field">
+        <label>底座模型 <span class="req">*</span></label>
+        <select onchange="wiz.model=this.value;renderWizard()">
+          <option value="volc" ${wiz.model==='volc'?'selected':''}>${MODELS.volc.name}（训练费 ${MODELS.volc.trainFee.toLocaleString()} 积分 · ${MODELS.volc.note}）</option>
+          <option value="ali" ${wiz.model==='ali'?'selected':''}>${MODELS.ali.name}（训练费 ${MODELS.ali.trainFee.toLocaleString()} 积分 · ${MODELS.ali.note}）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>录音文件 <span class="req">*</span></label>
+        ${wiz.file ? `
+          <div class="file-ok">
+            <span>🎙</span>
+            <span class="fname">${wiz.file.name}</span>
+            <span class="fmeta">${wiz.file.dur}s · ${wiz.file.size}</span>
+            <span class="rm" onclick="wiz.file=null;renderWizard()">✕</span>
+          </div>` : `
+          <div class="dropzone" onclick="document.getElementById('wizFile').click()">
+            <div class="dz-ico">🎙</div>
+            <div class="dz-t">点击上传声音本人的朗读录音</div>
+            <div class="dz-h">WAV / MP3 / M4A · 时长 10–60 秒 · ≤10MB · 无背景音乐的清晰人声</div>
+          </div>`}
+        <input type="file" id="wizFile" accept="audio/*" style="display:none" onchange="onWizFile(event)">
+        <div class="tip">录音要求：至少 5 秒连续清晰朗读，正常语速，不要歌曲或含背景音乐的音频。</div>
+      </div>`;
+    foot.innerHTML = `
+      <button class="btn btn-outline" onclick="wiz.step=1;renderWizard()">上一步</button>
+      <button class="btn btn-clone" ${(wiz.file && wiz.name.trim())?'':'disabled'} onclick="wiz.step=3;renderWizard()">下一步：确认信息</button>`;
+  }
+  else {
+    const m = MODELS[wiz.model];
+    body.innerHTML = `
+      <div class="confirm-list">
+        <div class="confirm-row"><span class="k">音色名称</span><span class="v">${wiz.name}</span></div>
+        <div class="confirm-row"><span class="k">底座模型</span><span class="v">${m.name}</span></div>
+        <div class="confirm-row"><span class="k">录音文件</span><span class="v">${wiz.file.name}（${wiz.file.dur}s）</span></div>
+        <div class="confirm-row"><span class="k">授权状态</span><span class="v" style="color:var(--success)">✓ 已确认书面授权（留痕）</span></div>
+        <div class="confirm-row"><span class="k">可用范围</span><span class="v">本企业全员（后续可按员工授权）</span></div>
+        <div class="confirm-row"><span class="k">训练费用</span><span class="v" style="color:var(--clone)">${m.trainFee.toLocaleString()} 积分（训练失败全额退还）</span></div>
+        <div class="confirm-row"><span class="k">合成单价</span><span class="v">800 积分/万字符</span></div>
+      </div>
+      <div class="fee-note">提交后将从企业总积分池预扣 <b>${m.trainFee.toLocaleString()} 积分</b> 训练费并开始训练，通常几分钟内完成，完成后站内信通知；训练失败预扣积分全额退还。</div>`;
+    foot.innerHTML = `
+      <button class="btn btn-outline" onclick="wiz.step=2;renderWizard()">上一步</button>
+      <button class="btn btn-clone" onclick="submitTraining()">确认并提交训练</button>`;
+  }
+}
+
+function onWizFile(e){
+  const f = e.target.files[0];
+  e.target.value = '';
+  if(!f) return;
+  if(!f.type.startsWith('audio/')){ showToast('「'+f.name+'」不是音频文件','error'); return; }
+  if(f.size > 10*1024*1024){ showToast('录音文件需 ≤10MB','error'); return; }
+  const url = URL.createObjectURL(f);
+  const au = new Audio();
+  au.preload = 'metadata';
+  au.onloadedmetadata = ()=>{
+    const d = au.duration;
+    URL.revokeObjectURL(url);
+    if(d < 10 || d > 60){ showToast('录音时长需 10–60 秒，当前 '+d.toFixed(1)+' 秒','error'); return; }
+    wiz.file = { name:f.name, dur:d.toFixed(1), size:(f.size/1024/1024).toFixed(1)+'MB' };
+    renderWizard();
+  };
+  au.onerror = ()=>{ URL.revokeObjectURL(url); showToast('音频读取失败，换个文件试试','error'); };
+  au.src = url;
+}
+
+function submitTraining(){
+  const m = MODELS[wiz.model];
+  VOICES.push({ id:++seq, name:wiz.name.trim(), model:wiz.model, status:'training', creator:'李经理', created:'2026-09-09', usage:0, file:wiz.file.name });
+  closeWizard();
+  render();
+  showToast('已提交训练，预扣 '+m.trainFee.toLocaleString()+' 积分，完成后站内信通知','info');
+  const newId = seq;
+  setTimeout(()=>{
+    const v = VOICES.find(x=>x.id===newId);
+    if(v){ v.status = 'ok'; render(); showToast('克隆音色「'+v.name+'」训练完成，已可用于语音生成'); }
+  }, 5000);
+}
+
+render();
+</script>
+<script src="topbar.js"></script>
+<script>renderTopbar('voice-clone');</script>
+<script src="sidebar.js"></script>
+<script>renderSidebar('voice-clone');</script>
+</body>
+</html>

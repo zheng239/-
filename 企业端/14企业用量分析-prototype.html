@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="SyEoR0A56WKyZEG6daa3OX">
+<head data-page-node-id="zvM2l4gqA0NrNUs2s5qPGO">
+<meta charset="UTF-8" data-page-node-id="DwH7LmNusFY6P3xyTSnyC4">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="qvZZIZZL1jM1ddcuBGqNAD">
+<title>企业工作台 · 用量分析</title>
+<link rel="stylesheet" href="nav.css" data-page-node-id="BUAENdwcP6a4FzKjikXRaU">
+<style>
+:root {
+  --primary: #1677ff;
+  --primary-hover: #4096ff;
+  --primary-light: #e6f4ff;
+  --success: #52c41a;
+  --warning: #faad14;
+  --danger: #ff4d4f;
+  --bg-base: #f5f7fa;
+  --bg-card: #ffffff;
+  --text-primary: rgba(0,0,0,0.88);
+  --text-secondary: rgba(0,0,0,0.45);
+  --text-muted: rgba(0,0,0,0.35);
+  --border: #e8e8e8;
+  --radius: 8px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.06),0 1px 3px rgba(0,0,0,0.1);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --font: -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --sidebar-width: 232px;
+  --header-height: 56px;
+  --tencent: #006eff; --ali: #ff6a00; --volc: #e01e2b;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:var(--font); background:var(--bg-base); color:var(--text-primary); font-size:14px; }
+
+/* 侧边栏/顶栏样式见公共 nav.css（全站统一，配合 sidebar.js / topbar.js） */
+
+/* ===== 主区 ===== */
+.main { margin-left:var(--sidebar-width); padding:calc(var(--header-height) + 20px) 24px 32px; }
+.page-head { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:12px; }
+.page-head h1 { font-size:20px; font-weight:600; }
+.page-head .sub { font-size:13px; color:var(--text-secondary); margin-top:2px; }
+.btn { display:inline-flex; align-items:center; gap:6px; padding:8px 18px; border-radius:6px; font-size:14px; cursor:pointer; border:1px solid transparent; transition:all .2s; font-family:var(--font); background:#fff; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-hover); }
+.btn-outline { border-color:var(--border); }
+.btn-outline:hover { color:var(--primary); border-color:var(--primary); }
+.btn-sm { padding:4px 12px; font-size:13px; }
+
+/* ===== 概览条 ===== */
+.overview-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px; }
+.ov-card { background:var(--bg-card); border-radius:var(--radius); box-shadow:var(--shadow-sm); padding:16px 20px; }
+.ov-card .k { font-size:12px; color:var(--text-secondary); }
+.ov-card .v { font-size:24px; font-weight:700; margin-top:6px; }
+.ov-card .v .unit { font-size:12px; font-weight:400; color:var(--text-secondary); margin-left:2px; }
+.ov-card .delta { font-size:12px; margin-top:6px; display:flex; align-items:center; gap:4px; }
+.delta.up { color:var(--success); }
+.delta.down { color:var(--danger); }
+.delta.flat { color:var(--text-secondary); }
+@media (max-width:1100px) { .overview-strip { grid-template-columns:1fr 1fr; } }
+
+/* ===== 区块卡片 ===== */
+.section-card { background:var(--bg-card); border-radius:var(--radius); box-shadow:var(--shadow-sm); padding:20px; margin-bottom:20px; }
+.section-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:10px; }
+.section-head h3 { font-size:15px; font-weight:600; }
+.section-head .hint { font-size:12px; color:var(--text-secondary); font-weight:400; margin-top:2px; }
+
+.seg-toggle { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+.seg-toggle button { border:none; background:#fff; padding:6px 16px; font-size:13px; cursor:pointer; font-family:var(--font); color:var(--text-secondary); }
+.seg-toggle button + button { border-left:1px solid var(--border); }
+.seg-toggle button.active { background:var(--primary); color:#fff; font-weight:500; }
+.channel-bar { display:flex; align-items:center; flex-wrap:wrap; gap:10px 14px; margin:-4px 0 18px; font-size:13px; color:var(--text-secondary); }
+.channel-bar strong { color:var(--text-primary); font-weight:500; }
+.time-filter { display:flex; align-items:center; gap:10px; white-space:nowrap; padding-left:4px; }
+.time-filter .seg-toggle button { padding:6px 14px; }
+.prod-sel, .time-filter input[type=date] { height:30px; padding:0 8px; border:1px solid var(--border); border-radius:6px; font-family:var(--font); font-size:13px; background:#fff; color:var(--text-primary); outline:none; cursor:pointer; }
+.prod-sel { min-width:158px; }
+.time-filter input[type=date] { width:132px; cursor:text; }
+.prod-sel:hover, .time-filter input[type=date]:hover { border-color:#d9d9d9; }
+.prod-sel:focus, .time-filter input[type=date]:focus { border-color:var(--primary); }
+.tf-tilde { font-style:normal; color:var(--text-muted); }
+
+.two-col { display:grid; grid-template-columns:1.3fr 1fr; gap:20px; }
+@media (max-width:1100px) { .two-col { grid-template-columns:1fr; } }
+
+/* ===== 趋势图（左侧模型列表 + 右侧堆积柱状图） ===== */
+.trend-flex { display:flex; gap:24px; align-items:stretch; }
+.trend-model-list { width:216px; flex-shrink:0; border-right:1px solid var(--border); padding-right:20px; display:flex; flex-direction:column; gap:4px; }
+.tml-title { font-size:12px; color:var(--text-secondary); margin-bottom:8px; }
+.tml-item { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:6px; cursor:pointer; font-size:13px; transition:background .15s; border:1px solid transparent; }
+.tml-item:hover { background:var(--bg-base); }
+.tml-item.active { background:var(--primary-light); border-color:var(--primary); }
+.tml-item .idx { font-size:12px; color:var(--text-secondary); width:18px; flex-shrink:0; font-variant-numeric:tabular-nums; }
+.tml-item .cdot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.tml-item .nm { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tml-item .val { font-size:12.5px; color:var(--text-secondary); font-variant-numeric:tabular-nums; }
+.tml-item.active .val { color:var(--primary); font-weight:600; }
+.chart-wrap { position:relative; flex:1; min-width:0; }
+.chart-svg { width:100%; height:auto; overflow:visible; display:block; }
+.grid-line { stroke:#f0f0f0; stroke-width:1; }
+.axis-label { font-size:11px; fill:var(--text-secondary); }
+.trend-bar { cursor:pointer; transition:opacity .15s; }
+.trend-bar:hover { opacity:0.85; }
+.trend-hit { fill:transparent; cursor:pointer; }
+.chart-legend { display:flex; flex-wrap:wrap; gap:14px; margin-top:4px; justify-content:center; }
+.chart-legend .lg { display:flex; align-items:center; gap:5px; font-size:12px; color:var(--text-secondary); }
+.chart-legend .lg .sw { width:9px; height:9px; border-radius:2px; }
+.end-badge-bg { fill:#f6ffed; stroke:#b7eb8f; stroke-width:1; }
+.end-badge-text { font-size:11px; fill:#389e0d; font-weight:600; }
+.chart-tooltip { position:absolute; pointer-events:none; background:rgba(0,0,0,0.82); color:#fff; font-size:12px; padding:6px 10px; border-radius:6px; white-space:nowrap; transform:translate(-50%,-115%); opacity:0; transition:opacity .1s; z-index:5; line-height:1.5; }
+.chart-tooltip.show { opacity:1; }
+.chart-tooltip b { font-variant-numeric:tabular-nums; }
+
+/* ===== 部门排行条 ===== */
+.rank-list { display:flex; flex-direction:column; gap:14px; }
+.rank-row { display:grid; grid-template-columns:88px 1fr 96px; align-items:center; gap:12px; }
+.dept-rank-row { grid-template-columns:88px minmax(0,1fr) 96px auto; }
+.dept-rank-row .btn { justify-self:end; white-space:nowrap; color:var(--primary); padding-inline:8px; }
+@media (max-width:520px) {
+  .dept-rank-row { grid-template-columns:minmax(0,1fr) auto auto; gap:6px 8px; }
+  .dept-rank-row .rank-track { grid-column:1 / -1; grid-row:2; }
+}
+.rank-name { font-size:13px; }
+.rank-index { margin-right:6px; color:var(--text-secondary); font-variant-numeric:tabular-nums; }
+.dept-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.dept-actions .prod-sel { min-width:116px; }
+.usage-empty { padding:16px 0; text-align:center; color:var(--text-secondary); font-size:13px; }
+.rank-track { height:14px; background:var(--bg-base); border-radius:7px; overflow:hidden; position:relative; }
+.rank-fill { height:100%; background:var(--primary); border-radius:7px; transition:width .6s ease; }
+.rank-fill:hover { background:var(--primary-hover); }
+.rank-val { font-size:12.5px; text-align:right; font-variant-numeric:tabular-nums; color:var(--text-secondary); }
+.rank-val b { color:var(--text-primary); font-weight:600; }
+/* 多级部门下钻面包屑 */
+.dept-drill { display:flex; align-items:center; flex-wrap:wrap; gap:4px; margin:-4px 0 14px; font-size:12.5px; color:var(--text-secondary); }
+.dept-drill .dd-crumb { padding:3px 9px; border-radius:6px; background:#f5f7fa; border:1px solid var(--border); cursor:pointer; color:var(--text-primary); }
+.dept-drill .dd-crumb:hover { border-color:var(--primary); color:var(--primary); }
+.dept-drill .dd-crumb.cur { background:var(--primary-light); border-color:var(--primary); color:var(--primary); font-weight:600; cursor:default; }
+.dept-drill .dd-sep { color:var(--text-muted); }
+.dept-drill .dd-hint { margin-left:auto; font-size:11.5px; color:var(--text-muted); }
+.drill-btn { white-space:nowrap; }
+.rank-name .drill-lnk { color:var(--primary); cursor:pointer; font-size:12px; margin-left:6px; }
+.rank-name .drill-lnk:hover { text-decoration:underline; }
+.rank-name .dept-lvl-tag { font-size:11px; color:var(--text-muted); margin-left:4px; }
+
+/* ===== 环形图 + 模型排行 ===== */
+.donut-wrap { display:flex; align-items:center; gap:24px; flex-wrap:wrap; justify-content:center; }
+.donut-center-label { font-size:11px; fill:var(--text-secondary); }
+.donut-center-value { font-size:20px; font-weight:700; fill:var(--text-primary); }
+.donut-legend { display:flex; flex-direction:column; gap:10px; }
+.dl-item { display:flex; align-items:center; gap:8px; font-size:13px; cursor:default; }
+.dl-item .sw { width:10px; height:10px; border-radius:3px; flex-shrink:0; }
+.dl-item .nm { min-width:64px; }
+.dl-item b { font-variant-numeric:tabular-nums; margin-left:auto; padding-left:14px; }
+.dl-item .pct { color:var(--text-secondary); font-size:12px; min-width:40px; text-align:right; }
+.donut-seg { transition:opacity .15s; }
+.donut-seg:hover { opacity:0.82; }
+
+.model-rank { display:flex; flex-direction:column; gap:11px; margin-top:4px; }
+.mr-row { display:grid; grid-template-columns:20px 1fr 72px; align-items:center; gap:10px; }
+.mr-idx { font-size:12px; color:var(--text-secondary); font-variant-numeric:tabular-nums; }
+.mr-body .nm { font-size:12.5px; margin-bottom:4px; display:flex; align-items:center; gap:6px; }
+.mr-body .cdot { width:7px; height:7px; border-radius:2px; flex-shrink:0; }
+.mr-track { height:6px; background:var(--bg-base); border-radius:3px; overflow:hidden; }
+.mr-fill { height:100%; background:var(--primary); border-radius:3px; }
+.mr-val { font-size:12px; text-align:right; color:var(--text-secondary); font-variant-numeric:tabular-nums; }
+
+/* Toast */
+.toast { position:fixed; top:76px; left:50%; transform:translateX(-50%); z-index:300; padding:10px 20px; border-radius:8px; background:#fff; box-shadow:var(--shadow-md); font-size:14px; display:flex; align-items:center; gap:8px; animation:pop .2s ease; }
+.toast::before { content:'✓'; color:var(--success); font-weight:700; }
+.toast.toast-info::before { content:'ℹ'; color:var(--primary); }
+@keyframes pop { from { transform:translate(-50%,-6px); opacity:0; } to { transform:translate(-50%,0); opacity:1; } }
+
+@media (max-width: 900px) {
+  .main { margin-left:0; }
+}
+</style>
+</head>
+<body data-page-node-id="eZk6SK00AEtyNcDOFMBdCH">
+
+<!-- 统一多级部门数据层（全站唯一部门来源，5 个页面共享） -->
+<script src="departments.js"></script>
+
+<!-- 侧边栏（企业工作台 IA，与模型广场一致） -->
+<aside class="sidebar" id="sidebar-root" data-page-node-id="PWcLYj1jBTQlOl9NWObCuV"></aside>
+
+<!-- 顶栏 -->
+<header class="topbar" id="topbar-root" data-page-node-id="1OxR56S4Xhr3WwAuevF73X"></header>
+
+<!-- 主内容 -->
+<main class="main" data-page-node-id="5kDT8r5kL0uAUYQeFN5xDA">
+  <div class="page-head" data-page-node-id="CYHDq3OgzqNZ9YtqXooBCg">
+    <div data-page-node-id="UbiWlzVJOwDrwEzmi2ou3F">
+      <h1 data-page-node-id="w2yDkyIQCJpFD4whzY3Aj8">用量分析</h1>
+      <div class="sub" data-page-node-id="7SVZxZKYbYpd15HzhToA4A">按员工/部门/模型维度统计企业内部调用情况，仅供查看 · 额度与模型范围调整请前往对应配置页</div>
+    </div>
+  </div>
+
+  <div class="channel-bar" data-page-node-id="khx7zjPKB4PGKzdIHuWCDC"><strong data-page-node-id="yisrefJpg4BO7YDxVJ8w8U">统计产品</strong><select class="prod-sel" id="channelSel" onchange="switchChannel(this.value)" data-page-node-id="04tPrkBF9KNIAyqpaL7DWZ"><option value="all" selected data-page-node-id="oapl1WSTscOAoCThI3vrWi">全部（应用 + API）</option><option value="app" data-page-node-id="0wHatZ5XmGNfSG3MPokUge">应用端</option><option value="api" data-page-node-id="nTKwoLRI7TENrciqNaHEWW">API 端</option></select><span class="time-filter" data-page-node-id="abv24CcKKqGBGd1fDQwDJO"><strong data-page-node-id="jKO3u9LLqdqq1XGeBuCLHC">统计时间</strong><div class="seg-toggle" id="presetSeg" data-page-node-id="6OFOgyNSDiXiZY7RFBXrH1"><button data-preset="7" onclick="pickPreset('7',this)" data-page-node-id="LatG0mC23CJ2DVrNYDst0E">近7天</button><button class="active" data-preset="30" onclick="pickPreset('30',this)" data-page-node-id="tR2HfbMBxyM2RZOFz6EYNh">近30天</button></div><input type="date" id="dateStart" value="2026-06-10" onchange="onDateChange()" data-page-node-id="4UKGG9ZOooJsxWrbbBaNfF"><i class="tf-tilde" data-page-node-id="Dm1yNO3JgO0oTxm4yHWAQn">~</i><input type="date" id="dateEnd" value="2026-07-09" onchange="onDateChange()" data-page-node-id="6xKztTaVI7xhmSCZBBTqF2"></span></div>
+
+  <!-- 概览条 -->
+  <div class="overview-strip" id="overviewStrip" data-page-node-id="UBN91ObBdGSM2KJCYk7XKE"></div>
+
+  <!-- 调用趋势 -->
+  <div class="section-card" data-page-node-id="1nXfYbbZf9NLgZR1DSXzUC">
+    <div class="section-head" data-page-node-id="XP12SHty1EryeCSzbTRMbs">
+      <div data-page-node-id="T4OHsDC6njXof05q5q2pcj">
+        <h3 data-page-node-id="dcrCIjrLQD7kllQRSqF1pD">调用趋势</h3>
+        <div class="hint" data-page-node-id="0KToPSdIAICCC2k8itdNc5">企业整体调用次数（按日统计，堆积展示各模型用量），点击左侧模型可单独查看该模型趋势</div>
+      </div>
+    </div>
+    <div class="trend-flex" data-page-node-id="pb0riKIKTi6gFFUzW3kBmp">
+      <div class="trend-model-list" id="trendModelList"></div>
+      <div class="chart-wrap">
+        <svg class="chart-svg" id="trendSvg" viewBox="0 0 800 220" data-page-node-id="ufpF6jD8MNM0MRuR1y2je4"></svg>
+        <div class="chart-tooltip" id="trendTooltip" data-page-node-id="LAwvLRjvYtwwKy0yITixjv"></div>
+        <div class="chart-legend" id="trendLegend"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col" data-page-node-id="xt6mm9XlLksnhtGFQHlkM4">
+    <!-- 部门用量占比 -->
+    <div class="section-card" data-page-node-id="x6307Gqh8WAElGEBwSkevx">
+      <div class="section-head" data-page-node-id="i5bCNpItsb4HItB3h86gZS">
+        <div data-page-node-id="LADusMPV4WEx8JxyLhHMfI">
+          <h3 id="deptUsageTitle" data-page-node-id="CGd7OMG5ZMXWprKDZcUZ1f">部门用量占比</h3>
+          <div class="hint" id="deptHint" data-page-node-id="VzlVbLAhCNb149WAZ1VgZ0">近30天按一级部门汇总（含其所有下级子部门）的调用积分消耗占比</div>
+        </div>
+        <div id="deptUsageNote" style="font-size:11.5px;color:var(--text-secondary);margin-top:4px;line-height:1.6">父部门占用 = 本级直属 + 所有下级子部门之和，占比天然收敛（下级不超出父级）；额度与模型范围按<b>生效值</b>受上级约束，详见额度管理 / 模型范围控制</div>
+        <div id="deptActions" hidden>
+          <div class="dept-actions">
+            <select class="prod-sel" id="deptUsageSelect" aria-label="选择部门" onchange="selectUsageDepartment(this.value)" data-dept-picker data-dp-mode="id" data-dp-placeholder="选择部门下钻" data-dp-root="全企业（一级部门总览）" data-dp-width="360"></select>
+            <button type="button" class="btn btn-outline btn-sm" onclick="selectUsageDepartment('')">返回部门总览</button>
+          </div>
+        </div>
+      </div>
+      <!-- 多级部门下钻面包屑：全企业 → 一级部门 → 子部门 → … -->
+      <div class="dept-drill" id="deptDrillBar"></div>
+      <div class="donut-wrap" style="margin-bottom:20px" data-page-node-id="heBN8oIz2Sz6JKvUqlF4iB">
+        <svg width="150" height="150" viewBox="0 0 150 150" id="deptDonutSvg" data-page-node-id="LBycvvQsX8358eWNvKfkH2"></svg>
+        <div class="donut-legend" id="deptDonutLegend" data-page-node-id="1mFP7u4CEUuhhmdbajsAso"></div>
+      </div>
+      <div class="section-head" style="margin-top:4px;margin-bottom:12px">
+        <div>
+          <h3 id="deptRankTitle" style="font-size:13.5px">部门消耗排行</h3>
+          <div class="hint" id="deptRankHint">按一级部门汇总（含所有下级子部门）降序；点击「下钻」查看该部门的下级部门分布</div>
+        </div>
+      </div>
+      <div class="rank-list" id="deptRankList" data-page-node-id="nU82M3SwfIKOpBAMCtFYwZ"></div>
+      <!-- 员工级明细（保留原「查看员工」能力，选中末级部门后展示） -->
+      <div id="deptEmployeeBlock" hidden style="margin-top:16px;border-top:1px solid var(--border);padding-top:14px">
+        <div class="section-head" style="margin-bottom:10px">
+          <div><h3 id="empRankTitle" style="font-size:13.5px">员工消耗排行</h3>
+          <div class="hint" id="empRankHint">当前部门直属员工用量</div></div>
+        </div>
+        <div class="rank-list" id="empRankList"></div>
+      </div>
+    </div>
+
+    <!-- 模型消耗排行 -->
+    <div class="section-card" data-page-node-id="hAn0RryXLQ4HtTDQn2plc8">
+      <div class="section-head" data-page-node-id="zIfviq7IvZs5hIYW48yXCV">
+        <div data-page-node-id="z3Qdva4qh3v5WxiMq1jrTR">
+          <h3 style="font-size:13.5px" data-page-node-id="K4i5s3WZfWlBhBzhsx0YUS">模型消耗排行 TOP 10</h3>
+          <div class="hint" id="modelHint">近30天各模型积分消耗</div>
+        </div>
+      </div>
+      <div class="model-rank" id="modelRank" data-page-node-id="E5Mz86GpAYDdtrNTHKnAth"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+/* ===== 基础 ===== */
+function showToast(msg, type='success') {
+  const t = document.createElement('div');
+  t.className = 'toast' + (type!=='success' ? ' toast-'+type : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2600);
+}
+function navTip(name){ showToast('原型演示：跳转「'+name+'」页面','info'); }
+const fmt = n => n.toLocaleString();
+
+/* ===== 统计时间维度（快捷 + 自定义日期，联动整页） ===== */
+const RANGE_META = {
+  '7':  { label:'近7天',  dCalls:['+11.8%','+13.5%'], dPts:['+9.4%','+15.8%'] },
+  '30': { label:'近30天', dCalls:['+14.2%','+18.6%'], dPts:['+9.6%','+21.4%'] }
+};
+const RANGE_CUSTOM = { label:'所选区间', dCalls:['-','-'], dPts:['-','-'] };
+let curPreset = '30', timeFactor = 1, rangeDays = 30; // 基准口径 = 近30天（与演示数据一致）
+const actByDays = d => ({ all: Math.min(21, Math.max(2, Math.round(3 + 14 * Math.pow(d/30, 0.5)))), api: Math.min(6, Math.max(1, Math.round(1 + 5 * Math.pow(d/30, 0.5)))) });
+function refreshTime(){
+  const s = document.getElementById('dateStart').value, e = document.getElementById('dateEnd').value;
+  const d1 = new Date(s), d2 = new Date(e);
+  rangeDays = Math.max(1, Math.round((d2 - d1) / 86400000) + 1);
+  timeFactor = rangeDays / 30;
+  const meta = RANGE_META[curPreset] || RANGE_CUSTOM;
+  const mHint = document.getElementById('modelHint');
+  if (mHint) mHint.textContent = meta.label + '各模型积分消耗占比';
+  renderOverview(); renderTrendModelList(); renderTrend(); renderDepartmentUsage(); renderModelRank();
+}
+function pickPreset(v,btn){
+  curPreset = v;
+  document.querySelectorAll('#presetSeg button').forEach(b=>b.classList.toggle('active', b.dataset.preset===v));
+  const end = '2026-07-09';
+  const start = v === '7' ? '2026-07-03' : '2026-06-10';
+  document.getElementById('dateStart').value = start;
+  document.getElementById('dateEnd').value = end;
+  refreshTime();
+}
+function onDateChange(){
+  curPreset = 'custom';
+  document.querySelectorAll('#presetSeg button').forEach(b=>b.classList.remove('active'));
+  refreshTime();
+}
+
+/* ===== 概览条 ===== */
+let curChannel = 'all';
+const channelFactor = { all:1, app:.74, api:.26 };
+function renderOverview(){
+  const f = channelFactor[curChannel];
+  const isApi = curChannel === 'api';
+  const meta = RANGE_META[curPreset] || RANGE_CUSTOM;
+  const scope = curChannel === 'all' ? '总' : (curChannel === 'app' ? '应用端' : 'API端');
+  const actNow = isApi ? actByDays(rangeDays).api : actByDays(rangeDays).all;
+  const actBase = isApi ? 6 : 17;
+  const actDelta = actNow - actBase;
+  const overview = [
+    { k: meta.label + scope + '调用次数', v: Math.round(12480 * timeFactor * f), unit:'次', delta: meta.dCalls[isApi?1:0], up:true },
+    { k: meta.label + '消耗积分', v: Math.round(71540 * timeFactor * f), unit:'积分', delta: meta.dPts[isApi?1:0], up:true },
+    { k:'日均调用次数', v: Math.round(416 * f), unit:'次/天', delta:'+3.1%', up:true },
+    { k:'活跃使用员工', v: actNow, unit:'/ 21 人', delta: actDelta===0 ? '持平' : (actDelta>0?'+':'')+actDelta+' 人', up: actDelta>0 }
+  ];
+  document.getElementById('overviewStrip').innerHTML = overview.map(o=>`
+  <div class="ov-card">
+    <div class="k">${o.k}</div>
+    <div class="v">${fmt(o.v)}<span class="unit">${o.unit}</span></div>
+    <div class="delta ${o.delta==='持平'||o.delta==='-' ? 'flat' : (o.up?'up':'down')}">${o.delta==='持平' ? '较上期 持平' : (o.delta==='-' ? '较上期 —' : `${o.up?'↑':'↓'} 较上期 ${o.delta}`)}</div>
+  </div>`).join('');
+}
+
+/* ===== 调用趋势（按日统计，堆积柱状图 + 模型筛选） ===== */
+/* 趋势序列：跟随顶部统计时间范围动态生成（确定性伪随机，同一日期每次结果一致）
+   规律：工作日高、周末低，区间内缓慢增长，随统计产品（渠道）缩放 */
+function getTrendSeries(){
+  const s = document.getElementById('dateStart').value, e = document.getElementById('dateEnd').value;
+  const d1 = new Date(s), d2 = new Date(e);
+  const n = Math.max(1, Math.round((d2 - d1) / 86400000) + 1);
+  const f = channelFactor[curChannel];
+  const labels = [], values = [];
+  for(let i=0;i<n;i++){
+    const dt = new Date(d1.getTime() + i*86400000);
+    labels.push(String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0'));
+    const dow = dt.getDay();
+    const weekFactor = (dow===0||dow===6) ? 0.35 : 1;
+    const seed = dt.getFullYear()*372 + dt.getMonth()*31 + dt.getDate();
+    const rnd = ((seed*9301+49297) % 233280) / 233280; // 0..1 确定性
+    const grow = 1 + 0.35 * (i / Math.max(n-1,1));
+    values.push(Math.max(5, Math.round(430 * f * weekFactor * grow * (0.82 + rnd*0.36))));
+  }
+  return { labels, values };
+}
+/* 趋势图模型清单：share 为该模型占当日总调用的比例，堆积后总和 = 当日总量 */
+const trendModels = [
+  { name:'通义千问-Max', color:'#1677ff', share:0.36 },
+  { name:'豆包-视频生成', color:'#fa8c16', share:0.26 },
+  { name:'混元-Turbo', color:'#722ed1', share:0.18 },
+  { name:'通义万相-图像', color:'#13c2c2', share:0.12 },
+  { name:'豆包-Pro-32k', color:'#faad14', share:0.08 }
+];
+let selectedTrendModel = null; // null = 全部模型（堆积）
+
+/* 当日各模型调用量：按 share 拆分并修正取整误差，保证各段之和 = 当日总量 */
+function dayModelValues(total){
+  const vals = trendModels.map(m => Math.round(total * m.share));
+  const diff = total - vals.reduce((s,v)=>s+v,0);
+  vals[0] += diff;
+  return vals;
+}
+function renderTrendModelList(){
+  const d = getTrendSeries();
+  const totals = trendModels.map((m,mi)=>
+    d.values.reduce((s,v)=>s + dayModelValues(v)[mi], 0));
+  const grandTotal = d.values.reduce((s,v)=>s+v,0);
+  document.getElementById('trendModelList').innerHTML =
+    `<div class="tml-title">模型（点击查看单模型趋势）</div>
+    <div class="tml-item ${selectedTrendModel===null?'active':''}" onclick="selectTrendModel(null)" title="全部模型">
+      <span class="idx"></span>
+      <span class="cdot" style="background:linear-gradient(135deg,${trendModels.map(m=>m.color).join(',')})"></span>
+      <span class="nm"><b>全部模型</b></span>
+      <span class="val">${fmt(grandTotal)}</span>
+    </div>` +
+    trendModels.map((m,i)=>`
+    <div class="tml-item ${selectedTrendModel===i?'active':''}" onclick="selectTrendModel(${i})" title="${m.name}">
+      <span class="idx">${String(i+1).padStart(2,'0')}</span>
+      <span class="cdot" style="background:${m.color}"></span>
+      <span class="nm">${m.name}</span>
+      <span class="val">${fmt(totals[i])}</span>
+    </div>`).join('');
+}
+function selectTrendModel(i){
+  selectedTrendModel = (selectedTrendModel === i) ? null : i;
+  renderTrendModelList();
+  renderTrend();
+}
+function renderTrend(){
+  const d = getTrendSeries();
+  const W = 800, H = 220, padL = 40, padR = 16, padT = 20, padB = 30;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const perDay = d.values.map(dayModelValues);
+  // 纵轴上限：堆积模式看总量，单模型模式看该模型峰值
+  const maxV = (selectedTrendModel === null
+    ? Math.max(...d.values)
+    : Math.max(...perDay.map(vs => vs[selectedTrendModel]))) * 1.15;
+  const n = d.values.length;
+  const slot = plotW / n;
+  const barW = Math.min(44, slot * 0.52);
+  const cx = i => padL + slot * i + slot / 2;
+  const y = v => padT + plotH - (v / maxV) * plotH;
+
+  let svg = '';
+  // gridlines + y labels
+  const ticks = 4;
+  for(let t=0;t<=ticks;t++){
+    const val = Math.round(maxV / ticks * t / 100) * 100;
+    const gy = padT + plotH - (val / maxV) * plotH;
+    svg += `<line class="grid-line" x1="${padL}" y1="${gy}" x2="${W-padR}" y2="${gy}"></line>`;
+    svg += `<text class="axis-label" x="${padL-8}" y="${gy+4}" text-anchor="end">${val>=1000?(val/1000)+'k':val}</text>`;
+  }
+  // x labels（天数多时抽稀，避免重叠）
+  const labelEvery = Math.ceil(d.labels.length / 10);
+  d.labels.forEach((lb,i)=>{
+    if(i % labelEvery === 0 || i === d.labels.length-1)
+      svg += `<text class="axis-label" x="${cx(i)}" y="${H-8}" text-anchor="middle">${lb}</text>`;
+  });
+  // 堆积柱
+  perDay.forEach((vals,i)=>{
+    let acc = 0;
+    const segs = selectedTrendModel === null ? trendModels.map((m,mi)=>mi) : [selectedTrendModel];
+    segs.forEach(mi=>{
+      const v = vals[mi];
+      const yTop = y(acc + v), h = y(acc) - yTop;
+      svg += `<rect class="trend-bar" x="${cx(i)-barW/2}" y="${yTop}" width="${barW}" height="${Math.max(h,0)}" fill="${trendModels[mi].color}" rx="2"><title>${trendModels[mi].name}：${v} 次</title></rect>`;
+      acc += v;
+    });
+    svg += `<rect class="trend-hit" x="${cx(i)-slot/2}" y="${padT}" width="${slot}" height="${plotH}"
+      onmousemove="showTrendTip(event,${i})" onmouseleave="hideTrendTip()"></rect>`;
+  });
+  const svgEl = document.getElementById('trendSvg');
+  svgEl.innerHTML = svg;
+  svgEl.dataset.slot = slot;
+  svgEl.dataset.padL = padL;
+  // legend
+  const lg = selectedTrendModel === null ? trendModels : [trendModels[selectedTrendModel]];
+  document.getElementById('trendLegend').innerHTML = lg.map(m=>
+    `<span class="lg"><span class="sw" style="background:${m.color}"></span>${m.name}</span>`).join('');
+}
+
+function showTrendTip(e, i){
+  const d = getTrendSeries();
+  const tip = document.getElementById('trendTooltip');
+  const svg = document.getElementById('trendSvg');
+  const rect = svg.getBoundingClientRect();
+  const wrapRect = svg.parentElement.getBoundingClientRect();
+  const scaleX = rect.width / 800;
+  const padL = parseFloat(svg.dataset.padL), slot = parseFloat(svg.dataset.slot);
+  const px = (rect.left - wrapRect.left) + (padL + slot * i + slot/2) * scaleX;
+  tip.style.left = px + 'px';
+  tip.style.top = '0px';
+  const vals = dayModelValues(d.values[i]);
+  let body = '';
+  if(selectedTrendModel === null){
+    body = `<div>${d.labels[i]}　<b>${fmt(d.values[i])}</b> 次</div>` +
+      trendModels.map((m,mi)=>`<div style="display:flex;align-items:center;gap:5px;margin-top:3px"><span style="width:8px;height:8px;border-radius:2px;background:${m.color};display:inline-block"></span>${m.name}　<b>${vals[mi]}</b></div>`).join('');
+  } else {
+    const m = trendModels[selectedTrendModel];
+    body = `<div>${d.labels[i]}　${m.name}　<b>${vals[selectedTrendModel]}</b> 次</div>`;
+    if(i > 0){
+      const prev = dayModelValues(d.values[i-1])[selectedTrendModel], cur = vals[selectedTrendModel];
+      const pct = prev ? ((cur - prev) / prev) * 100 : 0;
+      const up = pct >= 0;
+      body += `<span class="delta ${up?'up':'down'}" style="margin-top:4px">${up?'↑':'↓'} 昨日环比 ${up?'+':''}${pct.toFixed(1)}%</span>`;
+    }
+  }
+  tip.innerHTML = body;
+  tip.classList.add('show');
+}
+function hideTrendTip(){ document.getElementById('trendTooltip').classList.remove('show'); }
+
+/* ===== 部门用量占比（多级部门树：按一级部门聚合 → 逐级下钻 → 员工明细） =====
+ * 数据统一来自 departments.js：每个部门用量 = 本级直属员工 + 所有下级子部门员工之和，
+ * 与部门管理 / 额度管理 / 成员管理 / 模型范围控制 的部门树完全一致。
+ * 层级不限：从一级部门开始，点「下钻」逐层展开其直属子部门，父部门与子部门天然相邻，
+ * 面包屑可回退到任意上级；到末级部门展示直属员工排行。
+ * 渠道（全部/应用端/API端）与时间区间沿用全页缩放口径。 */
+const employeeColors = ['#1677ff','#13c2c2','#722ed1','#fa8c16','#52c41a','#eb2f96','#2f54eb'];
+let deptFlat = [];           // 统一部门树的扁平副本
+let deptUsedMap = {};        // 部门 id → 含下级汇总用量
+let drillId = null;          // 当前下钻选中的部门 id；null = 一级部门总览
+let forcedEmpDeptId = null;  // 主动点「查看员工」锁定的部门 id
+const deptUsageSelect = document.getElementById('deptUsageSelect');
+
+/* 模型消耗排行沿用：对象 { used, app, api } 按渠道缩放（timeFactor 兜底） */
+const channelUsed = x => Math.round((curChannel==='all' ? x.used : x[curChannel]) * ((typeof timeFactor==='number' && isFinite(timeFactor) && timeFactor>0) ? timeFactor : 1));
+/* 部门用量：按渠道与时间区间缩放（部门数据层只提供总用量，渠道按全页统一系数换算）
+ * timeFactor 由顶部日期区间计算；兜底防止日期未就绪时出现 NaN */
+function channelUsedOf(used){
+  const tf = (typeof timeFactor === 'number' && isFinite(timeFactor) && timeFactor > 0) ? timeFactor : 1;
+  return Math.round((curChannel === 'all' ? 1 : (curChannel === 'app' ? 0.74 : 0.26)) * used * tf);
+}
+
+/* 读取统一部门数据，计算每个部门（含下级）的汇总用量 */
+function loadDeptData(){
+  deptFlat = Dept.getFlat();
+  deptUsedMap = Dept.getUsedMap();
+}
+function nodeById(id){ return deptFlat.find(d => d.id === id) || null; }
+function childNodes(pid){ return deptFlat.filter(d => d.parentId === pid); }
+/* 一级部门（根）列表 */
+function rootNodes(){ return deptFlat.filter(d => d.lvl === 1); }
+
+/* 当前视图应展示的部门行：
+ *  - drillId = null → 所有一级部门（用量为整棵子树汇总）
+ *  - drillId 有值   → 该部门的直属子部门（用量为各自子树汇总）；若无子部门则为空 */
+function currentDeptRows(){
+  const parents = drillId ? childNodes(drillId) : rootNodes();
+  return parents.map(d => {
+    const used = deptUsedMap[d.id] || 0;
+    return {
+      id: d.id, name: d.name, lvl: d.lvl, color: d.color,
+      used, amount: channelUsedOf(used),
+      childCount: childNodes(d.id).length,
+      hasChildren: childNodes(d.id).length > 0,
+      empCount: (d.emps || []).length
+    };
+  });
+}
+/* 当前部门直属员工用量（用于末级 / 选中部门的员工明细） */
+function currentEmployeeRows(deptId){
+  const d = nodeById(deptId);
+  if(!d) return [];
+  let acc = 0;
+  return (d.emps || []).map((e, i) => {
+    const raw = e.used || 0;
+    const amount = channelUsedOf(raw);
+    acc += amount;
+    return { name: e.name, amount, color: employeeColors[i % employeeColors.length] };
+  });
+}
+
+/* 下钻面包屑 */
+function renderDrillBar(){
+  const bar = document.getElementById('deptDrillBar');
+  const chain = [];
+  let cur = drillId ? nodeById(drillId) : null;
+  while(cur){ chain.unshift(cur); cur = cur.parentId ? nodeById(cur.parentId) : null; }
+  let html = `<span class="dd-crumb ${drillId?'':'cur'}" onclick="drillTo('')">全企业（一级部门）</span>`;
+  chain.forEach((c, i) => {
+    html += `<span class="dd-sep">›</span><span class="dd-crumb ${i===chain.length-1?'cur':''}" onclick="drillTo('${c.id}')">${c.name}<span class="dept-lvl-tag">${c.lvl}级</span></span>`;
+  });
+  html += `<span class="dd-hint">${drillId ? '当前展示该部门的直属下级部门占比 · 数值含各自所有下级汇总' : '点击排行条「下钻」可逐级查看子部门占比'}</span>`;
+  bar.innerHTML = html;
+}
+function drillTo(id){
+  drillId = id || null;
+  forcedEmpDeptId = null;   // 切换层级时清除旧的员工明细锁定
+  renderDepartmentUsage();
+}
+
+/* 兼容旧控件（部门下拉 / 返回按钮） */
+function selectUsageDepartment(id){
+  drillId = id || null;
+  forcedEmpDeptId = null;
+  renderDepartmentUsage();
+  if(drillId) deptUsageSelect.focus();
+}
+
+function renderDepartmentUsage(){
+  loadDeptData();
+  const range = (RANGE_META[curPreset] || RANGE_CUSTOM).label;
+  const focusDept = drillId ? nodeById(drillId) : null;
+  const rows = currentDeptRows();
+  const total = rows.reduce((sum,row)=>sum+row.amount,0);
+  const ranked = [...rows].sort((a,b)=>b.amount-a.amount);
+
+  /* 部门下拉：按树形 DFS 列出所有层级部门（父子相邻、标注层级与含下级数），
+   * 选中项即当前下钻部门；value 用部门 id 以支持逐级下钻 */
+  deptUsageSelect.innerHTML = deptFlat.map(d => {
+    const descendants = deptFlat.filter(x => x.path.indexOf(d.path + ' / ') === 0).length;
+    const note = `（${d.lvl}级${descendants ? ' · 含' + descendants + '个下级' : ''}）`;
+    return `<option value="${d.id}" ${d.id===drillId?'selected':''}>${'　'.repeat(Math.min(6,d.lvl-1))}${d.lvl>1?'├─ ':''}${d.name}${note}</option>`;
+  }).join('');
+  document.getElementById('deptActions').hidden = !focusDept;
+
+  document.getElementById('deptUsageTitle').textContent = focusDept ? `${focusDept.name} · 下级部门用量占比` : '部门用量占比';
+  document.getElementById('deptHint').textContent = focusDept
+    ? `${range}按「${focusDept.name}」的直属下级部门汇总（含各自所有子部门）的消耗占比`
+    : `${range}按一级部门汇总（含其所有下级子部门）的调用积分消耗占比`;
+  document.getElementById('deptRankTitle').textContent = focusDept ? `${focusDept.name} · 下级部门消耗排行` : '部门消耗排行（一级部门汇总）';
+  document.getElementById('deptRankHint').textContent = focusDept
+    ? '按含各自所有下级子部门的汇总消耗降序；可继续「下钻」到更深层级'
+    : '按一级部门整棵子树的汇总消耗降序；点击「下钻」查看该部门的下级部门分布';
+
+  renderDrillBar();
+  renderUsageDonut(ranked.length ? ranked : rows, total);
+  renderUsageRank(ranked, total, focusDept);
+  renderEmployeeBlock(focusDept);
+}
+
+const usagePct = (amount,total) => (total ? amount / total * 100 : 0).toFixed(1) + '%';
+function renderUsageDonut(rows, total){
+  const cx=75, cy=75, r=56, sw=22;
+  const active = rows.filter(d=>d.amount>0);
+  let angle = -90;
+  let svg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--bg-base)" stroke-width="${sw}"></circle>`;
+  active.forEach(d=>{
+    const arc = d.amount/total*360;
+    const title = `<title>${d.name}：${fmt(d.amount)} 积分 · ${usagePct(d.amount,total)}</title>`;
+    if (active.length===1) {
+      svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${d.color}" stroke-width="${sw}">${title}</circle>`;
+      return;
+    }
+    const sweep = arc - Math.min(3,arc/4);
+    const end = angle + sweep;
+    const large = sweep > 180 ? 1 : 0;
+    const p1 = polar(cx,cy,r,angle), p2 = polar(cx,cy,r,end);
+    svg += `<path class="donut-seg" d="M ${p1.x} ${p1.y} A ${r} ${r} 0 ${large} 1 ${p2.x} ${p2.y}"
+      fill="none" stroke="${d.color}" stroke-width="${sw}" stroke-linecap="butt">${title}</path>`;
+    angle += arc;
+  });
+  svg += `<text class="donut-center-value" x="${cx}" y="${cy-2}" text-anchor="middle">${total<1000 ? total : (total/1000).toFixed(1)+'k'}<title>${fmt(total)} 积分</title></text>
+    <text class="donut-center-label" x="${cx}" y="${cy+16}" text-anchor="middle">总积分</text>`;
+  document.getElementById('deptDonutSvg').innerHTML = svg;
+  document.getElementById('deptDonutLegend').innerHTML = active.length ? active.map(d =>
+    `<div class="dl-item" style="cursor:${d.hasChildren?'pointer':'default'}" ${d.hasChildren?`onclick="drillTo('${d.id}')"`:''} title="${d.hasChildren?'点击下钻查看下级部门占比':d.name}">
+      <span class="sw" style="background:${d.color}"></span><span class="nm">${d.name}</span><span class="pct">${usagePct(d.amount,total)}</span><b>${fmt(d.amount)}</b></div>`
+  ).join('') : '<div class="usage-empty">所选范围内暂无积分消耗</div>';
+}
+function renderUsageRank(rows, total, focusDept){
+  const max = rows[0]?.amount || 1;
+  const scope = focusDept ? '本部门' : '全企业';
+  let rank = 0;
+  document.getElementById('deptRankList').innerHTML = rows.length ? rows.map((d,index)=>{
+    if (d.amount !== rows[index-1]?.amount) rank = index+1;
+    const pct = usagePct(d.amount,total);
+    const name = `<span class="cdot" style="background:${d.color};display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:6px"></span>${d.name}<span class="dept-lvl-tag">${d.lvl}级 · ${d.childCount?d.childCount+'个下级':'末级'}</span>`;
+    const drillBtn = d.hasChildren
+      ? `<button type="button" class="btn btn-outline btn-sm drill-btn" id="dept-rank-${d.id}" onclick="drillTo('${d.id}')">下钻 ›</button>`
+      : `<button type="button" class="btn btn-outline btn-sm drill-btn" onclick="showEmployees('${d.id}')">查看员工</button>`;
+    return `<div class="rank-row dept-rank-row">
+      <div class="rank-name">${name}</div>
+      <div class="rank-track" title="${d.name}：${fmt(d.amount)} 积分 · 占${scope} ${pct}%（含所有下级汇总）">
+        <div class="rank-fill" style="width:${usagePct(d.amount,max)};background:${d.color}"></div>
+      </div>
+      <div class="rank-val"><b>${fmt(d.amount)}</b> · ${pct}</div>
+      ${drillBtn}
+    </div>`;
+  }).join('') : '<div class="usage-empty">该部门下暂无下级部门，可查看其直属员工用量</div>';
+}
+/* 末级部门 / 主动点击「查看员工」时，展示该部门直属员工排行 */
+function showEmployees(deptId){
+  forcedEmpDeptId = deptId;
+  renderEmployeeBlock(nodeById(deptId));
+  document.getElementById('deptEmployeeBlock').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function renderEmployeeBlock(focusDept){
+  const targetId = forcedEmpDeptId || (focusDept ? focusDept.id : null);
+  const block = document.getElementById('deptEmployeeBlock');
+  if(!targetId){ block.hidden = true; forcedEmpDeptId = null; return; }
+  const d = nodeById(targetId);
+  const emps = currentEmployeeRows(targetId);
+  const total = emps.reduce((s,e)=>s+e.amount,0);
+  const ranked = [...emps].sort((a,b)=>b.amount-a.amount);
+  const max = ranked[0]?.amount || 1;
+  block.hidden = false;
+  document.getElementById('empRankTitle').textContent = `${d.name} · 直属员工消耗排行`;
+  document.getElementById('empRankHint').textContent = `仅统计该部门本级直属员工（${emps.length} 人），不含下级子部门成员`;
+  document.getElementById('empRankList').innerHTML = ranked.length ? ranked.map((e,i)=>`
+    <div class="rank-row">
+      <div class="rank-name"><span class="rank-index">${i+1}</span>${e.name}</div>
+      <div class="rank-track" title="${e.name}：${fmt(e.amount)} 积分"><div class="rank-fill" style="width:${usagePct(e.amount,max)};background:${e.color}"></div></div>
+      <div class="rank-val"><b>${fmt(e.amount)}</b> · ${usagePct(e.amount,total)}</div>
+    </div>`).join('') : '<div class="usage-empty">该部门暂无直属员工</div>';
+}
+/* 部门管理页改动部门树后，本页同步重载 */
+window.addEventListener('storage', function(e){
+  if(e.key === Dept.STORAGE_KEY){ loadDeptData(); renderDepartmentUsage(); }
+});
+
+function polar(cx,cy,r,deg){
+  const rad = (deg-0) * Math.PI/180;
+  return { x: cx + r*Math.cos(rad), y: cy + r*Math.sin(rad) };
+}
+
+/* ===== 模型消耗排行 ===== */
+const modelUsage = [
+  { name:'通义千问-Max', vendor:'阿里云', used:14200, app:11200, api:3000, color:'#1677ff' },
+  { name:'豆包-视频生成', vendor:'火山引擎', used:11800, app:10800, api:1000, color:'#13c2c2' },
+  { name:'混元-Turbo', vendor:'腾讯云', used:9600, app:6900, api:2700, color:'#722ed1' },
+  { name:'通义万相-图像', vendor:'阿里云', used:8400, app:7900, api:500, color:'#fa8c16' },
+  { name:'豆包-Pro-32k', vendor:'火山引擎', used:6900, app:4700, api:2200, color:'#faad14' },
+  { name:'豆包-语音合成', vendor:'火山引擎', used:5200, app:4480, api:720, color:'#52c41a' },
+  { name:'混元-图像生成', vendor:'腾讯云', used:4100, app:3500, api:600, color:'#eb2f96' },
+  { name:'DeepSeek-V3', vendor:'火山引擎', used:3400, app:2400, api:1000, color:'#2f54eb' },
+  { name:'通义千问-Plus', vendor:'阿里云', used:2800, app:2100, api:700, color:'#fa541c' },
+  { name:'豆包-Lite-4k', vendor:'火山引擎', used:2100, app:1600, api:500, color:'#a0d911' },
+  { name:'混元-语音识别', vendor:'腾讯云', used:1500, app:1100, api:400, color:'#9254de' },
+  { name:'文心一言-4.0', vendor:'百度云', used:1540, app:1120, api:420, color:'#f759ab' },
+];
+function renderModelRank(){
+  const sorted = [...modelUsage].sort((a,b)=>channelUsed(b)-channelUsed(a));
+  const top10 = sorted.slice(0, 10);
+  const max = Math.max(...top10.map(m=>channelUsed(m)), 1);
+  document.getElementById('modelRank').innerHTML = top10.map((m,i)=>{const used=channelUsed(m);return `
+    <div class="mr-row">
+      <div class="mr-idx">${i+1}</div>
+      <div class="mr-body">
+        <div class="nm"><span class="cdot" style="background:${m.color}"></span>${m.name}</div>
+        <div class="mr-track"><div class="mr-fill" style="width:${(used/max*100).toFixed(1)}%;background:${m.color}"></div></div>
+      </div>
+      <div class="mr-val">${fmt(used)}</div>
+    </div>`}).join('');
+}
+
+function switchChannel(channel){
+  curChannel=channel;
+  renderOverview(); renderTrendModelList(); renderTrend(); renderDepartmentUsage(); renderModelRank();
+}
+
+/* 初始化（时间维度默认为近30天，与演示数据基准一致） */
+refreshTime();
+window.addEventListener('resize', renderTrend);
+</script>
+<script src="topbar.js"></script>
+<script>renderTopbar('usage');</script>
+<script src="sidebar.js"></script>
+<script>renderSidebar('usage');</script>
+</body>
+</html>

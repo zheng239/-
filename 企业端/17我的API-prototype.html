@@ -1,0 +1,3271 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="ant" data-page-node-id="Wld6SFCtuRenR302v4vZQV">
+<head data-page-node-id="FMeZVvWmWk4Qs3egYWEsGD">
+<meta charset="UTF-8" data-page-node-id="GV1kdDfJsASBCt45HIQnOw">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="boPGMLiBLVL6eNZaJ29InB">
+<title>企业工作台 · 我的 API</title>
+<!--BASE-CSS-->
+<style>
+/* ==========================================================================
+   yxj-绘制原型 · 基础样式库 base.css
+   4 种风格通过 <html data-theme="ant|material|minimal|dark"> 切换
+   由注入脚本自动内联，模型不要重复书写这里已有的组件样式
+   ========================================================================== */
+
+/* ---------- 主题变量 ---------- */
+:root,
+[data-theme="ant"] {
+  --primary: #1677ff;
+  --primary-hover: #4096ff;
+  --primary-active: #0958d9;
+  --primary-light: #e6f4ff;
+  --success: #52c41a;
+  --success-light: #f6ffed;
+  --warning: #faad14;
+  --warning-light: #fffbe6;
+  --danger: #ff4d4f;
+  --danger-light: #fff2f0;
+  --info: #1677ff;
+  --info-light: #e6f4ff;
+  --bg-base: #f5f5f5;
+  --bg-card: #ffffff;
+  --bg-hover: #fafafa;
+  --bg-sidebar: #001529;
+  --bg-sidebar-active: #1677ff;
+  --sidebar-text: rgba(255, 255, 255, 0.65);
+  --bg-topbar: #ffffff;
+  --topbar-text: rgba(0, 0, 0, 0.88);
+  --text-primary: rgba(0, 0, 0, 0.88);
+  --text-secondary: rgba(0, 0, 0, 0.45);
+  --text-disabled: rgba(0, 0, 0, 0.25);
+  --border: #d9d9d9;
+  --border-light: #f0f0f0;
+  --radius: 6px;
+  --radius-sm: 4px;
+  --radius-lg: 8px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 6px 16px rgba(0, 0, 0, 0.08), 0 3px 6px rgba(0, 0, 0, 0.05);
+  --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+  --sidebar-width: 220px;
+  --sidebar-width-collapsed: 56px;
+  --header-height: 56px;
+  --glow: none;
+}
+
+[data-theme="material"] {
+  --primary: #1976d2;
+  --primary-hover: #1e88e5;
+  --primary-active: #1565c0;
+  --primary-light: #e3f2fd;
+  --success: #388e3c;
+  --success-light: #e8f5e9;
+  --warning: #f57c00;
+  --warning-light: #fff3e0;
+  --danger: #d32f2f;
+  --danger-light: #ffebee;
+  --info: #0288d1;
+  --info-light: #e1f5fe;
+  --bg-base: #fafafa;
+  --bg-card: #ffffff;
+  --bg-hover: #f5f5f5;
+  --bg-sidebar: #1565c0;
+  --bg-sidebar-active: #0d47a1;
+  --sidebar-text: rgba(255, 255, 255, 0.8);
+  --bg-topbar: #ffffff;
+  --topbar-text: rgba(0, 0, 0, 0.87);
+  --text-primary: rgba(0, 0, 0, 0.87);
+  --text-secondary: rgba(0, 0, 0, 0.54);
+  --text-disabled: rgba(0, 0, 0, 0.38);
+  --border: #e0e0e0;
+  --border-light: #eeeeee;
+  --radius: 4px;
+  --radius-sm: 2px;
+  --radius-lg: 8px;
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.14), 0 4px 8px rgba(0, 0, 0, 0.1);
+  --font: "Roboto", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --sidebar-width: 240px;
+  --header-height: 64px;
+}
+
+[data-theme="minimal"] {
+  --primary: #6366f1;
+  --primary-hover: #818cf8;
+  --primary-active: #4f46e5;
+  --primary-light: #eef2ff;
+  --success: #10b981;
+  --success-light: #ecfdf5;
+  --warning: #f59e0b;
+  --warning-light: #fffbeb;
+  --danger: #ef4444;
+  --danger-light: #fef2f2;
+  --info: #0ea5e9;
+  --info-light: #f0f9ff;
+  --bg-base: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-hover: #f8fafc;
+  --bg-sidebar: #0f172a;
+  --bg-sidebar-active: #1e293b;
+  --sidebar-text: rgba(255, 255, 255, 0.6);
+  --bg-topbar: #ffffff;
+  --topbar-text: #0f172a;
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+  --text-disabled: #cbd5e1;
+  --border: #e2e8f0;
+  --border-light: #f1f5f9;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.06), 0 4px 8px rgba(0, 0, 0, 0.04);
+  --font: "Inter", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --sidebar-width: 200px;
+  --header-height: 60px;
+}
+
+[data-theme="dark"] {
+  --primary: #7c3aed;
+  --primary-hover: #8b5cf6;
+  --primary-active: #6d28d9;
+  --primary-light: rgba(124, 58, 237, 0.15);
+  --success: #10b981;
+  --success-light: rgba(16, 185, 129, 0.15);
+  --warning: #f59e0b;
+  --warning-light: rgba(245, 158, 11, 0.15);
+  --danger: #ef4444;
+  --danger-light: rgba(239, 68, 68, 0.15);
+  --info: #06b6d4;
+  --info-light: rgba(6, 182, 212, 0.15);
+  --bg-base: #0f1117;
+  --bg-card: #1a1d2e;
+  --bg-hover: rgba(255, 255, 255, 0.04);
+  --bg-sidebar: #12131f;
+  --bg-sidebar-active: rgba(124, 58, 237, 0.25);
+  --sidebar-text: rgba(255, 255, 255, 0.6);
+  --bg-topbar: #12131f;
+  --topbar-text: #e2e8f0;
+  --text-primary: #e2e8f0;
+  --text-secondary: #64748b;
+  --text-disabled: #475569;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-light: rgba(255, 255, 255, 0.05);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --shadow-md: 0 4px 24px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.45);
+  --font: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --sidebar-width: 220px;
+  --header-height: 60px;
+  --glow: 0 0 20px rgba(124, 58, 237, 0.4);
+}
+
+/* ---------- reset ---------- */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5715;
+  color: var(--text-primary);
+  background: var(--bg-base);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, h5 { margin: 0; font-weight: 600; }
+p { margin: 0 0 8px; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+a { color: var(--primary); text-decoration: none; }
+a:hover { color: var(--primary-hover); }
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+table { border-collapse: collapse; width: 100%; }
+img { max-width: 100%; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- 图标 ---------- */
+.icon { width: 1em; height: 1em; fill: currentColor; vertical-align: -0.125em; flex: none; }
+
+/* ---------- 布局外壳 ---------- */
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+.topbar {
+  height: var(--header-height);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
+  background: var(--bg-topbar);
+  color: var(--topbar-text);
+  border-bottom: 1px solid var(--border-light);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar-logo { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.topbar-logo .icon { font-size: 22px; color: var(--primary); }
+.topbar-nav { display: flex; align-items: center; gap: 4px; height: 100%; }
+.topbar-nav .nav-item {
+  padding: 0 14px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--text-secondary);
+  border-bottom: 2px solid transparent;
+}
+.topbar-nav .nav-item:hover { color: var(--primary); }
+.topbar-nav .nav-item.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+
+.body-wrap { display: flex; flex: 1; min-height: 0; }
+
+.sidebar {
+  width: var(--sidebar-width);
+  flex: none;
+  background: var(--bg-sidebar);
+  color: var(--sidebar-text);
+  padding: 8px 0;
+  overflow-y: auto;
+  transition: width 0.2s;
+}
+.sidebar.collapsed { width: var(--sidebar-width-collapsed); }
+.sidebar.collapsed .menu-item span, .sidebar.collapsed .menu-group { display: none; }
+.sidebar-logo {
+  display: flex; align-items: center; gap: 8px;
+  height: var(--header-height); padding: 0 20px;
+  color: #fff; font-size: 16px; font-weight: 600;
+}
+.menu-group { padding: 16px 20px 6px; font-size: 12px; color: rgba(255, 255, 255, 0.35); }
+.menu-item {
+  display: flex; align-items: center; gap: 10px;
+  height: 40px; padding: 0 20px;
+  cursor: pointer; white-space: nowrap;
+  border-left: 3px solid transparent;
+}
+.menu-item:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+.menu-item.active { color: #fff; background: var(--bg-sidebar-active); border-left-color: var(--primary); }
+.menu-item .icon { font-size: 15px; }
+
+.main { flex: 1; min-width: 0; padding: 20px 24px 40px; overflow-x: hidden; }
+
+/* ---------- 页头 ---------- */
+.breadcrumb { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 13px; margin-bottom: 10px; }
+.breadcrumb .sep { color: var(--text-disabled); }
+.page-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+.page-title { font-size: 20px; font-weight: 600; }
+.page-desc { color: var(--text-secondary); font-size: 13px; margin-top: 4px; }
+.page-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+/* ---------- 卡片 ---------- */
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-light);
+  margin-bottom: 16px;
+}
+.card-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 20px; border-bottom: 1px solid var(--border-light);
+}
+.card-title { font-size: 15px; font-weight: 600; }
+.card-extra { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.card-body { padding: 20px; }
+.card-body.flush { padding: 0; }
+
+/* ---------- 统计卡片 ---------- */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.stat-card {
+  background: var(--bg-card); border: 1px solid var(--border-light);
+  border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 18px 20px;
+}
+.stat-label { color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.stat-value { font-size: 28px; font-weight: 600; line-height: 1.25; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.stat-value .unit { font-size: 13px; font-weight: 400; color: var(--text-secondary); margin-left: 4px; }
+.stat-trend { margin-top: 6px; font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 4px; }
+.stat-trend.up { color: var(--danger); }
+.stat-trend.down { color: var(--success); }
+
+/* ---------- 筛选栏 ---------- */
+.filter-bar {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px;
+  padding: 16px 20px; background: var(--bg-card);
+  border: 1px solid var(--border-light); border-radius: var(--radius);
+  box-shadow: var(--shadow-sm); margin-bottom: 16px;
+}
+.filter-item { display: flex; flex-direction: column; gap: 6px; }
+.filter-item > label { font-size: 12px; color: var(--text-secondary); }
+.filter-actions { margin-left: auto; display: flex; gap: 8px; }
+
+/* ---------- 表单控件 ---------- */
+.field-input, .field-select, .field-textarea {
+  height: 32px; padding: 4px 11px; width: 100%;
+  background: var(--bg-card); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field-textarea { height: auto; min-height: 76px; padding: 6px 11px; resize: vertical; }
+.field-select { cursor: pointer; appearance: none; padding-right: 28px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%), linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%);
+  background-position: calc(100% - 15px) 14px, calc(100% - 10px) 14px;
+  background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+}
+.field-input:hover, .field-select:hover, .field-textarea:hover { border-color: var(--primary-hover); }
+.field-input:focus, .field-select:focus, .field-textarea:focus {
+  border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light);
+}
+.field-input::placeholder, .field-textarea::placeholder { color: var(--text-disabled); }
+.field-input:disabled, .field-select:disabled { background: var(--bg-hover); color: var(--text-disabled); cursor: not-allowed; }
+.field-input.invalid, .field-select.invalid, .field-textarea.invalid { border-color: var(--danger); }
+.field-input.invalid:focus { box-shadow: 0 0 0 2px var(--danger-light); }
+
+.search-box { position: relative; display: inline-flex; align-items: center; min-width: 220px; }
+.search-box .icon { position: absolute; left: 10px; color: var(--text-disabled); font-size: 14px; pointer-events: none; }
+.search-box .field-input { padding-left: 30px; }
+
+.form { max-width: 720px; }
+.form-row { display: flex; gap: 20px; }
+.form-row > .form-item { flex: 1; }
+.form-item { margin-bottom: 18px; }
+.form-label { display: block; margin-bottom: 6px; color: var(--text-primary); font-size: 13px; }
+.form-label.required::before { content: "*"; color: var(--danger); margin-right: 4px; }
+.form-tip { margin-top: 4px; font-size: 12px; color: var(--text-secondary); }
+.field-error { margin-top: 4px; font-size: 12px; color: var(--danger); min-height: 18px; }
+.form-footer { display: flex; gap: 10px; padding-top: 6px; }
+
+/* ---------- 单选 / 复选 / 开关 ---------- */
+.checkbox, .radio { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+.checkbox input, .radio input { width: 15px; height: 15px; accent-color: var(--primary); cursor: pointer; margin: 0; }
+.switch { position: relative; display: inline-block; width: 40px; height: 21px; cursor: pointer; flex: none; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch .slider { position: absolute; inset: 0; background: var(--border); border-radius: 11px; transition: 0.2s; }
+.switch .slider::before {
+  content: ""; position: absolute; width: 17px; height: 17px; left: 2px; top: 2px;
+  background: #fff; border-radius: 50%; transition: 0.2s; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+.switch input:checked + .slider { background: var(--primary); }
+.switch input:checked + .slider::before { transform: translateX(19px); }
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 32px; padding: 0 15px; white-space: nowrap;
+  background: var(--bg-card); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  cursor: pointer; transition: all 0.15s; user-select: none;
+}
+.btn:hover { color: var(--primary); border-color: var(--primary); }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: var(--glow); }
+.btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn-danger:hover { opacity: 0.85; color: #fff; border-color: var(--danger); }
+.btn-ghost { background: transparent; }
+.btn-text { background: transparent; border-color: transparent; padding: 0 8px; }
+.btn-text:hover { background: var(--bg-hover); border-color: transparent; }
+.btn-sm { height: 26px; padding: 0 10px; font-size: 13px; }
+.btn-lg { height: 40px; padding: 0 20px; font-size: 15px; }
+.btn-block { width: 100%; }
+.btn:disabled, .btn.disabled { color: var(--text-disabled); background: var(--bg-hover); border-color: var(--border); cursor: not-allowed; }
+.btn-group { display: inline-flex; }
+.btn-group .btn { border-radius: 0; margin-left: -1px; }
+.btn-group .btn:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); margin-left: 0; }
+.btn-group .btn:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.btn-group .btn.active { color: var(--primary); border-color: var(--primary); z-index: 1; }
+
+/* ---------- 表格 ---------- */
+.table-wrap { overflow-x: auto; }
+.data-table { font-size: 14px; }
+.data-table th {
+  text-align: left; font-weight: 600; white-space: nowrap;
+  padding: 12px 16px; background: var(--bg-hover);
+  color: var(--text-primary); border-bottom: 1px solid var(--border-light);
+}
+.data-table td { padding: 12px 16px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
+.data-table tbody tr:hover td { background: var(--bg-hover); }
+.data-table tbody tr.selected td { background: var(--primary-light); }
+.data-table tbody tr:last-child td { border-bottom: none; }
+.data-table td.num, .data-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.data-table .op-cell { white-space: nowrap; display: flex; gap: 4px; align-items: center; }
+.lnk { color: var(--primary); cursor: pointer; }
+.lnk:hover { color: var(--primary-hover); text-decoration: underline; }
+.lnk.danger { color: var(--danger); }
+.table-empty, .empty { padding: 48px 0; text-align: center; color: var(--text-secondary); }
+.empty .icon { font-size: 40px; color: var(--text-disabled); display: block; margin: 0 auto 12px; }
+
+/* ---------- 标签 / 状态点 ---------- */
+.tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px 8px; font-size: 12px; line-height: 20px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-hover); color: var(--text-secondary);
+  border: 1px solid var(--border-light);
+}
+.tag-primary { background: var(--primary-light); color: var(--primary); border-color: transparent; }
+.tag-success { background: var(--success-light); color: var(--success); border-color: transparent; }
+.tag-warning { background: var(--warning-light); color: var(--warning); border-color: transparent; }
+.tag-danger { background: var(--danger-light); color: var(--danger); border-color: transparent; }
+.tag-info { background: var(--info-light); color: var(--info); border-color: transparent; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-disabled); display: inline-block; flex: none; }
+.dot.success { background: var(--success); }
+.dot.warning { background: var(--warning); }
+.dot.danger { background: var(--danger); }
+.dot.primary { background: var(--primary); }
+.badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  background: var(--danger); color: #fff; font-size: 11px; border-radius: 9px;
+}
+
+/* ---------- 标签页 ---------- */
+.tabs { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--border-light); margin-bottom: 16px; }
+.tab-item {
+  padding: 10px 16px; cursor: pointer; color: var(--text-secondary);
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  display: flex; align-items: center; gap: 6px;
+}
+.tab-item:hover { color: var(--primary); }
+.tab-item.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+.tab-count { background: var(--bg-hover); color: var(--text-secondary); font-size: 12px; padding: 0 6px; border-radius: 9px; }
+.tab-item.active .tab-count { background: var(--primary-light); color: var(--primary); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ---------- 分页 ---------- */
+.pagination { display: flex; align-items: center; gap: 8px; padding: 14px 16px; flex-wrap: wrap; }
+.page-info { color: var(--text-secondary); font-size: 13px; margin-right: auto; }
+.page-btn {
+  min-width: 32px; height: 32px; padding: 0 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--bg-card); cursor: pointer; user-select: none;
+}
+.page-btn:hover { color: var(--primary); border-color: var(--primary); }
+.page-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.page-btn.disabled { color: var(--text-disabled); cursor: not-allowed; border-color: var(--border); }
+.page-btn.disabled:hover { color: var(--text-disabled); border-color: var(--border); }
+.page-btn.dots { border-color: transparent; cursor: default; }
+.page-btn.dots:hover { color: inherit; border-color: transparent; }
+
+/* ---------- 弹窗 ---------- */
+.modal-mask, .drawer-mask {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s;
+}
+.modal-mask.open, .drawer-mask.open { opacity: 1; visibility: visible; }
+.modal {
+  background: var(--bg-card); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg); width: 520px; max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 80px); display: flex; flex-direction: column;
+  transform: translateY(-12px); transition: transform 0.2s;
+}
+.modal-mask.open .modal { transform: none; }
+.modal.wide { width: 800px; }
+.modal.narrow { width: 400px; }
+.modal-head { display: flex; align-items: center; padding: 16px 24px; border-bottom: 1px solid var(--border-light); }
+.modal-title { font-size: 16px; font-weight: 600; }
+.modal-close {
+  margin-left: auto; cursor: pointer; color: var(--text-secondary);
+  width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm);
+}
+.modal-close:hover { background: var(--bg-hover); color: var(--text-primary); }
+.modal-body { padding: 24px; overflow-y: auto; flex: 1; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 24px; border-top: 1px solid var(--border-light); }
+
+/* ---------- 抽屉 ---------- */
+.drawer-mask { justify-content: flex-end; align-items: stretch; }
+.drawer {
+  background: var(--bg-card); width: 560px; max-width: 100vw;
+  display: flex; flex-direction: column; box-shadow: var(--shadow-lg);
+  transform: translateX(100%); transition: transform 0.25s;
+}
+.drawer-mask.open .drawer { transform: none; }
+.drawer.wide { width: 800px; }
+.drawer-head { display: flex; align-items: center; padding: 16px 24px; border-bottom: 1px solid var(--border-light); }
+.drawer-title { font-size: 16px; font-weight: 600; }
+.drawer-body { padding: 24px; overflow-y: auto; flex: 1; }
+.drawer-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 24px; border-top: 1px solid var(--border-light); }
+
+/* ---------- Toast ---------- */
+.toast-container {
+  position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
+  z-index: 2000; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  pointer-events: none;
+}
+.toast {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 16px; background: var(--bg-card); color: var(--text-primary);
+  border-radius: var(--radius); box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-light);
+  animation: toast-in 0.24s ease;
+}
+.toast.out { animation: toast-out 0.2s ease forwards; }
+.toast .icon { font-size: 16px; }
+.toast-success .icon { color: var(--success); }
+.toast-error .icon { color: var(--danger); }
+.toast-warning .icon { color: var(--warning); }
+.toast-info .icon { color: var(--info); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(-8px); } }
+
+/* ---------- 下拉菜单 ---------- */
+.dropdown { position: relative; display: inline-block; }
+.dropdown-menu {
+  position: absolute; top: calc(100% + 4px); left: 0; min-width: 140px; z-index: 500;
+  background: var(--bg-card); border: 1px solid var(--border-light);
+  border-radius: var(--radius); box-shadow: var(--shadow-lg); padding: 4px 0;
+  display: none;
+}
+.dropdown-menu.right { left: auto; right: 0; }
+.dropdown.open .dropdown-menu { display: block; }
+.dropdown-item { padding: 7px 14px; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.dropdown-item:hover { background: var(--bg-hover); color: var(--primary); }
+.dropdown-item.danger { color: var(--danger); }
+.dropdown-divider { height: 1px; background: var(--border-light); margin: 4px 0; }
+
+/* ---------- 描述列表 ---------- */
+.desc-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 24px; }
+.desc-item { display: flex; gap: 10px; font-size: 14px; }
+.desc-label { color: var(--text-secondary); flex: none; min-width: 84px; }
+.desc-value { color: var(--text-primary); word-break: break-all; }
+
+/* ---------- 树 ---------- */
+.tree { font-size: 14px; }
+.tree-row {
+  display: flex; align-items: center; gap: 6px; height: 32px;
+  padding: 0 8px; border-radius: var(--radius-sm); cursor: pointer;
+}
+.tree-row:hover { background: var(--bg-hover); }
+.tree-row.active { background: var(--primary-light); color: var(--primary); }
+.tree-caret { width: 16px; text-align: center; color: var(--text-secondary); transition: transform 0.15s; flex: none; }
+.tree-caret.open { transform: rotate(90deg); }
+.tree-children { display: none; }
+.tree-node.open > .tree-children { display: block; }
+
+/* ---------- 步骤条 ---------- */
+.steps { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; }
+.step { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); }
+.step-num {
+  width: 24px; height: 24px; border-radius: 50%; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-hover); color: var(--text-secondary); font-size: 13px;
+}
+.step.active { color: var(--text-primary); font-weight: 500; }
+.step.active .step-num { background: var(--primary); color: #fff; }
+.step.done .step-num { background: var(--success); color: #fff; }
+.step-line { flex: 1; height: 1px; background: var(--border); min-width: 24px; }
+
+/* ---------- 进度条 ---------- */
+.progress { height: 6px; background: var(--border-light); border-radius: 3px; overflow: hidden; }
+.progress-bar { height: 100%; background: var(--primary); border-radius: 3px; transition: width 0.3s; }
+.progress-bar.success { background: var(--success); }
+.progress-bar.danger { background: var(--danger); }
+
+/* ---------- 头像 / 上传区 ---------- */
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--primary-light); color: var(--primary); font-size: 13px; font-weight: 600;
+  overflow: hidden;
+}
+.avatar.lg { width: 48px; height: 48px; font-size: 16px; }
+.dropzone {
+  border: 1px dashed var(--border); border-radius: var(--radius);
+  padding: 28px; text-align: center; color: var(--text-secondary);
+  cursor: pointer; background: var(--bg-hover); transition: border-color 0.15s;
+}
+.dropzone:hover, .dropzone.dragover { border-color: var(--primary); color: var(--primary); }
+.dropzone .icon { font-size: 32px; display: block; margin: 0 auto 8px; }
+
+/* ---------- 图表占位 ---------- */
+.chart-placeholder {
+  height: 260px; border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--primary-light), transparent);
+  border: 1px dashed var(--border);
+  display: flex; align-items: center; justify-content: center; color: var(--text-secondary);
+}
+
+/* ---------- 工具类 ---------- */
+.flex { display: flex; align-items: center; }
+.flex-col { display: flex; flex-direction: column; }
+.between { justify-content: space-between; }
+.center { justify-content: center; }
+.wrap { flex-wrap: wrap; }
+.grow { flex: 1; min-width: 0; }
+.gap4 { gap: 4px; } .gap8 { gap: 8px; } .gap12 { gap: 12px; } .gap16 { gap: 16px; } .gap24 { gap: 24px; }
+.mb0 { margin-bottom: 0; } .mb8 { margin-bottom: 8px; } .mb12 { margin-bottom: 12px; }
+.mb16 { margin-bottom: 16px; } .mb24 { margin-bottom: 24px; }
+.mt8 { margin-top: 8px; } .mt16 { margin-top: 16px; } .mt24 { margin-top: 24px; }
+.ml-auto { margin-left: auto; }
+.muted { color: var(--text-secondary); }
+.strong { font-weight: 600; }
+.small { font-size: 12px; }
+.right { text-align: right; }
+.nowrap { white-space: nowrap; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); }
+.pointer { cursor: pointer; }
+.hidden { display: none !important; }
+.text-primary-c { color: var(--primary); }
+.text-success { color: var(--success); }
+.text-warning { color: var(--warning); }
+.text-danger { color: var(--danger); }
+.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.divider { height: 1px; background: var(--border-light); margin: 16px 0; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1024px) {
+  .sidebar { width: var(--sidebar-width-collapsed); }
+  .sidebar .menu-item span, .sidebar .menu-group, .sidebar-logo span { display: none; }
+  .grid4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  .main { padding: 16px 12px 32px; }
+  .topbar { padding: 0 12px; gap: 12px; }
+  .topbar-nav { display: none; }
+  .grid2, .grid3, .grid4 { grid-template-columns: 1fr; }
+  .form-row { flex-direction: column; gap: 0; }
+  .modal { width: calc(100vw - 24px); }
+  .drawer { width: 100vw; }
+}
+
+/* ---------- 无障碍 ---------- */
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+</style>
+<!--/BASE-CSS-->
+<link rel="stylesheet" href="nav.css" data-page-node-id="cSxdysqFwIqOE2Y8GxMoME">
+<style>
+:root{--primary:#1677ff;--primary-hover:#4096ff;--primary-light:#e6f4ff;--api:#722ed1;--api-light:#f9f0ff;--success:#52c41a;--warning:#faad14;--danger:#ff4d4f;--bg-base:#f5f7fa;--bg-card:#fff;--text-primary:rgba(0,0,0,.88);--text-secondary:rgba(0,0,0,.45);--border:#e8e8e8;--radius:8px;--shadow-sm:0 1px 2px rgba(0,0,0,.06),0 1px 3px rgba(0,0,0,.08);--font:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;--sidebar-width:232px;--header-height:56px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg-base);color:var(--text-primary);font:14px var(--font)}.num{font-variant-numeric:tabular-nums}.main{margin-left:var(--sidebar-width);padding:calc(var(--header-height) + 20px) 24px 34px;max-width:1480px}.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}.page-head h1{font-size:20px;margin:0 0 4px;font-weight:600}.sub{font-size:13px;color:var(--text-secondary)}.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);margin-bottom:16px}.card-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border)}.card-title{font-size:15px;font-weight:600}.card-note{font-size:12px;color:var(--text-secondary);margin-left:10px}.card-body{padding:20px}.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--text-primary);padding:7px 14px;font:13px var(--font);cursor:pointer;transition:.15s}.btn:hover{border-color:var(--primary);color:var(--primary)}.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-hover);color:#fff}.btn-api{background:var(--api);border-color:var(--api);color:#fff}.btn-api:hover{background:#9254de;color:#fff}.btn-sm{padding:5px 10px;font-size:12px}.icon{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;vertical-align:-3px}.credential{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.85fr);gap:16px}.credential-main{position:relative;overflow:hidden;background:linear-gradient(135deg,#fff 0%,#fbf8ff 100%);border:1px solid #e4d2fa;border-radius:10px;padding:22px 24px;min-height:186px}.credential-main:after{content:'API';position:absolute;right:18px;top:-12px;color:rgba(114,46,209,.07);font-size:126px;font-weight:700;line-height:1}.cred-label{font-size:12px;color:var(--text-secondary);margin-bottom:10px}.cred-row{display:flex;align-items:center;gap:10px;position:relative;z-index:1}.cred-key{font:600 18px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.3px;color:#391085}.status{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#389e0d;background:#f6ffed;border:1px solid #b7eb8f;border-radius:12px;padding:3px 9px}.status i{width:6px;height:6px;border-radius:50%;background:var(--success)}.cred-meta{display:flex;gap:26px;margin-top:28px;position:relative;z-index:1}.cred-meta .k{font-size:12px;color:var(--text-secondary);margin-bottom:4px}.cred-meta .v{font-size:13px}.limit-card{padding:20px;border:1px solid var(--border);border-radius:10px;background:#fff}.limit-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.limit-title{font-weight:600}.limit-ratio{font:600 20px ui-monospace,SFMono-Regular,Consolas,monospace;color:#531dab}.progress{height:8px;background:#f0f0f0;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:var(--api);border-radius:99px}.limit-foot{display:flex;justify-content:space-between;margin-top:12px;font-size:12px;color:var(--text-secondary)}.limit-foot b{color:var(--text-primary);font-weight:500}.alert{margin-top:14px;padding:10px 12px;background:#fff7e6;color:#ad6800;border:1px solid #ffe7ba;border-radius:6px;font-size:12px;line-height:1.6}.tabs{display:flex;border-bottom:1px solid var(--border);margin:-4px -20px 18px;padding:0 20px}.tab{border:0;border-bottom:2px solid transparent;background:none;padding:11px 4px;margin-right:28px;color:var(--text-secondary);font:13px var(--font);cursor:pointer}.tab.active{color:var(--api);border-bottom-color:var(--api);font-weight:500}.panel{display:none}.panel.active{display:block}.model-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:stretch}.model-card{border:1px solid var(--border);border-radius:8px;padding:15px 16px;background:#fff;transition:.15s;min-height:244px;display:flex;flex-direction:column;overflow:hidden}.model-card .model-name,.model-card .model-code,.model-card .tag-row,.model-card .bill-items,.model-card .bill-note,.model-card .doc-tip{flex:none}.model-card .model-doc-entry{margin-top:auto;padding-top:10px;flex:none}.model-card:hover{border-color:#d3adf7;box-shadow:0 3px 12px rgba(114,46,209,.08)}.model-name{font-weight:600;font-size:14px}.model-code{color:var(--text-secondary);font-size:11px;margin-top:3px}.model-price{margin-top:14px;display:flex;gap:16px}.price-k{font-size:11px;color:var(--text-secondary);margin-bottom:3px}.price-v{font-size:13px;font-weight:500}.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-size:11px;background:var(--api-light);color:#531dab}.table-wrap{overflow-x:auto}.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th{padding:10px 12px;text-align:left;background:#fafafa;color:var(--text-secondary);font-weight:500;border-bottom:1px solid var(--border);white-space:nowrap}.tbl td{padding:11px 12px;border-bottom:1px solid #f0f0f0;white-space:nowrap}.tbl tr:hover td{background:#faf8ff}.right{text-align:right}.muted{color:var(--text-secondary)}.ok{color:#389e0d}.warn{color:#d46b08}.error{color:var(--danger)}.doc-grid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px}.doc-nav{border-right:1px solid var(--border);padding-right:18px}.doc-link{padding:9px 12px;border-radius:6px;color:var(--text-secondary);cursor:pointer;margin-bottom:4px}.doc-link:hover{color:var(--api);background:var(--api-light)}.doc-link.active{color:var(--api);background:var(--api-light);font-weight:500}.doc-content h3{font-size:16px;margin:0 0 8px}.doc-content p{color:var(--text-secondary);line-height:1.7;margin:0 0 14px}.code-box{position:relative;background:#1f2430;border-radius:8px;color:#d6e4ff;padding:16px 18px;font:12px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace;overflow:auto;min-height:190px}.copy-code{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:4px;padding:4px 9px;cursor:pointer;font-size:11px}.copy-code:hover{background:rgba(255,255,255,.18)}.doc-tip{margin-top:14px;padding:11px 13px;background:#f5f5f5;border-radius:6px;font-size:12px;color:var(--text-secondary);line-height:1.7}.error-filter{display:flex;align-items:center;gap:10px;margin-bottom:14px}.field-select{height:32px;border:1px solid var(--border);border-radius:6px;padding:0 10px;font:13px var(--font);background:#fff}.empty{padding:44px;text-align:center;color:var(--text-secondary)}@media(max-width:980px){.main{margin-left:0}.credential{grid-template-columns:1fr}.model-grid{grid-template-columns:1fr 1fr}.doc-grid{grid-template-columns:1fr}.doc-nav{border-right:0;border-bottom:1px solid var(--border);padding:0 0 10px;display:flex;gap:6px;overflow:auto}.doc-link{white-space:nowrap}}@media(max-width:640px){.model-grid{grid-template-columns:1fr}.page-head{display:block}.page-head .btn{margin-top:12px}.cred-meta{gap:14px;flex-wrap:wrap}}
+
+/* ================= 我的可用额度卡 v3（对齐企业额度管理：上限/已耗/可用/进度） ================= */
+.limit-card{position:relative;overflow:hidden;display:flex;flex-direction:column;padding:13px 20px 11px;border:1px solid #e7dafb;border-radius:10px;background:linear-gradient(160deg,#fff 0%,#fdfaff 50%,#f6edff 100%);box-shadow:0 3px 12px rgba(114,46,209,.07)}
+.limit-card:before{content:'';position:absolute;right:-40px;top:-46px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(114,46,209,.08) 0%,rgba(114,46,209,0) 68%);pointer-events:none}
+.limit-card:after{content:'';position:absolute;right:-30px;bottom:-52px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(114,46,209,.09) 0%,rgba(114,46,209,0) 66%);pointer-events:none}
+.limit-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;position:relative;z-index:1}
+.limit-ico{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:6px;background:#f1e6ff;color:#722ed1;flex:none}
+.limit-ico svg{width:14px;height:14px}
+.limit-title{font-size:12px;font-weight:600;color:#531dab}
+.limit-state{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#389e0d;background:#f6ffed;border:1px solid #b7eb8f;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.limit-state i{width:6px;height:6px;border-radius:50%;background:#52c41a}
+.limit-ratio{position:relative;z-index:1;display:flex;align-items:baseline;gap:8px;font:600 22px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;color:#391085;letter-spacing:.3px;margin-bottom:5px}
+.limit-ratio em{font-style:normal;font:400 11px var(--font);color:#9254de;letter-spacing:1px}
+.limit-prow{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:#8a6fb3;margin-bottom:5px;position:relative;z-index:1}
+.limit-prow strong{font:600 12px ui-monospace,SFMono-Regular,Consolas,monospace;color:#722ed1}
+.limit-bar{position:relative;z-index:1;height:4px;background:rgba(114,46,209,.10);border-radius:99px;overflow:hidden}
+.limit-bar i{display:block;height:100%;background:linear-gradient(90deg,#b37feb,#722ed1);border-radius:99px}
+.limit-grid{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-top:10px}
+.limit-cell{border-top:1px dashed #e6d9f7;padding:6px 2px 0;margin-top:7px}
+.limit-k{font-size:11px;color:#8a6fb3;margin-bottom:3px}
+.limit-v{font-size:13px;font-weight:600;color:#391085}
+.limit-v em{font-style:normal;font-size:11px;font-weight:400;color:#a98fd0;margin-left:3px}
+
+
+/* ============ 接入文档：左侧模型列表 + 模型卡入口 ============ */
+.doc-group{font-size:11px;color:var(--text-secondary);margin:0 0 8px 12px;font-weight:500;letter-spacing:.5px}
+.doc-link.doc-model{display:block}
+.doc-sub{display:block;font-size:11px;font-weight:400;color:var(--text-secondary);margin-top:2px}
+.doc-link.doc-model.active .doc-sub{color:#9254de}
+.model-doc-entry{margin-top:12px;font-size:12px;font-weight:500;color:var(--api);cursor:pointer}
+.model-doc-entry:hover{text-decoration:underline}
+
+/* ============ 模型计费展示：计费模式标签 + 计费项选择 + 价格表 ============ */
+.tag-row{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mode-tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500}
+.mode-flat{background:#e6f4ff;color:#0958d9}
+.mode-tiered{background:#fff7e6;color:#d46b08}
+.mode-peak{background:#f9f0ff;color:#722ed1}
+.bill-items{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
+.bill-items-label{font-size:11px;color:var(--text-secondary);margin-right:2px}
+.bill-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border:1px solid var(--border);border-radius:99px;font-size:11px;color:var(--text-secondary);cursor:pointer;user-select:none;transition:.15s}
+.bill-chip:hover{border-color:#d3adf7;color:#722ed1}
+.bill-chip input{width:11px;height:11px;accent-color:#722ed1;margin:0;cursor:pointer}
+.bill-chip.on{border-color:#d3adf7;background:var(--api-light);color:#531dab;font-weight:500}
+.bill-price{margin-top:10px;border:1px solid #f0e6fb;border-radius:8px;overflow:auto;flex:1 1 auto;min-height:0;max-height:212px;scrollbar-width:thin;scrollbar-color:#d3adf7 transparent}
+.bill-price::-webkit-scrollbar{width:6px;height:6px}
+.bill-price::-webkit-scrollbar-thumb{background:#d3adf7;border-radius:3px}
+.bill-table{width:100%;border-collapse:collapse;font-size:12px}
+.bill-table thead th{position:sticky;top:0;z-index:1}
+.bill-table th{padding:7px 10px;background:#faf5ff;color:#7a5aa8;font-weight:500;text-align:left;border-bottom:1px solid #f0e6fb;white-space:nowrap}
+.bill-table th small{display:block;font-weight:400;font-size:10px;color:#a98fd0}
+.bill-table td{padding:8px 10px;border-bottom:1px solid #f7f2fd;vertical-align:middle}
+.bill-table tr:last-child td{border-bottom:0}
+.bill-table th.num,.bill-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+.bill-pv{font-weight:600;color:#391085}
+.bill-range{font-weight:500;font-size:12px;white-space:nowrap}
+.bill-range-sub{font-size:10px;color:var(--text-secondary);margin-top:2px;line-height:1.5;white-space:normal}
+.bill-note{margin-top:8px;font-size:11px;color:var(--text-secondary);line-height:1.6}
+
+/* ============ 模型卡片 + 悬浮浮框（参考 7企业模型广场） ============ */
+:root{--tencent:#006eff;--ali:#ff6a00;--volc:#e01e2b;--deepseek:#4d6bfe;--minimax:#7c3aed}
+.model-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:26px;row-gap:0;align-items:start}
+.model-grid .model-card{position:relative;min-width:0;min-height:118px;display:flex;flex-direction:column;padding:20px 10px 15px;border:0;border-bottom:1px solid #edf0f5;border-radius:0;background:transparent;cursor:pointer;outline:0;transition:background .18s ease,box-shadow .18s ease;overflow:visible}
+.model-grid .model-card::before,.model-grid .model-card::after{display:none}
+.model-grid .model-card:hover,.model-grid .model-card:focus-visible{z-index:2;background:linear-gradient(115deg,#f5f9ff,#f8f5ff);box-shadow:0 6px 18px rgba(94,98,188,.055)}
+.model-grid .model-card.is-off{background:transparent}
+.model-grid .model-card.is-off .model-name{color:#536178}
+.model-grid .model-card.is-off .vendor-logo{opacity:.6;filter:grayscale(.4)}
+.model-card-top{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.vendor-id{display:flex;align-items:flex-start;gap:12px;min-width:0;flex:1}
+.vendor-mark{width:42px;height:42px;display:grid;place-items:center;flex:0 0 auto;border:0;border-radius:0;background:none;box-shadow:none;color:var(--vendor,var(--api))}
+.vendor-logo{display:block;width:36px;height:36px;object-fit:contain}
+.model-main{flex:1;min-width:0}
+.model-grid .model-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.6;font-weight:650;color:var(--text-primary)}
+.model-name-row{display:flex;align-items:center;gap:6px;min-width:0}
+/* 模型编码行：名称下方展示调用时填写的 model 值，点图标复制（不触发卡片跳转文档） */
+.model-code-row{display:flex;align-items:center;gap:4px;min-width:0;margin-top:2px}
+.model-code-row .model-code{min-width:0;margin-top:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-mono);line-height:20px}
+.model-code-copy{flex:0 0 auto;width:20px;height:20px;display:inline-grid;place-items:center;padding:0;border:0;border-radius:4px;background:transparent;color:var(--text-secondary);cursor:pointer;transition:.15s}
+.model-code-copy:hover,.model-code-copy:focus-visible{background:rgba(61,106,255,.1);color:#3d6aff;outline:0}
+.model-code-copy .icon{width:13px;height:13px;fill:currentColor;stroke:none;vertical-align:0}
+.model-grid .model-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow:hidden;font-size:12px;margin-top:5px;line-height:1.7;color:#64748b}
+.model-grid .model-card:hover .hover-hint{opacity:1;color:#3d6aff}
+@media(max-width:640px){.model-grid{grid-template-columns:1fr}.model-grid .model-card{padding:16px 2px}}
+/* 卡片页脚：厂商系列名与“悬浮查看”同一行同一高度，“悬浮查看”右对齐，与右上角授权状态同一水平位置 */
+.model-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;margin-top:auto;padding-top:10px}
+.model-series{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hover-hint{flex:0 0 auto;white-space:nowrap}
+.model-card-foot .hover-hint{margin-left:auto;text-align:right}
+/* ============ 授权状态标签：已授权（可用·绿色实心点·实线） / 未授权（不可用·灰色空心点·虚线） ============ */
+.scope-pill{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;min-height:22px;padding:0 9px;border:1px solid;border-radius:999px;font-size:11px;font-weight:600;line-height:1;white-space:nowrap}
+.scope-pill::before{content:'';flex:0 0 auto;width:6px;height:6px;border-radius:50%}
+.scope-api{color:#389e0d;border-color:#b7eb8f;background:#f6ffed}
+.scope-api::before{background:#52c41a;box-shadow:0 0 0 2px rgba(82,196,26,.18)}
+.scope-off{color:#8c8c8c;border-color:#dfe3e9;border-style:dashed;background:#f5f7fa}
+.scope-off::before{background:transparent;border:1px solid #c3c9d4}
+/* 用量表格：数值列右对齐时表头同步右对齐（基础样式 .tbl th{text-align:left} 的优先级高于 .right，故需单独指定） */
+.tbl th.right{text-align:right}
+.tbl th small{display:block;font-weight:400;font-size:11px;color:var(--text-secondary)}
+/* ===== 用量 / 消耗 合并单元格（参考阿里云百炼审计日志：堆叠标签值 + 悬浮详情气泡） ===== */
+.usage-cell{cursor:default;line-height:1.5}
+.usage-cell .u-line{display:flex;gap:8px;font-size:12px;line-height:1.7;white-space:nowrap}
+.usage-cell .u-k{flex:none;color:var(--text-secondary)}
+.usage-cell .u-v{color:var(--text-primary);font-weight:500;font-variant-numeric:tabular-nums}
+.usage-cell .u-v.u-strong{font-weight:600}
+/* 结算方式：正常结算 / 保底扣费 / 解冻退还 */
+.settle-tag{display:inline-flex;align-items:center;padding:2px 9px;border-radius:4px;font-size:12px;white-space:nowrap}
+.settle-tag.normal{background:#f6ffed;color:#389e0d}
+.settle-tag.refund{background:#e6f4ff;color:#1677ff}
+.settle-tag.floor{background:#fff7e6;color:#d46b08}
+#usageTip{position:fixed;z-index:999;min-width:230px;background:rgba(0,0,0,.85);color:#fff;border-radius:8px;padding:10px 14px;font-size:12px;box-shadow:0 6px 16px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .12s}
+#usageTip.show{opacity:1}
+#usageTip .ut-title{font-weight:600;margin-bottom:6px;color:#fff}
+#usageTip .ut-row{display:flex;justify-content:space-between;gap:24px;line-height:1.9;color:rgba(255,255,255,.75)}
+#usageTip .ut-row b{color:#fff;font-weight:500;font-variant-numeric:tabular-nums}
+/* ===== 个人调用记录：时间分段 + 自定义弹层（对齐企业调用记录） ===== */
+.usage-toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--border);border-radius:6px;padding:2px}
+.seg button{border:none;background:transparent;padding:5px 14px;font-size:13px;border-radius:4px;color:var(--text-secondary);cursor:pointer;font-family:var(--font);transition:all .15s}
+.seg button:hover{color:var(--primary)}
+.seg button.on{background:var(--primary-light);color:var(--primary);font-weight:500}
+.f-time-wrap{position:relative;display:flex;align-items:center;gap:6px}
+.f-time-wrap > label{font-size:12px;color:var(--text-secondary);white-space:nowrap}
+.ct-pop{display:none;position:absolute;top:38px;left:0;z-index:80;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow-md);padding:14px 16px;width:340px}
+.ct-pop.show{display:block}
+.ct-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ct-row label{font-size:12px;color:var(--text-secondary);width:56px;flex:none}
+.ct-pop .ct-row input{flex:1;height:32px;border:1px solid var(--border);border-radius:6px;padding:0 8px;font-size:13px;color:var(--text-primary);background:#fff;cursor:text;font-family:var(--font)}
+.ct-pop .ct-row input:focus{border-color:var(--primary);outline:none}
+.ct-tip{font-size:11px;color:var(--text-secondary);margin-bottom:10px}
+.ct-err{font-size:12px;color:var(--danger);margin:-4px 0 10px;display:none}
+.ct-err.show{display:block}
+.ct-btns{display:flex;justify-content:flex-end;gap:8px}
+/* ===== 接入文档（整页硬编码文档：hy4-preview） ===== */
+#panel-docs .doc-sec{margin-top:30px}
+#panel-docs .doc-sec:first-child{margin-top:0}
+#panel-docs .doc-sec h3{margin:0 0 10px;font-size:15px}
+#panel-docs .doc-sec p{margin:8px 0;font-size:13px;line-height:1.8}
+#panel-docs .doc-sec ul,#panel-docs .doc-sec ol{margin:8px 0;padding-left:20px;font-size:13px;line-height:2}
+.doc-tbl{width:100%;border-collapse:collapse;margin:4px 0 8px}
+.doc-tbl th{padding:9px 12px;text-align:left;background:#fafafa;color:var(--text-secondary);font-weight:500;border-bottom:1px solid var(--border);white-space:nowrap;font-size:13px}
+.doc-tbl td{padding:9px 12px;border-bottom:1px solid #f0f0f0;font-size:13px;line-height:1.7;vertical-align:top}
+.doc-tbl td.mono{white-space:normal;word-break:break-all}
+#panel-docs .doc-sec h4{margin:18px 0 8px;font-size:14px;font-weight:600}
+#panel-docs .doc-body code{font-family:var(--font-mono);font-size:12px;background:#f5f5f5;border-radius:4px;padding:1px 5px;word-break:break-all}
+#docVideo .code-box,#docSeedream .code-box{margin:8px 0}
+
+/* ===== 分页（ant-design Pagination 组件样式，对齐 1政企服务-机关管理.html） ===== */
+.pager { display:flex; justify-content:flex-end; align-items:center; padding-top:16px; }
+.pg-total { color:rgba(0,0,0,0.45); font-size:13px; font-variant-numeric:tabular-nums; margin-right:16px; white-space:nowrap; align-self:center; }
+#antPager { display:flex; align-items:center; margin:0; padding:0; list-style:none; }
+#antPager li { display:inline-flex; align-items:center; justify-content:center; margin-right:8px; }
+#antPager li:last-child { margin-right:0; }
+#antPager .ant-pagination-item {
+  min-width:32px; height:32px; padding:0 6px; border:1px solid #d9d9d9; border-radius:6px;
+  background:#fff; color:rgba(0,0,0,0.88); font-size:14px; cursor:pointer;
+  transition:border-color .2s, color .2s; user-select:none;
+}
+#antPager .ant-pagination-item a { display:block; width:100%; line-height:30px; text-align:center; text-decoration:none; color:inherit; font-family:var(--font); }
+#antPager .ant-pagination-item:not(.ant-pagination-item-active):hover { border-color:var(--primary); color:var(--primary); }
+#antPager .ant-pagination-item-active { background:var(--primary); border-color:var(--primary); }
+#antPager .ant-pagination-item-active a { color:#fff; }
+#antPager .ant-pagination-prev,
+#antPager .ant-pagination-next { width:32px; height:32px; }
+#antPager .ant-pagination-prev .ant-pagination-item-link,
+#antPager .ant-pagination-next .ant-pagination-item-link {
+  display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0;
+  border:1px solid #d9d9d9; border-radius:6px; background:#fff; color:rgba(0,0,0,0.88);
+  cursor:pointer; transition:border-color .2s, color .2s; font-family:var(--font);
+}
+#antPager .ant-pagination-prev:not(.ant-pagination-disabled):hover .ant-pagination-item-link,
+#antPager .ant-pagination-next:not(.ant-pagination-disabled):hover .ant-pagination-item-link { border-color:var(--primary); color:var(--primary); }
+#antPager .ant-pagination-prev.ant-pagination-disabled .ant-pagination-item-link,
+#antPager .ant-pagination-next.ant-pagination-disabled .ant-pagination-item-link {
+  color:rgba(0,0,0,0.25); cursor:not-allowed;
+}
+#antPager .ant-pagination-jump-prev,
+#antPager .ant-pagination-jump-next {
+  width:32px; height:32px; color:rgba(0,0,0,0.25); font-size:13px; letter-spacing:2px;
+  cursor:pointer; user-select:none; transition:color .2s;
+}
+#antPager .ant-pagination-jump-prev:hover,
+#antPager .ant-pagination-jump-next:hover { color:var(--primary); }
+#antPager .ant-pagination-options { margin-left:4px; }
+#antPager .ant-pagination-size-changer {
+  height:32px; border:1px solid #d9d9d9; border-radius:6px; background:#fff;
+  color:rgba(0,0,0,0.88); font-size:14px; font-family:var(--font);
+  padding:0 6px 0 10px; cursor:pointer; outline:none; transition:border-color .2s;
+}
+#antPager .ant-pagination-size-changer:hover,
+#antPager .ant-pagination-size-changer:focus { border-color:var(--primary); }
+.model-popover{position:fixed;z-index:1500;width:340px;max-width:calc(100vw - 24px);border:1px solid #e3d8f7;border-radius:12px;background:#fff;box-shadow:0 18px 46px rgba(76,29,149,.16),0 3px 10px rgba(76,29,149,.08);opacity:0;visibility:hidden;transform:translateY(4px) scale(.985);transform-origin:left center;pointer-events:none;transition:opacity .14s,transform .14s,visibility .14s}
+.model-popover.open{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.model-popover.to-left{transform-origin:right center}
+.popover-head{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;padding:14px 15px 12px;border-bottom:1px solid #f0e9fb;background:linear-gradient(120deg,#fdfbff,#f6f0ff)}
+.popover-head::after{content:"";position:absolute;right:-34px;top:-52px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--vendor,var(--api)) 13%,transparent),transparent 70%)}
+.popover-title-wrap{position:relative;z-index:1;min-width:0;flex:1}
+.popover-title{overflow:hidden;font-size:15px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.popover-meta{margin-top:3px;color:var(--text-secondary);font-size:11px}
+.popover-body{padding:13px 15px 14px}
+.popover-tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.popover-desc{margin-top:10px;color:#536178;font-size:12px;line-height:1.65}
+.popover-price{margin-top:11px;padding:10px 11px;border:1px solid #eee4fb;border-radius:8px;background:#fbf8ff}
+.price-head{display:flex;align-items:center;gap:6px;color:#8a96a9;font-size:11px}
+.billing-badge{display:inline-flex;align-items:center;height:19px;padding:0 6px;border:1px solid #e1c8fa;border-radius:5px;color:#722ed1;background:#faf5ff;font-size:10px;font-weight:600}
+.price-rows{display:flex;flex-direction:column;margin-top:8px}
+.price-row-line{display:flex;align-items:baseline;gap:5px;padding:6px 1px;border-top:1px dashed #eee4fb;font-size:11px}
+.price-row-line:first-child{border-top:0}
+.price-label{flex:0 0 auto;color:#536178}
+.price-val{margin-left:auto;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.price-unit{flex:0 0 auto;color:#8a96a9;font-size:10px;white-space:nowrap}
+.price-row-line.peak{display:grid;grid-template-columns:1fr 62px 62px max-content;column-gap:4px}
+.price-col{display:inline-flex;align-items:baseline;gap:4px}
+.price-col small{color:#98a2b3;font-size:10px;white-space:nowrap}
+.price-col b{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.peak-note{margin-top:7px;color:#8a96a9;font-size:10px;line-height:1.5}
+/* 输入Token阶梯计费：档位下拉切换（参考 7企业模型广场） */
+.tier-head{display:flex;justify-content:flex-end;padding:8px 0 0}
+.tier-select{max-width:100%;padding:2px 8px;border:1px solid #e4d2fa;border-radius:99px;background:#fff;color:#531dab;font:11px var(--font);cursor:pointer}
+.tier-select:hover,.tier-select:focus{border-color:#d3adf7;outline:0}
+.price-row-line .price-val[hidden]{display:none}
+.popover-info{display:grid;grid-template-columns:82px 1fr;gap:7px 10px;margin-top:11px;padding-top:11px;border-top:1px dashed #eee4fb;font-size:11px;line-height:1.5}
+.popover-info dt{color:#8a96a9}
+.popover-info dd{margin:0;color:#334155}
+.popover-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;color:#8a96a9;font-size:10px}
+.popover-foot strong{color:var(--api);font-weight:600}
+</style>
+</head>
+<body data-page-node-id="1eNQJWhNldvANtUVLwJRDV">
+<!--ICON-SPRITE-->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" data-page-node-id="zwkRyGzT9ajLeNhCw7lIvj">
+<symbol id="icon-copy" viewBox="64 64 896 896" data-page-node-id="fPxbjBOCAFqx5wvNUN6B2D"><path d="M832 64H296c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h496v688c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8V96c0-17.7-14.3-32-32-32zM704 192H192c-17.7 0-32 14.3-32 32v530.7c0 8.5 3.4 16.6 9.4 22.6l173.3 173.3c2.2 2.2 4.7 4 7.4 5.5v1.9h4.2c3.5 1.3 7.2 2 11 2H704c17.7 0 32-14.3 32-32V224c0-17.7-14.3-32-32-32zM350 856.2L263.9 770H350v86.2zM664 888H414V746c0-22.1-17.9-40-40-40H232V264h432v624z" data-page-node-id="Qk7og0ez7PFdqzDRvoB7dy" /></symbol>
+</svg>
+<!--/ICON-SPRITE-->
+<aside class="sidebar" id="sidebar-root" data-page-node-id="HSdDlnN6yfFw3Xe8WB5eAg"></aside>
+<header class="topbar" id="topbar-root" data-page-node-id="GAS8wHD28Z9ygL9TF6WQfF"></header>
+<main class="main" data-page-node-id="vWdvyId2YoG4BUGBj0EOIv">
+  <div class="page-head" data-page-node-id="glpjJrFoUtxjbEdMGBesK3"><div data-page-node-id="zVhqp3z5HQze9aIBQXiFuq"><h1 data-page-node-id="7O5zeNJqTLlDVsmBhVR5FD">我的 API</h1><div class="sub" data-page-node-id="bMBpl1MglK7Jg13ceC4LkK">查看企业管理员发放的 API 接入凭证、授权模型与本人用量 · 如需开通或重置，请联系企业管理员</div></div></div>
+
+  <section class="credential" data-page-node-id="OivB2uDaCwUusqGv0x0pI9">
+    <div class="credential-main" data-page-node-id="82cykehTH6Ttps1JAGgzLp"><div class="cred-label" data-page-node-id="GmAyZ11HeP36u8jFZg9Ujd">我的 API Key <span class="status" data-page-node-id="QexIQ9Xw7d8uf1WgdZYRhw"><i data-page-node-id="mxky1PgfgUhnnrzH8aLFxZ"></i>正常</span></div><div class="cred-row" data-page-node-id="13itURoJR0qK5PP4b8QqnO"><span class="cred-key" data-page-node-id="0somUsz3qILFz56nL4Gcxy">sk-live-••••••••8F2A</span><button class="btn btn-sm" onclick="copyMasked()" data-page-node-id="jx5vHqT7BXHN1NiKQgmHIA"><svg class="icon" data-page-node-id="RBBn2NDRiXsayvUsixdqUV"><use href="#icon-copy" data-page-node-id="3TLC52Xw7BvnEYgPtnJjzt"></use></svg>复制掩码</button></div><div class="cred-meta" data-page-node-id="jFEkLk3O2DfZP9p5MCuvVD"><div data-page-node-id="zT9BbBuUSjy39mGtBQ1NHx"><div class="k" data-page-node-id="lYvtkMMDoFnAJUVFA7TAhe">创建时间</div><div class="v num" data-page-node-id="Gi22VOQPoczhdf6JfoAayn">2026-08-21 10:32</div></div></div></div>
+            <div class="limit-card" data-page-node-id="9XVMclFHxxf5y6uboLBYmM">
+      <div class="limit-head" data-page-node-id="sqQtU9zBAmDXgGYbaoAzir">
+        <span class="limit-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="14" rx="3.5"></rect><path d="M3 10h18"></path><path d="M16.5 14.5h.01"></path><path d="M6.5 14.5h2.5"></path></svg></span>
+        <span class="limit-title" data-page-node-id="piBTSk8NKRqC4zRhzI6Vh4">我的剩余额度</span>
+        <span class="limit-state"><i></i>本月额度正常</span>
+      </div>
+      <div class="limit-ratio num" data-page-node-id="DeLe6D7fLOIoZOwJVrOaU7"><span>8,680.00</span><em>积分</em></div>
+      <div class="limit-prow"><span>本月额度使用进度</span><strong>27.7%</strong></div>
+      <div class="limit-bar"><i style="width:27.7%"></i></div>
+      <div class="limit-grid">
+        <div class="limit-cell">
+          <div class="limit-k">本月API已消耗</div>
+          <div class="limit-v num">3,320.00 <em>积分</em></div>
+        </div>
+        <div class="limit-cell">
+          <div class="limit-k">本月API调用</div>
+          <div class="limit-v num">2,418 <em>次</em></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px" data-page-node-id="4omL8ruLY5vh0b2MbBnX5N"><div class="card-head" data-page-node-id="29Xytb9yqmZijBmZIQ4iIB"><div data-page-node-id="lj4DKdESxfEcRAhjqHESFh"><span class="card-title" data-page-node-id="gFhBigG6PE0dOObpmlo0Q8">API 接入中心</span><span class="card-note" data-page-node-id="dPc7T2hLLlIptc3kZOGTBo">模型价格独立于应用端，费用从我的剩余额度扣除</span></div></div><div class="card-body" data-page-node-id="3vPAzpAL9IoiFX33W2E4i3"><div class="tabs" data-page-node-id="bWGXgYIGjAcN3RRI5XHlnr"><button class="tab active" data-tab="models" onclick="switchTab('models',this)" data-page-node-id="DU4iJ5KdAC289OkyzmE5VY">可用模型 <span class="tag" data-page-node-id="6MSBt2PG1H6nuYn5qi1MPM">3 个</span></button><button class="tab" data-tab="usage" onclick="switchTab('usage',this)" data-page-node-id="JiUo3qzR1jF4xgvLBtIMY2">本人用量</button><button class="tab" data-tab="docs" onclick="switchTab('docs',this)" data-page-node-id="R4JJBgg7C2ldoHJ35Gv5cC">接入文档</button></div>
+    <div class="panel active" id="panel-models" data-page-node-id="QIvuFxzq3UVpsRqeLT7o5l"><div class="model-grid" data-page-node-id="mBZD2gmeHEFRsZ98UeT03q"><article class="model-card" style="--vendor:var(--tencent)" tabindex="0" data-model="deepseek-v4.1-flash" onclick="cardGotoDoc('deepseek-v4.1-flash')" data-page-node-id="dYP4ISPMNw3PeKpJMwAlvE"><div class="model-card-top"><div class="vendor-id"><span class="vendor-mark"><img class="vendor-logo" src="../assets/model-logos/deepseek.svg" alt=""></span><div class="model-main"><div class="model-name-row"><div class="model-name" data-page-node-id="S8RKrdZbYrcN3wwx5YBt61">DeepSeek-V4.1-Flash API</div></div><div class="model-code-row"><span class="model-code">deepseek-flash</span><button type="button" class="model-code-copy" title="复制模型编码" aria-label="复制模型编码" onclick="copyModelCode(event,'deepseek-flash')"><svg class="icon"><use href="#icon-copy"></use></svg></button></div><div class="model-desc">deepseek-v4.1-flash · 文本对话。支持上下文缓存，长文本场景可降低输入成本。</div></div></div><span class="scope-pill scope-api">已授权</span></div><div class="model-card-foot"><span class="hover-hint">悬浮查看 →</span></div></article><article class="model-card" style="--vendor:var(--tencent)" tabindex="0" data-model="glm-5.3-flashx" onclick="cardGotoDoc('glm-5.3-flashx')" data-page-node-id="SS4CtIFjR2CxcsVQkMb95N"><div class="model-card-top"><div class="vendor-id"><span class="vendor-mark"><img class="vendor-logo" src="../assets/model-logos/glm.svg" alt=""></span><div class="model-main"><div class="model-name-row"><div class="model-name" data-page-node-id="0t1FHNn6Bsm3Tss09sktOW">GLM-5.3-FlashX API</div></div><div class="model-code-row"><span class="model-code">glm-5.3-flashx-tercent</span><button type="button" class="model-code-copy" title="复制模型编码" aria-label="复制模型编码" onclick="copyModelCode(event,'glm-5.3-flashx-tercent')"><svg class="icon"><use href="#icon-copy"></use></svg></button></div><div class="model-desc">glm-5.3-flashx-tercent · 文本对话。默认开启思考模式且不可关闭，响应包含 reasoning_content。</div></div></div><span class="scope-pill scope-api">已授权</span></div><div class="model-card-foot"><span class="hover-hint">悬浮查看 →</span></div></article><article class="model-card" style="--vendor:var(--tencent)" tabindex="0" data-model="hy4-preview" onclick="cardGotoDoc('hy4-preview')"><div class="model-card-top"><div class="vendor-id"><span class="vendor-mark"><img class="vendor-logo" src="../assets/model-logos/hunyuan.svg" alt=""></span><div class="model-main"><div class="model-name-row"><div class="model-name">混元4-Preview API</div></div><div class="model-code-row"><span class="model-code">hy4-preview-tercent</span><button type="button" class="model-code-copy" title="复制模型编码" aria-label="复制模型编码" onclick="copyModelCode(event,'hy4-preview-tercent')"><svg class="icon"><use href="#icon-copy"></use></svg></button></div><div class="model-desc">hy4-preview · 文本对话。按输入+输出总 Token 固定单价结算，成本更易预估。</div></div></div><span class="scope-pill scope-api">已授权</span></div><div class="model-card-foot"><span class="hover-hint">悬浮查看 →</span></div></article></div></div>
+    <div class="panel" id="panel-usage" data-page-node-id="PKju9spcypgtFZPRcUNS8f">
+      <div class="usage-toolbar">
+        <div class="f-time-wrap" id="usageTimeWrap">
+          <label>时间</label>
+          <div class="seg" id="timeSeg">
+            <button type="button" onclick="switchTime('今日',this)">今日</button>
+            <button type="button" class="on" onclick="switchTime('近7天',this)">近7天</button>
+            <button type="button" onclick="switchTime('近30天',this)">近30天</button>
+            <button type="button" onclick="switchTime('近3个月',this)">近3个月</button>
+            <button type="button" id="btnCustomTime" onclick="toggleCustomTime()">自定义</button>
+          </div>
+          <div class="ct-pop" id="ctPop">
+            <div class="ct-row"><label>开始时间</label><input type="datetime-local" id="ctStart" step="1"></div>
+            <div class="ct-row"><label>结束时间</label><input type="datetime-local" id="ctEnd" step="1"></div>
+            <div class="ct-tip">精确到秒 · 最大查询跨度不超过 3 个月</div>
+            <div class="ct-err" id="ctErr"></div>
+            <div class="ct-btns">
+              <button type="button" class="btn btn-sm" onclick="closeCustomTime()">取消</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="confirmCustomTime()">确定</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="stat-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px" data-page-node-id="epZJSe1B5HXv6Hxvzqiouo"><div class="stat-card" data-page-node-id="fhlt8v7OXDuCOSK3BS4EnT"><div class="stat-label" data-page-node-id="324aZSn4gnZOK7xlQjeWrQ">本月调用次数</div><div class="stat-value num" data-page-node-id="mQLULvFHxXoeUFVsj8zTFA">2,418<span class="unit" data-page-node-id="PTLo6ibZRxowENELY9xdpp">次</span></div></div><div class="stat-card" data-page-node-id="tokStatCard0001"><div class="stat-label" data-page-node-id="tokStatLabel001">消耗Token数</div><div class="stat-value num" data-page-node-id="tokStatValue001">1,209.4<span class="unit" data-page-node-id="tokStatUnit001">千Token</span></div></div><div class="stat-card" data-page-node-id="gsPssc5nOWULx4HBQyPxBx"><div class="stat-label" data-page-node-id="GXg4q9NlhEl9Hj2ue6mZmN">成功率</div><div class="stat-value num" data-page-node-id="4bj4LgRqPFnKOT32m2ES1t">99.2<span class="unit" data-page-node-id="AfCCmHqBOJbAnUsoVjNeEJ">%</span></div></div><div class="stat-card" data-page-node-id="tFynKIWoIAkP0xqBk8hN7m"><div class="stat-label" data-page-node-id="ZgPYhNTe6GogUvTyGm76Qj">消耗积分</div><div class="stat-value num" style="color:#531dab" data-page-node-id="Vr7l0vZPoJVdETgzp4AAeZ">3,320.00<span class="unit" data-page-node-id="n2GTy46qTP7CC6UYIcFMH7">积分</span></div></div></div>
+      <div class="table-wrap" data-page-node-id="F2Nc6AgRApFDSihQjCfFLk"><table class="tbl" data-page-node-id="GUJ80dlQsKvQkItrzoGzIF"><thead data-page-node-id="RnP0GlEzfcYAHy4RS94z7l"><tr data-page-node-id="ypsmx9fOktXiQRBz2eXopQ"><th data-page-node-id="EiOKyWZ2d4feccne3KgsdG">调用时间</th><th data-page-node-id="dIRhQD96Hw8rw21Q9c32HQ">请求编号</th><th data-page-node-id="nZfsrJEPBO6REljRJGCfX0">API 模型</th><th>结算方式</th><th>用量</th><th class="right">积分消耗</th><th data-page-node-id="QejZCguJx8D17DjHOBFqTw">状态</th></tr></thead><tbody id="usageBody" data-page-node-id="qJCMKRCRlPItGhRtFNqUVn"></tbody></table></div>
+        <!-- 分页（ant-design Pagination 组件，对齐 1政企服务-机关管理.html） -->
+        <div class="pager" id="pager">
+          <span class="pg-total" id="pgTotal"></span>
+          <ul class="ant-pagination" id="antPager"></ul>
+        </div>
+      </div>
+    <div class="panel" id="panel-docs" data-page-node-id="glfoDmRT1VEyy0wpP3G6ER">
+<div class="doc-grid">
+<div class="doc-nav">
+<div class="doc-group">接入模型</div>
+<div class="doc-link doc-model" data-model="deepseek-v4.1-flash" onclick="switchModelDoc('deepseek-v4.1-flash',this)">DeepSeek-V4.1-Flash<span class="doc-sub">deepseek-v4.1-flash · 文本对话</span></div>
+<div class="doc-link doc-model active" data-model="hy4-preview" onclick="switchModelDoc('hy4-preview',this)">混元4-Preview<span class="doc-sub">hy4-preview · 文本对话</span></div>
+<div class="doc-link doc-model" data-model="glm-5.3-flashx" onclick="switchModelDoc('glm-5.3-flashx',this)">GLM-5.3-FlashX<span class="doc-sub">glm-5.3-flashx-tercent · 文本对话</span></div>
+<div class="doc-link doc-model" data-model="hy-video-v1.5" onclick="switchModelDoc('hy-video-v1.5',this)">hy-video-v1.5<span class="doc-sub">hy-video-v1.5-api · 视频生成</span></div>
+<div class="doc-link doc-model" data-model="seedream-image-v5.0-pro" onclick="switchModelDoc('seedream-image-v5.0-pro',this)">Seedream-Image-v5.0-pro<span class="doc-sub">seedream-image-v5.0-pro-api · 图片生成</span></div>
+</div>
+<div class="doc-content">
+<div class="doc-body" id="docFull">
+<h2 style="margin:0 0 4px;font-size:17px">混元4-Preview</h2>
+<div class="doc-sec">
+<h3>一、模型信息</h3>
+<table class="doc-tbl">
+<thead><tr><th style="width:150px">项目</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>模型编码</td><td class="mono">hy4-preview-tercent</td></tr>
+<tr><td>模型定位</td><td>新一代生产力模型，Agent 与复杂任务执行能力全面升级</td></tr>
+<tr><td>上下文窗口</td><td>1024k</td></tr>
+<tr><td>最大输入</td><td>960k</td></tr>
+<tr><td>最大输出</td><td>64k</td></tr>
+<tr><td>思考模式</td><td>默认开启，响应中包含 reasoning_content 思考过程</td></tr>
+</tbody>
+</table>
+</div>
+<div class="doc-sec">
+<h3>二、接口地址与鉴权</h3>
+<table class="doc-tbl">
+<thead><tr><th style="width:150px">项目</th><th>值</th></tr></thead>
+<tbody>
+<tr><td>Base URL</td><td class="mono">https://shtokens.cn/admin-api/v1</td></tr>
+<tr><td>对话接口</td><td class="mono">POST /chat/completions</td></tr>
+<tr><td>鉴权方式</td><td>请求头 <span class="mono">Authorization: Bearer &lt;API Key&gt;</span></td></tr>
+</tbody>
+</table>
+<p>API Key 由企业管理员在平台「企业管理 → 开放 API 密钥」中开通，员工可在「我的 API」页面查看。</p>
+<div class="doc-tip" style="background:#fffbe6;color:#ad6800;border:1px solid #ffe58f">⚠ 开通后还需在「设置授权模型」中勾选本模型，否则调用会返回 403。Key 形如 sk-live- 开头，请只在服务端使用。</div>
+</div>
+<div class="doc-sec">
+<h3>三、快速开始</h3>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('docC1')">复制代码</button>
+<pre id="docC1" style="margin:0;white-space:pre-wrap">curl -X POST https://shtokens.cn/admin-api/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "model": "hy4-preview-tercent",
+    "messages": [
+      {"role": "user", "content": "你好，请简单介绍一下你自己。"}
+    ]
+  }'</pre>
+</div>
+</div>
+<div class="doc-sec">
+<h3>四、流式输出</h3>
+<p>长文本、深度思考场景建议使用流式，避免网关超时。</p>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('docC2')">复制代码</button>
+<pre id="docC2" style="margin:0;white-space:pre-wrap">curl -N -X POST https://shtokens.cn/admin-api/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "model": "hy4-preview-tercent",
+    "messages": [
+      {"role": "user", "content": "你好"}
+    ],
+    "stream": true
+  }'</pre>
+</div>
+</div>
+<div class="doc-sec">
+<h3>五、深度思考</h3>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('docC3')">复制代码</button>
+<pre id="docC3" style="margin:0;white-space:pre-wrap">curl -X POST https://shtokens.cn/admin-api/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "model": "hy4-preview-tercent",
+    "messages": [
+      {"role": "user", "content": "小明有5个苹果，给了小红2个，又买了3个，最后还剩几个？"}
+    ],
+    "thinking": {"type": "enabled"}
+  }'</pre>
+</div>
+</div>
+<div class="doc-sec">
+<h3>六、多轮对话</h3>
+<p>平台不保存会话历史，每次调用需带全量 messages；思考模式下构建历史时无需回写 reasoning_content。</p>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('docC4')">复制代码</button>
+<pre id="docC4" style="margin:0;white-space:pre-wrap">curl -X POST https://shtokens.cn/admin-api/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "model": "hy4-preview-tercent",
+    "messages": [
+      {"role": "user", "content": "我叫小明，我喜欢打篮球"},
+      {"role": "assistant", "content": "你好，小明！打篮球是一项很棒的运动。"},
+      {"role": "user", "content": "你还记得我的名字和爱好吗？"}
+    ]
+  }'</pre>
+</div>
+</div>
+<div class="doc-sec">
+<h3>七、响应示例</h3>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('docC5')">复制代码</button>
+<pre id="docC5" style="margin:0;white-space:pre-wrap">{
+  "id": "REPLACED_ID",
+  "object": "chat.completion",
+  "model": "hy4-preview-tercent",
+  "created": 1775146546,
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "小明最后还剩 **6个** 苹果。",
+        "reasoning_content": "初始5个，给了小红2个：5-2=3；又买了3个：3+3=6。答案是6个。"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 31,
+    "completion_tokens": 178,
+    "total_tokens": 209,
+    "prompt_tokens_details": {"cached_tokens": 0},
+    "completion_tokens_details": {"reasoning_tokens": 106}
+  }
+}</pre>
+</div>
+<table class="doc-tbl">
+<thead><tr><th style="width:260px">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td class="mono">id</td><td>本次调用的上游请求 ID，排查问题时提供给我们</td></tr>
+<tr><td class="mono">choices[].message.content</td><td>最终回答</td></tr>
+<tr><td class="mono">choices[].message.reasoning_content</td><td>思考过程，可能较长</td></tr>
+<tr><td class="mono">choices[].finish_reason</td><td>结束原因，正常为 stop</td></tr>
+<tr><td class="mono">usage.*</td><td>token 用量，计费依据（cached_tokens 缓存命中输入、reasoning_tokens 推理 token）</td></tr>
+</tbody>
+</table>
+<p>流式返回为 SSE 格式，每行以 data: 开头，最后 data: [DONE] 结束；delta.reasoning_content 会先于 delta.content 输出，最后一个数据帧带完整 usage。</p>
+</div>
+<div class="doc-sec">
+<h3>八、常用参数</h3>
+<table class="doc-tbl">
+<thead><tr><th style="width:150px">字段</th><th style="width:90px">类型</th><th style="width:70px">必填</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td class="mono">model</td><td>String</td><td>是</td><td>固定填 hy4-preview-tercent</td></tr>
+<tr><td class="mono">messages</td><td>Array</td><td>是</td><td>role 取 system / user / assistant</td></tr>
+<tr><td class="mono">stream</td><td>Boolean</td><td>否</td><td>是否流式，默认 false</td></tr>
+<tr><td class="mono">max_tokens</td><td>Integer</td><td>否</td><td>最大生成 token 数</td></tr>
+<tr><td class="mono">temperature</td><td>Number</td><td>否</td><td>采样温度</td></tr>
+<tr><td class="mono">thinking</td><td>Object</td><td>否</td><td>{"type": "enabled"}</td></tr>
+</tbody>
+</table>
+<p>其余厂商原生参数会原样透传给模型，可直接使用。</p>
+</div>
+<div class="doc-sec">
+<h3>九、错误码</h3>
+<table class="doc-tbl">
+<thead><tr><th style="width:70px">HTTP</th><th style="width:190px">code</th><th>含义</th><th>处理建议</th></tr></thead>
+<tbody>
+<tr><td class="mono">400</td><td>—</td><td>缺少 model 字段</td><td>检查请求 JSON</td></tr>
+<tr><td class="mono">401</td><td class="mono">invalid_api_key</td><td>Key 无效、已停用或所属企业不可用</td><td>核对 Key</td></tr>
+<tr><td class="mono">402</td><td class="mono">insufficient_quota</td><td>企业积分不足</td><td>联系管理员充值</td></tr>
+<tr><td class="mono">403</td><td class="mono">model_not_authorized</td><td>该 Key 未授权调用本模型</td><td>联系管理员勾选授权模型</td></tr>
+<tr><td class="mono">404</td><td class="mono">model_not_found</td><td>模型不存在或不可用</td><td>核对模型编码</td></tr>
+<tr><td class="mono">429</td><td>—</td><td>上游限流</td><td>退避后重试</td></tr>
+<tr><td class="mono">5xx</td><td>—</td><td>平台或上游服务异常</td><td>稍后重试</td></tr>
+</tbody>
+</table>
+<p>错误响应结构：</p>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('docC6')">复制代码</button>
+<pre id="docC6" style="margin:0;white-space:pre-wrap">{"error": {"message": "Invalid API key", "type": "invalid_request_error", "code": "invalid_api_key"}}</pre>
+</div>
+</div>
+<div class="doc-sec">
+<h3>十、注意事项</h3>
+<ul>
+<li>API Key 只放在服务端，不要写进前端或公开仓库。</li>
+<li>长文本与思考模式请使用 stream: true；非流式请把超时设为 120s 以上。</li>
+<li>流式请求若中途断开连接，上游已生成的部分仍会计费。</li>
+<li>仅对 429 与 5xx 做退避重试，400/401/402/403/404 重试无效。</li>
+</ul>
+</div>
+</div>
+<div class="doc-body" id="docDs" hidden>
+<h2 style="margin:0 0 4px;font-size:17px">DeepSeek-V4.1-Flash</h2>
+<div class="doc-sec">
+<h3>一、模型信息</h3>
+<table class="doc-tbl">
+<thead><tr><th style="width:150px">项目</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>模型编码</td><td class="mono">deepseek-flash</td></tr>
+<tr><td>模型定位</td><td>低延迟、高性价比，适合高并发对话场景</td></tr>
+<tr><td>思考模式</td><td>可按需关闭，关闭后可显著减少输出 token 与响应时间</td></tr>
+</tbody>
+</table>
+</div>
+<div class="doc-sec">
+<h3>二、接口地址与鉴权</h3>
+<table class="doc-tbl">
+<thead><tr><th style="width:150px">项目</th><th>值</th></tr></thead>
+<tbody>
+<tr><td>Base URL</td><td class="mono">https://shtokens.cn/admin-api/v1</td></tr>
+<tr><td>对话接口</td><td class="mono">POST /chat/completions</td></tr>
+<tr><td>鉴权方式</td><td>请求头 <span class="mono">Authorization: Bearer &lt;API Key&gt;</span></td></tr>
+</tbody>
+</table>
+<p>API Key 由企业管理员在平台「企业管理 → 开放 API 密钥」中开通，员工可在「我的 API」页面查看。</p>
+<div class="doc-tip" style="background:#fffbe6;color:#ad6800;border:1px solid #ffe58f">⚠️ 开通后还需在「设置授权模型」中勾选本模型，否则调用会返回 403。Key 形如 sk-live- 开头，请只在服务端使用。</div>
+</div>
+<div class="doc-sec">
+<h3>三、快速开始</h3>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('dsC1')">复制代码</button>
+<pre id="dsC1" style="margin:0;white-space:pre-wrap">curl -X POST https://shtokens.cn/admin-api/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "model": "deepseek-flash",
+    "messages": [
+      {"role": "user", "content": "你好，请介绍一下你自己"}
+    ],
+    "max_tokens": 1024
+  }'</pre>
+</div>
+</div>
+<div class="doc-sec">
+<h3>四、关闭思考模式</h3>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('dsC2')">复制代码</button>
+<pre id="dsC2" style="margin:0;white-space:pre-wrap">curl -X POST https://shtokens.cn/admin-api/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "model": "deepseek-flash",
+    "messages": [
+      {"role": "user", "content": "介绍一下大语言模型"}
+    ],
+    "max_tokens": 1024,
+    "thinking": {"type": "disabled"}
+  }'</pre>
+</div>
+</div>
+<div class="doc-sec">
+<h3>五、流式输出</h3>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('dsC3')">复制代码</button>
+<pre id="dsC3" style="margin:0;white-space:pre-wrap">curl -N -X POST https://shtokens.cn/admin-api/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "model": "deepseek-flash",
+    "messages": [
+      {"role": "user", "content": "写一首关于春天的短诗"}
+    ],
+    "max_tokens": 512,
+    "stream": true
+  }'</pre>
+</div>
+</div>
+<div class="doc-sec">
+<h3>六、System Prompt</h3>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('dsC4')">复制代码</button>
+<pre id="dsC4" style="margin:0;white-space:pre-wrap">curl -X POST https://shtokens.cn/admin-api/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "model": "deepseek-flash",
+    "messages": [
+      {"role": "system", "content": "你是一位专业的 Python 编程助手，只回答与 Python 相关的问题，回答简洁明了。"},
+      {"role": "user", "content": "如何读取一个 CSV 文件？"}
+    ],
+    "max_tokens": 512
+  }'</pre>
+</div>
+</div>
+<div class="doc-sec">
+<h3>七、多轮对话</h3>
+<p>平台不保存会话历史，每次调用需带全量 messages。</p>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('dsC5')">复制代码</button>
+<pre id="dsC5" style="margin:0;white-space:pre-wrap">curl -X POST https://shtokens.cn/admin-api/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "model": "deepseek-flash",
+    "messages": [
+      {"role": "user", "content": "我叫小明，我喜欢打篮球"},
+      {"role": "assistant", "content": "你好，小明！打篮球是一项很棒的运动。"},
+      {"role": "user", "content": "你还记得我的名字和爱好吗？"}
+    ],
+    "max_tokens": 256
+  }'</pre>
+</div>
+</div>
+<div class="doc-sec">
+<h3>八、响应示例</h3>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('dsC6')">复制代码</button>
+<pre id="dsC6" style="margin:0;white-space:pre-wrap">{
+  "id": "REPLACED_ID",
+  "object": "chat.completion",
+  "model": "deepseek-flash",
+  "created": 1775146513,
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "你好！我是 DeepSeek，很高兴为你服务。"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 28,
+    "completion_tokens": 13,
+    "total_tokens": 41,
+    "prompt_tokens_details": {"cached_tokens": 0},
+    "completion_tokens_details": {"reasoning_tokens": 0}
+  }
+}</pre>
+</div>
+<table class="doc-tbl">
+<thead><tr><th style="width:260px">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td class="mono">id</td><td>本次调用的上游请求 ID，排查问题时提供给我们</td></tr>
+<tr><td class="mono">choices[].message.content</td><td>模型回答</td></tr>
+<tr><td class="mono">finish_reason</td><td>结束原因，正常为 stop</td></tr>
+<tr><td class="mono">usage.*</td><td>token 用量，计费依据</td></tr>
+</tbody>
+</table>
+<p>流式返回为 SSE，每行以 data: 开头，最后 data: [DONE] 结束，最后一个数据帧带完整 usage。</p>
+</div>
+<div class="doc-sec">
+<h3>九、常用参数</h3>
+<table class="doc-tbl">
+<thead><tr><th style="width:150px">字段</th><th style="width:90px">类型</th><th style="width:70px">必填</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td class="mono">model</td><td>String</td><td>是</td><td>固定填 deepseek-flash</td></tr>
+<tr><td class="mono">messages</td><td>Array</td><td>是</td><td>role 取 system / user / assistant</td></tr>
+<tr><td class="mono">stream</td><td>Boolean</td><td>否</td><td>是否流式，默认 false</td></tr>
+<tr><td class="mono">max_tokens</td><td>Integer</td><td>否</td><td>最大生成 token 数</td></tr>
+<tr><td class="mono">temperature</td><td>Number</td><td>否</td><td>采样温度</td></tr>
+<tr><td class="mono">thinking</td><td>Object</td><td>否</td><td>{"type": "disabled"} 关闭思考</td></tr>
+</tbody>
+</table>
+<p>其余厂商原生参数会原样透传给模型，可直接使用。</p>
+</div>
+<div class="doc-sec">
+<h3>十、错误码</h3>
+<table class="doc-tbl">
+<thead><tr><th style="width:70px">HTTP</th><th style="width:190px">code</th><th>含义</th><th>处理建议</th></tr></thead>
+<tbody>
+<tr><td class="mono">400</td><td>—</td><td>缺少 model 字段</td><td>检查请求 JSON</td></tr>
+<tr><td class="mono">401</td><td class="mono">invalid_api_key</td><td>Key 无效、已停用或所属企业不可用</td><td>核对 Key</td></tr>
+<tr><td class="mono">402</td><td class="mono">insufficient_quota</td><td>企业积分不足</td><td>联系管理员充值</td></tr>
+<tr><td class="mono">403</td><td class="mono">model_not_authorized</td><td>该 Key 未授权调用本模型</td><td>联系管理员勾选授权模型</td></tr>
+<tr><td class="mono">404</td><td class="mono">model_not_found</td><td>模型不存在或不可用</td><td>核对模型编码</td></tr>
+<tr><td class="mono">429</td><td>—</td><td>上游限流</td><td>退避后重试</td></tr>
+<tr><td class="mono">5xx</td><td>—</td><td>平台或上游服务异常</td><td>稍后重试</td></tr>
+</tbody>
+</table>
+<p>错误响应结构：</p>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('dsC7')">复制代码</button>
+<pre id="dsC7" style="margin:0;white-space:pre-wrap">{"error": {"message": "Invalid API key", "type": "invalid_request_error", "code": "invalid_api_key"}}</pre>
+</div>
+</div>
+<div class="doc-sec">
+<h3>十一、注意事项</h3>
+<ol>
+<li>API Key 只放在服务端，不要写进前端或公开仓库。</li>
+<li>长文本请使用 stream: true；非流式请把超时设为 120s 以上。</li>
+<li>流式请求若中途断开连接，上游已生成的部分仍会计费。</li>
+<li>仅对 429 与 5xx 做退避重试，400/401/402/403/404 重试无效。</li>
+</ol>
+</div>
+</div>
+<div class="doc-body" id="docGlm" hidden>
+<h2 style="margin:0 0 4px;font-size:17px">智谱 GLM-5.3-FlashX</h2>
+<div class="doc-sec">
+<h3>一、模型信息</h3>
+<table class="doc-tbl">
+<thead><tr><th style="width:150px">项目</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>模型编码</td><td class="mono">glm-5.3-flashx-tercent</td></tr>
+<tr><td>思考模式</td><td>默认开启且不支持关闭，响应中包含 reasoning_content</td></tr>
+</tbody>
+</table>
+</div>
+<div class="doc-sec">
+<h3>二、接口地址与鉴权</h3>
+<table class="doc-tbl">
+<thead><tr><th style="width:150px">项目</th><th>值</th></tr></thead>
+<tbody>
+<tr><td>Base URL</td><td class="mono">https://shtokens.cn/admin-api/v1</td></tr>
+<tr><td>对话接口</td><td class="mono">POST /chat/completions</td></tr>
+<tr><td>鉴权方式</td><td>请求头 <span class="mono">Authorization: Bearer &lt;API Key&gt;</span></td></tr>
+</tbody>
+</table>
+<p>API Key 由企业管理员在平台「企业管理 → 开放 API 密钥」中开通，员工可在「我的 API」页面查看。</p>
+<div class="doc-tip" style="background:#fffbe6;color:#ad6800;border:1px solid #ffe58f">⚠️ 开通后还需在「设置授权模型」中勾选本模型，否则调用会返回 403。Key 形如 sk-live- 开头，请只在服务端使用。</div>
+</div>
+<div class="doc-sec">
+<h3>三、快速开始</h3>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('glmC1')">复制代码</button>
+<pre id="glmC1" style="margin:0;white-space:pre-wrap">curl -X POST https://shtokens.cn/admin-api/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "model": "glm-5.3-flashx-tercent",
+    "messages": [
+      {"role": "user", "content": "你好"}
+    ],
+    "max_tokens": 1024
+  }'</pre>
+</div>
+</div>
+<div class="doc-sec">
+<h3>四、思考模式</h3>
+<ul>
+<li>通过 thinking 字段控制：{"type": "enabled"} 开启、{"type": "disabled"} 关闭。</li>
+<li>⚠️ GLM-5.3 系列默认启用思考且不支持关闭，传入 {"type": "disabled"} 会导致请求失败。</li>
+<li>开启后响应中会新增 reasoning_content 字段，与 content 同级。</li>
+<li>思考内容可能较长，建议使用流式调用，避免网关超时。</li>
+</ul>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('glmC2')">复制代码</button>
+<pre id="glmC2" style="margin:0;white-space:pre-wrap">curl -N -X POST https://shtokens.cn/admin-api/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "model": "glm-5.3-flashx-tercent",
+    "messages": [
+      {"role": "user", "content": "解释量子纠缠"}
+    ],
+    "stream": true,
+    "thinking": {"type": "enabled"}
+  }'</pre>
+</div>
+<p>thinking 不是 OpenAI 标准字段，使用 OpenAI SDK 时需通过扩展字段机制传入（Python 用 extra_body，Node.js 直接传该字段）。</p>
+</div>
+<div class="doc-sec">
+<h3>五、多轮对话</h3>
+<p>构建后续轮次的 messages 时无需回写 reasoning_content，仅将 content 作为 assistant 消息传入即可。</p>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('glmC3')">复制代码</button>
+<pre id="glmC3" style="margin:0;white-space:pre-wrap">curl -X POST https://shtokens.cn/admin-api/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "model": "glm-5.3-flashx-tercent",
+    "messages": [
+      {"role": "user", "content": "我叫小明，我喜欢打篮球"},
+      {"role": "assistant", "content": "你好，小明！打篮球是一项很棒的运动。"},
+      {"role": "user", "content": "你还记得我的名字和爱好吗？"}
+    ]
+  }'</pre>
+</div>
+</div>
+<div class="doc-sec">
+<h3>六、响应示例</h3>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('glmC4')">复制代码</button>
+<pre id="glmC4" style="margin:0;white-space:pre-wrap">{
+  "id": "REPLACED_ID",
+  "object": "chat.completion",
+  "model": "glm-5.3-flashx-tercent",
+  "created": 1775146513,
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "reasoning_content": "让我分析一下这个问题……",
+        "content": "最终答案是……"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 28,
+    "completion_tokens": 221,
+    "total_tokens": 249,
+    "prompt_tokens_details": {"cached_tokens": 0},
+    "completion_tokens_details": {"reasoning_tokens": 175}
+  }
+}</pre>
+</div>
+<table class="doc-tbl">
+<thead><tr><th style="width:260px">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td class="mono">id</td><td>本次调用的上游请求 ID，排查问题时提供给我们</td></tr>
+<tr><td class="mono">message.content</td><td>最终回答</td></tr>
+<tr><td class="mono">message.reasoning_content</td><td>思考过程（非 OpenAI 标准字段，需单独读取）</td></tr>
+<tr><td class="mono">finish_reason</td><td>结束原因，正常为 stop</td></tr>
+<tr><td class="mono">usage.*</td><td>token 用量，计费依据（reasoning_tokens 为推理 token）</td></tr>
+</tbody>
+</table>
+<p>流式返回为 SSE，每行以 data: 开头，最后 data: [DONE] 结束；delta.reasoning_content 会先于 delta.content 完整输出，最后一个数据帧带完整 usage。</p>
+</div>
+<div class="doc-sec">
+<h3>七、常用参数</h3>
+<table class="doc-tbl">
+<thead><tr><th style="width:150px">字段</th><th style="width:90px">类型</th><th style="width:70px">必填</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td class="mono">model</td><td>String</td><td>是</td><td>固定填 glm-5.3-flashx-tercent</td></tr>
+<tr><td class="mono">messages</td><td>Array</td><td>是</td><td>role 取 system / user / assistant</td></tr>
+<tr><td class="mono">stream</td><td>Boolean</td><td>否</td><td>是否流式，默认 false</td></tr>
+<tr><td class="mono">max_tokens</td><td>Integer</td><td>否</td><td>最大生成 token 数</td></tr>
+<tr><td class="mono">temperature</td><td>Number</td><td>否</td><td>采样温度</td></tr>
+<tr><td class="mono">thinking</td><td>Object</td><td>否</td><td>{"type": "enabled"}，本模型不可关闭</td></tr>
+</tbody>
+</table>
+<p>其余厂商原生参数会原样透传给模型，可直接使用。</p>
+</div>
+<div class="doc-sec">
+<h3>八、错误码</h3>
+<table class="doc-tbl">
+<thead><tr><th style="width:70px">HTTP</th><th style="width:190px">code</th><th>含义</th><th>处理建议</th></tr></thead>
+<tbody>
+<tr><td class="mono">400</td><td>—</td><td>缺少 model 字段或参数非法</td><td>检查请求 JSON</td></tr>
+<tr><td class="mono">401</td><td class="mono">invalid_api_key</td><td>Key 无效、已停用或所属企业不可用</td><td>核对 Key</td></tr>
+<tr><td class="mono">402</td><td class="mono">insufficient_quota</td><td>企业积分不足</td><td>联系管理员充值</td></tr>
+<tr><td class="mono">403</td><td class="mono">model_not_authorized</td><td>该 Key 未授权调用本模型</td><td>联系管理员勾选授权模型</td></tr>
+<tr><td class="mono">404</td><td class="mono">model_not_found</td><td>模型不存在或不可用</td><td>核对模型编码</td></tr>
+<tr><td class="mono">429</td><td>—</td><td>上游限流</td><td>退避后重试</td></tr>
+<tr><td class="mono">5xx</td><td>—</td><td>平台或上游服务异常</td><td>稍后重试</td></tr>
+</tbody>
+</table>
+<p>错误响应结构：</p>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('glmC5')">复制代码</button>
+<pre id="glmC5" style="margin:0;white-space:pre-wrap">{"error": {"message": "Invalid API key", "type": "invalid_request_error", "code": "invalid_api_key"}}</pre>
+</div>
+</div>
+<div class="doc-sec">
+<h3>九、注意事项</h3>
+<ol>
+<li>API Key 只放在服务端，不要写进前端或公开仓库。</li>
+<li>本模型思考模式不可关闭，输出 token 通常较多，务必使用流式并把超时设为 120s 以上。</li>
+<li>流式请求若中途断开连接，上游已生成的部分仍会计费。</li>
+<li>仅对 429 与 5xx 做退避重试，400/401/402/403/404 重试无效。</li>
+</ol>
+</div>
+</div>
+<div class="doc-body" id="docVideo" hidden>
+<h2 style="margin:0 0 4px;font-size:17px">hy-video-v1.5 生视频 API 接入文档</h2>
+<div class="doc-tip">文档版本：v1.0　更新日期：2026-10-22适用模型编码：<code>hy-video-v1.5-api</code></div>
+<p>本文档面向<b>外部接入方</b>。按本文档填参数即可完成接入。</p>
+<div class="doc-tip" style="background:#fffbe6;color:#ad6800;border:1px solid #ffe58f">⚠️ <b>本接口是异步的，与生图完全不同</b>：一个任务分<b>两步</b> —— 先「提交」拿到单号，再拿单号「轮询」取结果。直接照生图的"一次请求一次返回"来写会一直拿不到视频。</div>
+<div class="doc-sec">
+<h3>一、基本信息</h3>
+<table class="doc-tbl">
+<thead><tr><th>项</th><th>值</th></tr></thead>
+<tbody>
+<tr><td>提交地址</td><td><code>POST https://shtokens.cn/admin-api/v1/videos/hy-video-v1.5-api</code></td></tr>
+<tr><td>查询地址</td><td><code>GET https://shtokens.cn/admin-api/v1/videos/{request_id}</code></td></tr>
+<tr><td>鉴权方式</td><td>请求头 <code>Authorization: Bearer &lt;你的 API Key&gt;</code></td></tr>
+<tr><td>请求类型</td><td><code>Content-Type: application/json</code>（提交接口<b>必填</b>，缺失返回 415）</td></tr>
+<tr><td>响应类型</td><td><code>application/json;charset=UTF-8</code></td></tr>
+<tr><td>调用方式</td><td><b>异步</b>：提交立即返回单号，生成需 <b>1~5 分钟</b></td></tr>
+<tr><td>输出规格</td><td>时长固定 <b>5 秒</b>、清晰度固定 <b>720p</b>、每次固定 <b>1 个视频</b></td></tr>
+</tbody>
+</table>
+<h4>1.1 两步流程一览</h4>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('vidC1')">复制代码</button>
+<pre id="vidC1" style="margin:0;white-space:pre-wrap">① POST /v1/videos/hy-video-v1.5-api       → 立即返回 request_id（status=running）
+② GET  /v1/videos/{request_id}            → 轮询，直到 status 变 succeeded / failed
+                                            succeeded 时从 urls 取视频地址</pre>
+</div>
+<h4>1.2 最小可运行示例（curl）</h4>
+<p><b>第一步：提交</b></p>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('vidC2')">复制代码</button>
+<pre id="vidC2" style="margin:0;white-space:pre-wrap">curl -X POST 'https://shtokens.cn/admin-api/v1/videos/hy-video-v1.5-api' \
+  -H 'Authorization: Bearer sk-live-xxxxxxxxxxxxxxxx' \
+  -H 'Content-Type: application/json' \
+  -d '{"prompt":"一只小狗在草地上奔跑，阳光明媚，镜头缓慢推进"}'</pre>
+</div>
+<p>返回（节选）：</p>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('vidC3')">复制代码</button>
+<pre id="vidC3" style="margin:0;white-space:pre-wrap">{
+  "code": "ok",
+  "message": "success",
+  "request_id": "OPENAPI-2112053390602141698",
+  "model_code": "hy-video-v1.5-api",
+  "status": "running",
+  "urls": null,
+  "result": {
+    "task_id": "251435731-WandVideo-05c42d57d3a74c1fa39d56ff59b31e20",
+    "created": 1787108411,
+    "request_id": "835a268e-af02-4615-a30b-7e4b815e8839"
+  },
+  "error": null
+}</pre>
+</div>
+<p><b>第二步：轮询</b>（把上一步的 <code>request_id</code> 填进路径）</p>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('vidC4')">复制代码</button>
+<pre id="vidC4" style="margin:0;white-space:pre-wrap">curl -X GET 'https://shtokens.cn/admin-api/v1/videos/OPENAPI-2112053390602141698' \
+  -H 'Authorization: Bearer sk-live-xxxxxxxxxxxxxxxx'</pre>
+</div>
+<p>生成好后返回（节选）：</p>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('vidC5')">复制代码</button>
+<pre id="vidC5" style="margin:0;white-space:pre-wrap">{
+  "code": "ok",
+  "message": "success",
+  "request_id": "OPENAPI-2112053390602141698",
+  "model_code": "hy-video-v1.5-api",
+  "status": "succeeded",
+  "urls": ["https://aigc-output-video-xxx.cos.ap-guangzhou.myqcloud.com/251435731/xxx_0.mp4?q-sign-algorithm=sha1&amp;..."],
+  "result": { "...厂商终态返回原文..." },
+  "error": null
+}</pre>
+</div>
+<div class="doc-tip"><b>查询用的单号是我们返回的 <code>request_id</code>（<code>OPENAPI-</code> 开头），不是 <code>result.task_id</code>。</b>后者是厂商的任务号，仅供你去腾讯控制台自查，不能用来查我们的接口。</div>
+</div>
+<div class="doc-sec">
+<h3>二、鉴权</h3>
+<ol>
+<li>联系企业管理员为成员开通专属 API Key，在"我的API"页面中可以获取，形如 <code>sk-live-</code> + 64 位十六进制。</li>
+<li>两个接口都要带请求头：</li>
+</ol>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('vidC6')">复制代码</button>
+<pre id="vidC6" style="margin:0;white-space:pre-wrap">Authorization: Bearer 你的key</pre>
+</div>
+<ol start="3">
+<li>Key 需要<b>授权到本模型</b>才能调用，否则返回 <code>403 model_not_authorized</code>。</li>
+</ol>
+<p><b>安全提示</b>：Key 等同于账号密码，不要写进前端代码、App 包体、公开仓库或日志。泄露后立即联系企业管理员重置或停用。</p>
+</div>
+<div class="doc-sec">
+<h3>三、提交接口：请求参数</h3>
+<p><code>POST /v1/videos/hy-video-v1.5-api</code></p>
+<table class="doc-tbl">
+<thead><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>prompt</code></td><td>string</td><td><b>条件必填</b></td><td>文生视频必填；图生视频可选（只描述图中主体运动）。<b>≤ 2000 字符</b></td></tr>
+<tr><td><code>image_url</code></td><td>string</td><td>否</td><td>输入图片的公网地址。<b>携带即图生视频</b>，见 §3.2</td></tr>
+<tr><td><code>aspect_ratio</code></td><td>string</td><td>否</td><td>画面宽高比，<b>仅文生视频有效</b>，见 §3.3</td></tr>
+<tr><td><code>negative_prompt</code></td><td>string</td><td>否</td><td>负向提示词，<b>≤ 2000 字符</b></td></tr>
+<tr><td><code>seed</code></td><td>integer</td><td>否</td><td>随机种子，非负整数；用于复现同一结果。不传则随机</td></tr>
+<tr><td><code>revise</code></td><td>boolean</td><td>否</td><td>是否开启提示词智能改写</td></tr>
+<tr><td><code>moderation</code></td><td>boolean</td><td>否</td><td>内容审核开关，见 §3.4</td></tr>
+<tr><td><code>footnote</code></td><td>string</td><td>否</td><td>视频右下角的自定义水印文字，见 §3.5</td></tr>
+<tr><td><code>duration</code></td><td>integer</td><td>否</td><td><b>固定只能传 <code>5</code></b>（不传按 5 处理，传别的值 400）</td></tr>
+<tr><td><code>resolution</code></td><td>string</td><td>否</td><td><b>固定只能传 <code>720p</code></b>（大小写不敏感）</td></tr>
+<tr><td><code>n</code></td><td>integer</td><td>否</td><td><b>固定只能传 <code>1</code></b>（传别的值 400）</td></tr>
+<tr><td><code>model</code></td><td>string</td><td>否</td><td>可省略。若传，必须等于 <code>hy-video-v1.5-api</code></td></tr>
+</tbody>
+</table>
+<h4>3.1 prompt</h4>
+<ul>
+<li><b>文生视频</b>（不传 <code>image_url</code>）时必填，为空返回 <code>400 invalid_parameter</code></li>
+<li><b>图生视频</b>（传了 <code>image_url</code>）时可选 —— 此时它只用来描述"图中主体怎么动"</li>
+<li>超过 2000 字符返回 <code>400 invalid_parameter</code></li>
+</ul>
+<h4>3.2 image_url（图生视频）</h4>
+<ul>
+<li>只能是<b>公网可直接访问的 http / https URL</b>，单条 ≤ 2000 字符</li>
+<li>格式支持 jpg / jpeg / png，大小 ≤ 10MB</li>
+<li><b>不支持 base64</b>（<code>data:image/png;base64,...</code> 会被拒，返回 <code>400 invalid_parameter</code>），也<b>不支持需要登录鉴权的地址</b></li>
+<li>携带 <code>image_url</code> 时，<b>画面比例由输入图片决定</b>，<code>aspect_ratio</code> 会被忽略（我们会在调用记录的入参快照里标注"被忽略"，便于事后核对）</li>
+<li>本模型<b>只支持 1 张图片</b>，也不支持首尾帧</li>
+</ul>
+<h4>3.3 aspect_ratio</h4>
+<table class="doc-tbl">
+<thead><tr><th>取值</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>16:9</code> / <code>9:16</code> / <code>1:1</code> / <code>4:3</code> / <code>3:4</code></td><td>仅文生视频有效；其它取值返回 <code>400 invalid_parameter</code></td></tr>
+</tbody>
+</table>
+<div class="doc-tip">图生视频传了也不会生效（比例跟随输入图片），不会报错。</div>
+<h4>3.4 moderation（内容审核）</h4>
+<ul>
+<li><b>不传</b>：按厂商默认策略执行审核（默认开启）</li>
+<li><b>传 <code>false</code></b>：关闭厂商侧内容审核</li>
+</ul>
+<div class="doc-tip" style="background:#fffbe6;color:#ad6800;border:1px solid #ffe58f">⚠️ 关闭审核属于<b>会给平台带来合规风险的调用</b>。这个取值会被记录在我们的调用日志里（入参快照的 <code>moderation</code> 字段），出事时要能追溯到是谁关的。<b>除非有明确理由，请不要传 <code>false</code>。</b></div>
+<h4>3.5 footnote（自定义水印）</h4>
+<ul>
+<li>显示在视频<b>右下角</b>，<b>≤ 16 字符</b>（不区分中英文）</li>
+<li>厂商会先去掉换行与空格再计数，我们本地用同一口径校验：<code>"0123456789abc de"</code> 归一后是 15 个字符，<b>通过</b></li>
+<li>超过 16 字符返回 <code>400 invalid_parameter</code></li>
+</ul>
+<h4>3.6 关于未知字段</h4>
+<p>⚠️ <b>本接口会静默忽略不认识的字段</b>（与生图一致）。把 <code>prompt</code> 拼成 <code>promt</code>、把 <code>aspect_ratio</code> 拼成 <code>aspectRatio</code>，<b>不会报错</b>，会按默认参数生成并<b>正常计费</b>。请务必对照 §3 的字段表核对拼写。</p>
+</div>
+<div class="doc-sec">
+<h3>四、提交接口：响应</h3>
+<h4>4.1 统一信封（8 个字段）</h4>
+<p><b>无论成功失败，响应体都是这 8 个字段</b>，不存在的值是 <code>null</code>（不会省略键）：</p>
+<table class="doc-tbl">
+<thead><tr><th>字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>code</code></td><td>平台判定码。<code>ok</code> = <b>本次调用成功</b>（⚠️ <b>不代表任务生成成功</b>，任务状态看 <code>status</code>）</td></tr>
+<tr><td><code>message</code></td><td>可读说明。<b>平台侧失败时，唯一的原因就在这里</b></td></tr>
+<tr><td><code>request_id</code></td><td><b>我们的调用单号</b>，报障与对账都用它，<b>同时也是查询接口的路径参数</b>。⚠️ <b>它在失败时也有值</b>（因为请求一进入我们服务就生成了）——<b>它不是成功标志</b>，判断成败看 <code>code</code> 或 HTTP 状态码</td></tr>
+<tr><td><code>model_code</code></td><td>平台模型编码，正常固定 <code>hy-video-v1.5-api</code>。<b>例外</b>：查询接口返回 <code>task_not_found</code> 时为 <code>null</code>（我们连记录都没查到，不知道是哪个模型的单子，刻意不猜）</td></tr>
+<tr><td><code>status</code></td><td><b>任务状态</b>：<code>running</code> / <code>succeeded</code> / <code>failed</code> / <code>error</code>，见 §6。<b>恒不为 <code>null</code></b></td></tr>
+<tr><td><code>urls</code></td><td>结果视频地址数组。<b>仅 <code>status=succeeded</code> 时有值</b>，其余为 <code>null</code></td></tr>
+<tr><td><code>result</code></td><td>厂商<b>对本次请求</b>的原始返回，原样透传。提交=提交响应；查询=终态响应（中间态为 <code>null</code>）</td></tr>
+<tr><td><code>error</code></td><td>厂商<b>拒绝本次调用</b>的原始返回。<b>仅提交阶段、厂商明确拒绝时出现</b>；任务失败不在这里</td></tr>
+</tbody>
+</table>
+<div class="doc-tip">字段顺序不保证稳定，请按字段名解析，不要依赖顺序。</div>
+<h4>4.1.1 怎么判断"提交成功"</h4>
+<p><b>两个信号，任一即可</b>（推荐都用）：</p>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('vidC7')">复制代码</button>
+<pre id="vidC7" style="margin:0;white-space:pre-wrap">① HTTP 状态码 == 200
+② code == "ok"</pre>
+</div>
+<p>两者等价：<code>code=ok</code> ⟺ HTTP 200。</p>
+<div class="doc-tip" style="background:#fffbe6;color:#ad6800;border:1px solid #ffe58f">⚠️ <b>不要用 <code>request_id</code> 是否为空来判断。</b> 失败时它也有值（我们想让每个请求都有一个可追溯的单号）。同样地，<code>request_id</code> 有值也<b>不代表</b>查询接口一定查得到——如果提交就失败了，查这条记录会得到 <code>status=failed</code>。</div>
+<p><b>判定速查：</b></p>
+<table class="doc-tbl">
+<thead><tr><th>你看到的</th><th>含义</th><th>该做什么</th></tr></thead>
+<tbody>
+<tr><td><code>200</code> + <code>code: "ok"</code> + <code>status: "running"</code></td><td>✅ 提交成功，任务已创建</td><td>开始轮询 (§7)</td></tr>
+<tr><td><code>4xx/5xx</code> + <code>code: &lt;具体原因&gt;</code> + <code>status: "failed"</code></td><td>❌ 提交失败，<b>不会有视频、不扣费</b></td><td>按 §8.1 改参数后重试</td></tr>
+<tr><td><code>4xx/5xx</code> + <code>code: &lt;具体原因&gt;</code> + <code>status: "error"</code></td><td>❌ 提交失败，<b>平台侧异常，可能已扣费</b></td><td><b>联系我们</b>并附 <code>request_id</code>，不要自己重试</td></tr>
+</tbody>
+</table>
+<div class="doc-tip"><code>status</code> <b>恒有值</b>（<code>running</code> / <code>succeeded</code> / <code>failed</code> / <code>error</code>），不会出现 <code>null</code>。</div>
+<h4>4.2 提交成功</h4>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('vidC8')">复制代码</button>
+<pre id="vidC8" style="margin:0;white-space:pre-wrap">{
+  "code": "ok",
+  "message": "success",
+  "request_id": "OPENAPI-2112053390602141698",
+  "model_code": "hy-video-v1.5-api",
+  "status": "running",
+  "urls": null,
+  "result": {
+    "task_id": "251435731-WandVideo-05c42d57d3a74c1fa39d56ff59b31e20",
+    "created": 1787108411,
+    "request_id": "835a268e-af02-4615-a30b-7e4b815e8839"
+  },
+  "error": null
+}</pre>
+</div>
+<p>拿到 <code>request_id</code> 后<b>开始轮询</b>（§7）。</p>
+<h4>4.3 平台侧失败（参数错 / 余额不足 / 限流等）</h4>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('vidC9')">复制代码</button>
+<pre id="vidC9" style="margin:0;white-space:pre-wrap">{
+  "code": "invalid_parameter",
+  "message": "Field 'duration' must be 5 (the only value this model supports), got 8",
+  "request_id": "OPENAPI-2112053390602141698",
+  "model_code": "hy-video-v1.5-api",
+  "status": "failed",
+  "urls": null,
+  "result": null,
+  "error": null
+}</pre>
+</div>
+<p><b>这种失败 <code>error</code> 恒为 <code>null</code>，原因只在 <code>message</code> 里</b>，且<b>不会产生费用、不会创建任务</b>。<code>request_id</code> 照样有值 —— 这类报障同样可以凭它定位。</p>
+<h4>4.4 厂商侧失败（内容违规 / 厂商限流 / 厂商故障）</h4>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('vidC10')">复制代码</button>
+<pre id="vidC10" style="margin:0;white-space:pre-wrap">{
+  "code": "content_rejected",
+  "message": "The request was rejected by content moderation",
+  "request_id": "OPENAPI-2112053390602141698",
+  "model_code": "hy-video-v1.5-api",
+  "status": "failed",
+  "urls": null,
+  "result": null,
+  "error": {
+    "task_id": "",
+    "status": "failed",
+    "error": {
+      "code": "1300",
+      "message": "Trigger the platform strategy"
+    }
+  }
+}</pre>
+</div>
+<p><b>两个必须知道的点：</b></p>
+<ol>
+<li><b><code>error</code> 里面还有一层 <code>error</code></b> —— 请看 <code>error.error.code</code>。厂商失败体顶层本来就带 <code>error</code> 键，我们原样透传，路径与厂商文档完全一致</li>
+<li><b><code>message</code> 只是一句概括</b>，真正的原因（内容违规 / 参数 / 厂商故障）看 <code>error</code> 里的厂商原文</li>
+<li>这种失败<b>厂商明确拒绝、没有产出，不扣费</b>，但<b>会留一条状态为 <code>failed</code> 的调用记录</b>，你之后用 <code>request_id</code> 查询能看到它</li>
+</ol>
+</div>
+<div class="doc-sec">
+<h3>五、查询接口：请求与响应</h3>
+<p><code>GET /v1/videos/{request_id}</code></p>
+<table class="doc-tbl">
+<thead><tr><th>路径参数</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>request_id</code></td><td>提交时返回的 <code>OPENAPI-</code> 开头的单号。<b>不是</b> <code>result.task_id</code></td></tr>
+</tbody>
+</table>
+<p><b>纯查库接口</b>：不会实时向厂商查询，所以<b>响应很快</b>（毫秒级）。状态由我们的后台任务推进 —— <b>你查不查，任务都会被推进到终态</b>。</p>
+<h4>5.1 四种响应</h4>
+<table class="doc-tbl">
+<thead><tr><th><code>status</code></th><th>含义</th><th><code>urls</code></th><th><code>result</code></th><th>你该做什么</th></tr></thead>
+<tbody>
+<tr><td><code>running</code></td><td>还在跑（排队或生成中）</td><td><code>null</code></td><td><code>null</code></td><td>继续轮询</td></tr>
+<tr><td><code>succeeded</code></td><td>生成成功</td><td><code>["https://...mp4"]</code></td><td>厂商终态返回原文</td><td>取 <code>urls</code>，<b>停止轮询</b></td></tr>
+<tr><td><code>failed</code></td><td><b>确定性失败</b>（厂商明确说没成）</td><td><code>null</code></td><td>厂商终态返回原文（含它自己的 <code>error</code>）</td><td><b>停止轮询</b>，看 <code>result</code> 里厂商原因。<b>不扣费</b>，改 prompt 重试即可</td></tr>
+<tr><td><code>error</code></td><td><b>平台侧异常</b>（结局不明 / 单号查不到 / 被限流 / 我方故障）</td><td><code>null</code>（或下同 <code>failed</code>）</td><td>可能有</td><td><b>停止轮询</b>，<b>联系我们</b>并附 <code>request_id</code>。<b>可能已保底扣费</b></td></tr>
+</tbody>
+</table>
+<div class="doc-tip"><b><code>failed</code> vs <code>error</code> 的区别不是措辞，而是你的下一步动作</b>：<code>failed</code> = 内容/参数被厂商拒了 → 你自己改就行；<code>error</code> = 我们这边出了问题 → 必须找我们核对。<br><br><code>canceled</code> 保留在状态词汇里但<b>本模型不会产生</b>（我们不允许主动取消；厂商侧也无取消态）。</div>
+<h4>5.2 生成成功（真实样例）</h4>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('vidC11')">复制代码</button>
+<pre id="vidC11" style="margin:0;white-space:pre-wrap">{
+  "code": "ok",
+  "message": "success",
+  "request_id": "OPENAPI-2112053390602141698",
+  "model_code": "hy-video-v1.5-api",
+  "status": "succeeded",
+  "urls": ["https://aigc-output-video-1326893053.cos.ap-guangzhou.myqcloud.com/251435731/xxx_0.mp4?q-sign-algorithm=sha1&amp;..."],
+  "result": {
+    "created": 1787108411,
+    "error": null,
+    "task_id": "251435731-WandVideo-05c42d57d3a74c1fa39d56ff59b31e20",
+    "status": "succeeded",
+    "videos": [
+      {
+        "audio_url": "",
+        "generate_info": "",
+        "url": "https://aigc-output-video-1326893053.cos.ap-guangzhou.myqcloud.com/251435731/xxx_0.mp4?q-sign-algorithm=sha1&amp;..."
+      }
+    ],
+    "tokenhub_usage": { "total_tokens": 150000 },
+    "request_id": "252e94a8-dbce-4440-8747-e36f52e0fc29"
+  },
+  "error": null
+}</pre>
+</div>
+<p>几个要点：</p>
+<ol>
+<li><b>地址是厂商的临时地址，请尽快下载转存</b>（厂商给的是带签名的 COS 地址，过期后返回 403）</li>
+<li><b>权威路径是 <code>result.videos[0].url</code></b>，<code>urls</code> 只是我们替你提取好的便利字段。两者应当一致；若 <code>urls</code> 意外为 <code>null</code>，请回退到 <code>result</code> 里取</li>
+<li><code>result.videos[0].audio_url</code> 是独立音频轨地址，<b>没有音频时为空字符串</b>。它不是必需产物，我们不把它放进 <code>urls</code></li>
+<li><code>result.tokenhub_usage.total_tokens</code> 是本次用量，<b>计费按它算</b>（§9）</li>
+<li><code>result.request_id</code> / <code>result.task_id</code> 是<b>厂商的</b>标识；我们的在顶层 <code>request_id</code>。报障时优先给我们的</li>
+</ol>
+<h4>5.3 生成失败</h4>
+<p><b>⚠️ 生成失败也返回 HTTP 200</b> —— 因为"查询"这个动作成功了。请<b>判 <code>status</code>，不要判 HTTP 码</b>。</p>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('vidC12')">复制代码</button>
+<pre id="vidC12" style="margin:0;white-space:pre-wrap">{
+  "code": "ok",
+  "message": "success",
+  "request_id": "OPENAPI-2112053390602141698",
+  "model_code": "hy-video-v1.5-api",
+  "status": "failed",
+  "urls": null,
+  "result": {
+    "created": 1787108411,
+    "task_id": "251435731-WandVideo-05c42d57d3a74c1fa39d56ff59b31e20",
+    "status": "failed",
+    "error": { "code": "InternalServiceError", "message": "generate video failed" },
+    "request_id": "252e94a8-dbce-4440-8747-e36f52e0fc29"
+  },
+  "error": null
+}</pre>
+</div>
+<p>失败原因看 <code>result.error.code</code> / <code>result.error.message</code>。<b>生成失败不扣费</b>（§9）。</p>
+</div>
+<div class="doc-sec">
+<h3>六、状态机</h3>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('vidC13')">复制代码</button>
+<pre id="vidC13" style="margin:0;white-space:pre-wrap">提交 → status=running
+         ├─ 轮询到 succeeded → 结束，取 urls
+         └─ 轮询到 failed    → 结束，看 result
+（提交阶段就被拒 → 不产生任务，提交响应里直接 status=failed + 4xx/5xx）</pre>
+</div>
+<h4>6.1 两个接口的 <code>status</code> 全景</h4>
+<table class="doc-tbl">
+<thead><tr><th>接口</th><th>场景</th><th>HTTP</th><th><code>code</code></th><th><code>status</code></th></tr></thead>
+<tbody>
+<tr><td>提交</td><td>成功</td><td>200</td><td><code>ok</code></td><td><code>running</code></td></tr>
+<tr><td>提交</td><td>参数/内容/余额/授权/限流/<b>厂商 4xx 拒绝</b>等确定性失败</td><td>4xx</td><td>见 §8.1</td><td><code>failed</code></td></tr>
+<tr><td>提交</td><td><b>厂商 5xx 故障</b>（厂商自己挂了，任务可能建了一半）</td><td>502</td><td><code>vendor_ambiguous</code></td><td><b><code>error</code></b></td></tr>
+<tr><td>提交</td><td><b>结局不明</b>（已发出但没等到确认 / 响应读不懂 / 拿不到任务号）</td><td>502</td><td><code>vendor_ambiguous</code></td><td><b><code>error</code></b></td></tr>
+<tr><td>提交</td><td>鉴权失败</td><td>401</td><td><code>invalid_api_key</code></td><td><code>error</code></td></tr>
+<tr><td>提交</td><td>我方未预期异常</td><td>500 / 502</td><td><code>internal_error</code> / <code>vendor_unreachable</code></td><td><code>error</code></td></tr>
+<tr><td>查询</td><td>进行中</td><td>200</td><td><code>ok</code></td><td><code>running</code></td></tr>
+<tr><td>查询</td><td>生成成功</td><td>200</td><td><code>ok</code></td><td><code>succeeded</code></td></tr>
+<tr><td>查询</td><td>厂商明确生成失败</td><td>200</td><td><code>ok</code></td><td><code>failed</code></td></tr>
+<tr><td>查询</td><td><b>结局不明 / 平台异常</b></td><td>200</td><td><code>ok</code></td><td><b><code>error</code></b></td></tr>
+<tr><td>查询</td><td>单号不存在 / 不是你的</td><td>404</td><td><code>task_not_found</code></td><td><code>error</code></td></tr>
+<tr><td>查询</td><td>被限流</td><td>429</td><td><code>rate_limit_exceeded</code></td><td><code>error</code></td></tr>
+<tr><td>查询</td><td>我方内部异常</td><td>500</td><td><code>internal_error</code></td><td><code>error</code></td></tr>
+</tbody>
+</table>
+<p><b>一句话读法</b>：</p>
+<div class="doc-tip"><code>status</code> 有 4 个值，<b>恒不为 <code>null</code></b>：<br><br>- <code>running</code> —— 还没出结果，继续轮询<br>- <code>succeeded</code> —— 成功，取 <code>urls</code><br>- <code>failed</code> —— <b>厂商明确说没成</b>。确定性结局、<b>不扣费</b>，你自己改 prompt 重试就行<br>- <code>error</code> —— <b>我们这边给不出正常结果</b>（结局不明、单号查不到、被限流、我方故障）。<b>可能已经保底扣了钱</b>，请带上 <code>request_id</code> 找我们核对</div>
+<p>两条推论：</p>
+<ol>
+<li><b>提交失败与你随后查询看到的一致</b>：提交被拒时我们会留一条失败记录，拿那个 <code>request_id</code> 去查，<code>status</code> 与提交时相同（<code>failed</code> 对 <code>failed</code>、<code>error</code> 对 <code>error</code>）。</li>
+<li><b><code>status: "error"</code> 与信封里那个 <code>error</code> 字段是两回事</b> ——前者是任务状态的取值，后者是厂商返回的原文。两者只是字符串恰好同名，互不相关。</li>
+</ol>
+<h4>6.2 对外取值</h4>
+<table class="doc-tbl">
+<thead><tr><th>对外 <code>status</code></th><th>是否终态</th><th>是否可能已扣费</th></tr></thead>
+<tbody>
+<tr><td><code>running</code></td><td>❌ 继续轮询</td><td>—</td></tr>
+<tr><td><code>succeeded</code></td><td>✅</td><td>已按用量扣</td></tr>
+<tr><td><code>failed</code></td><td>✅</td><td><b>不扣</b>（全额退回预扣）</td></tr>
+<tr><td><code>error</code></td><td>✅</td><td><b>可能已扣</b>（保底），需与我们核对</td></tr>
+</tbody>
+</table>
+</div>
+<div class="doc-sec">
+<h3>七、轮询建议（<b>照着做，别踩坑</b>）</h3>
+<h4>7.1 轮询间隔</h4>
+<table class="doc-tbl">
+<thead><tr><th>场景</th><th>建议</th></tr></thead>
+<tbody>
+<tr><td>正常轮询</td><td><b>每 3~5 秒一次</b></td></tr>
+<tr><td>预计总时长</td><td><b>1~5 分钟</b>（我们后台每 10 秒推进一次状态）</td></tr>
+<tr><td>最长等待</td><td>建议客户端自己设一个上限（如 10 分钟），超了就提示用户稍后再查</td></tr>
+</tbody>
+</table>
+<p><b>不要</b>用 100ms 这种高频轮询：查询接口有独立的限流（§7.3），打快了会被 429。</p>
+<h4>7.2 ⚠️ 三个必须注意的点</h4>
+<ol>
+<li><b>HTTP 200 ≠ 生成成功</b>。必须判 <code>status</code>。这是异步接口最常见的接错方式。</li>
+<li><b>生成失败也是 HTTP 200</b>。<code>status=failed</code> + <code>result</code> 里是失败详情（不扣费）；<code>status=error</code> 则要联系我们（可能已扣费）。</li>
+<li><b><code>urls</code> 可能为 <code>null</code></b>（中间态/失败）。权威路径永远在 <code>result</code> 里。</li>
+<li><b><code>status</code> 恒有值</b>，只有 4 个：<code>running</code> / <code>succeeded</code> / <code>failed</code> / <code>error</code>。<code>running</code> 要继续轮询，其余都要停。</li>
+</ol>
+<h4>7.3 限流</h4>
+<table class="doc-tbl">
+<thead><tr><th>接口</th><th>个人维度</th><th>企业维度</th></tr></thead>
+<tbody>
+<tr><td>提交</td><td>5 次 / 60 秒</td><td>50 次 / 60 秒</td></tr>
+<tr><td>查询</td><td>60 次 / 60 秒</td><td>600 次 / 60 秒</td></tr>
+</tbody>
+</table>
+<p>超了返回 <code>429 rate_limit_exceeded</code>，<code>message</code> 里带还需等待的秒数。<b>提交与查询分属两个独立的额度桶</b>，轮询不会吃掉提交额度。</p>
+</div>
+<div class="doc-sec">
+<h3>八、错误处理</h3>
+<h4>8.1 提交接口：HTTP 状态码 + <code>code</code> 对照</h4>
+<table class="doc-tbl">
+<thead><tr><th>HTTP</th><th><code>code</code></th><th>含义</th><th>建议处理方式</th></tr></thead>
+<tbody>
+<tr><td>200</td><td><code>ok</code></td><td>提交成功，拿到 <code>request_id</code></td><td>开始轮询</td></tr>
+<tr><td>400</td><td><code>invalid_parameter</code></td><td>你的参数不合规（缺 <code>prompt</code>、<code>n≠1</code>、<code>duration≠5</code>、<code>resolution≠720p</code>、<code>aspect_ratio</code> 越界、<code>image_url</code> 非 http(s)/超长、传了 base64、<code>footnote</code> 超 16 字符、<code>prompt</code>/<code>negative_prompt</code> 超长、我们或厂商判定参数非法）</td><td><b>修参数，不要重试</b></td></tr>
+<tr><td>400</td><td><code>content_rejected</code></td><td>内容被拒（触发平台策略 / 敏感词 / IP 策略）</td><td><b>改 prompt，不要原样重试</b></td></tr>
+<tr><td>400</td><td><code>invalid_request</code></td><td>请求体不是合法 JSON（或为空）</td><td><b>修 body</b></td></tr>
+<tr><td>401</td><td><code>invalid_api_key</code></td><td>Key 无效、停用或缺失</td><td>检查 Key</td></tr>
+<tr><td>402</td><td><code>insufficient_quota</code></td><td>账户余额不足</td><td>联系管理员充值</td></tr>
+<tr><td>403</td><td><code>model_not_authorized</code></td><td>这把 Key 未被授权调用本模型</td><td>联系我们开通授权</td></tr>
+<tr><td>404</td><td><code>model_not_found</code></td><td>模型不存在或已下架。<b>模型编码拼错也走这条</b>（比如写成 <code>hy-video-v15-api</code>）</td><td>核对提交地址的最后一段</td></tr>
+<tr><td>415</td><td><code>invalid_content_type</code></td><td>缺 <code>Content-Type</code> 或不是 <code>application/json</code></td><td>补请求头</td></tr>
+<tr><td>429</td><td><code>rate_limit_exceeded</code></td><td><b>我们这边</b>限流</td><td>退避重试</td></tr>
+<tr><td>429</td><td><code>upstream_rate_limited</code></td><td><b>厂商那边</b>限流</td><td>退避重试（1s → 2s → 4s → 8s）</td></tr>
+<tr><td>500</td><td><code>upstream_not_configured</code></td><td>我方上游凭证/账号问题（运维问题）</td><td><b>联系我们</b></td></tr>
+<tr><td>500</td><td><code>internal_error</code></td><td>我方内部异常</td><td><b>联系我们，不要重试</b></td></tr>
+<tr><td>502</td><td><code>upstream_not_available</code></td><td>厂商<b>拒绝</b>且属于我方配置问题（未订阅模型 / 端点路径错）</td><td>联系我们，不要改参数</td></tr>
+<tr><td>502</td><td><code>vendor_unreachable</code></td><td>请求没能送达厂商（我方到厂商的通路问题）</td><td>可退避重试</td></tr>
+<tr><td>502</td><td><code>vendor_ambiguous</code></td><td><b>结局无法判断</b>：厂商 5xx / 已发出但没拿到明确结果 / 响应读不懂</td><td>见 §8.3，<b>不要盲目重试</b></td></tr>
+</tbody>
+</table>
+<div class="doc-tip" style="background:#fffbe6;color:#ad6800;border:1px solid #ffe58f"><b>关于 <code>status</code></b>：上表里<b>确定性失败</b>（参数/内容/余额/授权/限流/厂商 4xx 拒绝）<code>status</code> 为 <code>failed</code>；<code>vendor_ambiguous</code>、<code>invalid_api_key</code>、<code>internal_error</code>、<code>vendor_unreachable</code>、<code>upstream_not_configured</code>、<code>upstream_not_available</code> 为 <b><code>status: "error"</code></b>。前者你自己改参数就能过，后者必须联系我们。完整对照见 §6.1，<b><code>status</code> 恒不为 <code>null</code></b>。<br><br>⚠️ <b>厂商 5xx 属于 <code>error</code> 而不是 <code>failed</code></b>：厂商自己故障时任务可能已经建了一半，该笔会按保底处理（可能已扣费）。<b>请在 5xx 时不要立刻自动重试</b> —— 先附 <code>request_id</code> 联系我们核对，否则每重试一次都可能产生一笔保底扣费。</div>
+<h4>8.2 查询接口：HTTP 状态码 + <code>code</code> 对照</h4>
+<table class="doc-tbl">
+<thead><tr><th>HTTP</th><th><code>code</code></th><th>含义</th><th>建议处理方式</th></tr></thead>
+<tbody>
+<tr><td>200</td><td><code>ok</code></td><td>查询成功（<b>任务状态看 <code>status</code></b>）</td><td>按 §5.1 判 <code>status</code></td></tr>
+<tr><td>401</td><td><code>invalid_api_key</code></td><td>Key 无效</td><td>检查 Key</td></tr>
+<tr><td>404</td><td><code>task_not_found</code></td><td>单号不存在，<b>或不属于你的 Key</b></td><td>核对 <code>request_id</code>（不要用 <code>task_id</code>）</td></tr>
+<tr><td>429</td><td><code>rate_limit_exceeded</code></td><td>查询限流</td><td>退避重试</td></tr>
+<tr><td>500</td><td><code>internal_error</code></td><td>我方内部异常</td><td>联系我们</td></tr>
+</tbody>
+</table>
+<div class="doc-tip">查询接口<b>永远不会有 5xx 的厂商错误</b>（它不调用厂商）。另外：查询接口的失败响应里 <code>status</code> 恒为 <code>null</code> —— 我们没读到记录，不替客户猜一个 <code>failed</code>（否则客户会以为任务真的失败了而放弃重试）。<code>status</code> 的完整对照见 §6.1。</div>
+<h4>8.3 ⚠️ <code>vendor_ambiguous</code>：不要盲目重试</h4>
+<p>提交时如果厂商<b>可能已经受理</b>、但我们没能确认（等响应超时、厂商返回体读不懂等），我们会把该任务收口成失败并返回 <code>502 vendor_ambiguous</code> + <b><code>status: "error"</code></b>。</p>
+<p><b>此时厂商可能已经在生成，甚至已经计费。</b> 立刻用同样的参数重试，可能造成<b>双份扣费</b>（一份来自这次，一份来自新提交）。</p>
+<p>正确做法：</p>
+<ol>
+<li><b>不要立刻重试</b></li>
+<li>用 <code>request_id</code> 查一次状态（可能已是终态）</li>
+<li>仍有疑问就联系我们，附上 <code>request_id</code> —— 我们能拿它定位到厂商侧那一次调用</li>
+</ol>
+<h4>8.4 判定"是谁的问题"</h4>
+<table class="doc-tbl">
+<thead><tr><th><code>code</code></th><th>谁的问题</th><th>你的动作</th></tr></thead>
+<tbody>
+<tr><td><code>ok</code></td><td>—</td><td>成功（但任务状态还要看 <code>status</code>）</td></tr>
+<tr><td><code>invalid_parameter</code> / <code>invalid_request</code> / <code>invalid_content_type</code></td><td><b>你的请求</b></td><td>照 <code>message</code> 改</td></tr>
+<tr><td><code>content_rejected</code></td><td><b>内容被拒</b></td><td>改 prompt</td></tr>
+<tr><td><code>invalid_api_key</code> / <code>insufficient_quota</code> / <code>model_not_authorized</code> / <code>model_not_found</code></td><td><b>账户/授权配置</b></td><td>找我们</td></tr>
+<tr><td><code>rate_limit_exceeded</code> / <code>upstream_rate_limited</code></td><td><b>忙</b></td><td>退避重试</td></tr>
+<tr><td><code>upstream_not_configured</code> / <code>internal_error</code> / <code>upstream_not_available</code> / <code>vendor_unreachable</code> / <code>vendor_ambiguous</code></td><td><b>我们/厂商这边</b></td><td>找我们，附 <code>request_id</code></td></tr>
+</tbody>
+</table>
+</div>
+<div class="doc-sec">
+<h3>九、计费口径</h3>
+<table class="doc-tbl">
+<thead><tr><th>项</th><th>口径</th></tr></thead>
+<tbody>
+<tr><td>计费单位</td><td><b>tokens</b>（取自厂商 <code>tokenhub_usage.total_tokens</code>）</td></tr>
+<tr><td>单价</td><td>按双方协议的总 token 单价计算，详见商务或模型价格</td></tr>
+<tr><td>预扣</td><td>提交成功时按「5 秒 / 720p / 1 个视频」冻结额度；到终态后按实际用量结算并释放差额</td></tr>
+<tr><td><b>生成成功</b></td><td>按厂商实际用量扣费</td></tr>
+<tr><td><b>生成失败</b>（<code>status=failed</code>，如内容违规、厂商内部错误）</td><td><b>不扣费</b>，全额退回预扣</td></tr>
+<tr><td><b>提交被拒</b>（4xx + <code>status=failed</code>，如参数错、余额不足、厂商拒绝）</td><td><b>不扣费</b>，全额退回预扣</td></tr>
+<tr><td><b><code>status=error</code></b>（结局不明 / 厂商 5xx / 长时间未出终态）</td><td>无法排除厂商已经计费 → 该笔按<b>保底价</b>结算</td></tr>
+</tbody>
+</table>
+<div class="doc-tip"><b>「保底」是怎么算的</b>：按我们与该模型的<b>保底单价 × 时长</b>计算，<b>不是扣光预扣额</b>。所以最终可能是「退回一部分预扣」也可能是「补扣一点」，具体金额以账单为准。保底是为了在"说不清结局"时有个可解释的兜底价，不代表我们认为你消费了这么多。</div>
+<div class="doc-tip"><b>同一笔调用只结算一次</b>：无论扣费、退款还是保底，都只走一次。重复查询、重复回调都不会导致重复扣费。</div>
+</div>
+<div class="doc-sec">
+<h3>十、完整示例</h3>
+<h4>10.1 文生视频（带全部常用参数）</h4>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('vidC14')">复制代码</button>
+<pre id="vidC14" style="margin:0;white-space:pre-wrap">curl -X POST 'https://shtokens.cn/admin-api/v1/videos/hy-video-v1.5-api' \
+  -H 'Authorization: Bearer sk-live-xxxxxxxxxxxxxxxx' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "prompt": "赛博朋克风格的城市夜景，霓虹灯倒映在雨后的街道上，镜头缓慢推进",
+    "negative_prompt": "模糊、变形、低画质",
+    "aspect_ratio": "16:9",
+    "duration": 5,
+    "resolution": "720p",
+    "seed": 123456,
+    "footnote": "XX科技"
+  }'</pre>
+</div>
+<h4>10.2 图生视频（让图片里的主体动起来）</h4>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('vidC15')">复制代码</button>
+<pre id="vidC15" style="margin:0;white-space:pre-wrap">curl -X POST 'https://shtokens.cn/admin-api/v1/videos/hy-video-v1.5-api' \
+  -H 'Authorization: Bearer sk-live-xxxxxxxxxxxxxxxx' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "image_url": "https://your-cdn.example.com/start.jpg",
+    "prompt": "让图中的人物自然转头，微风吹动头发"
+  }'</pre>
+</div>
+<div class="doc-tip">带了 <code>image_url</code> 就是图生视频，画面比例由这张图决定，<code>aspect_ratio</code> 不生效。</div>
+<h4>10.3 提交 + 轮询（伪代码）</h4>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('vidC16')">复制代码</button>
+<pre id="vidC16" style="margin:0;white-space:pre-wrap">submitResp = POST /v1/videos/hy-video-v1.5-api  body
+if submitResp.code != "ok":
+    if submitResp.status == "error":
+        raise 平台异常(submitResp)      // 可能已扣费 → 联系客服，不要盲目重试
+    raise 提交失败(submitResp)          // 不扣费 → 改参数重试
+
+requestId = submitResp.request_id
+
+for i in 1..120:                        // 最多轮询 ~10 分钟
+    sleep 4s
+    q = GET /v1/videos/{requestId}
+    if q.code != "ok":
+        raise 查询失败(q)                // error 状态 → 联系我们（404/429/500 都不会停轮询就有结论）
+    if q.status == "succeeded":
+        return q.urls[0] 或 q.result.videos[0].url
+    if q.status == "failed":
+        raise 生成失败(q.result)          // 不扣费，可改 prompt 重试
+    if q.status == "error":
+        raise 平台异常(q)                 // 可能已扣费 → 联系客服
+raise 超时(附 requestId)</pre>
+</div>
+<h4>10.4 Java（OkHttp）要点</h4>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('vidC17')">复制代码</button>
+<pre id="vidC17" style="margin:0;white-space:pre-wrap">// 提交：普通 POST，读超时 60 秒足够（提交只是"建任务"，几秒内返回）
+OkHttpClient client = new OkHttpClient.Builder()
+        .connectTimeout(10, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)      // 查询接口更快，同一个 client 也够用
+        .build();
+
+// 解析：先判 HTTP 状态码 → 再判 code == "ok" → 提交时取 request_id
+//       查询时再判 status：running 继续轮询 / succeeded 取 urls / failed 看 result</pre>
+</div>
+<h4>10.5 中文提示词的编码问题</h4>
+<p>命令行（Windows CMD 默认 GBK）直接传中文可能被编码成非 UTF-8 字节，导致 400 或乱码。建议把 JSON 写成 <b>UTF-8 文件</b>后按文件发送：</p>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('vidC18')">复制代码</button>
+<pre id="vidC18" style="margin:0;white-space:pre-wrap">curl -X POST '...' -H 'Authorization: Bearer xxx' -H 'Content-Type: application/json' --data-binary '@body.json'</pre>
+</div>
+</div>
+<div class="doc-sec">
+<h3>十一、常见问题</h3>
+<p><b>Q1：提交返回 <code>status=running</code>，是不是已经在生成了？</b><br>不一定。<code>running</code> 表示"任务已创建、还没到终态"，可能还在排队。以查询接口返回的 <code>status</code> 为准。</p>
+<p><b>Q2：查询返回 HTTP 200，是不是就成功了？</b><br>❌ <b>不是。</b> 必须看 <code>status</code>。<code>200 + status=failed</code> 表示任务生成失败（不扣费）。</p>
+<p><b>Q3：我把 <code>result.task_id</code> 当查询参数，返回 404。</b><br>查询要用<b>我们返回的 <code>request_id</code></b>（<code>OPENAPI-</code> 开头），不是厂商的 <code>task_id</code>。</p>
+<p><b>Q4：<code>urls</code> 是 <code>null</code>，但 <code>status</code> 是 <code>succeeded</code>？</b><br>极罕见（我们提取字段失败时可能发生）。请回退到 <code>result.videos[0].url</code> 取地址 —— <code>result</code> 是厂商原文，永远在。</p>
+<p><b>Q5：视频地址过一天就 403 了。</b><br>厂商给的是<b>临时地址</b>。请在拿到 <code>succeeded</code> 后<b>尽快下载转存</b>到自己的对象存储。</p>
+<p><b>Q6：我只想改时长到 8 秒，为什么报 400？</b><br>本模型时长<b>固定 5 秒</b>、清晰度<b>固定 720p</b>、每次<b>固定 1 个视频</b>。传其它值会直接 400 —— 我们<b>不做静默纠正</b>（要 8 秒却给你 5 秒，属于欺骗）。要更长视频请等我们上其它模型。</p>
+<p><b>Q7：我想一次出 3 个视频，传 <code>n: 3</code> 报 400。</b><br><code>n</code> 固定 1。要多个请调 3 次（各自有独立 <code>request_id</code> 与账单，反而更好对账）。</p>
+<p><b>Q8：传了 <code>aspect_ratio</code> 但没生效？</b><br><code>aspect_ratio</code> <b>仅文生视频有效</b>。你带了 <code>image_url</code>（图生视频），画面比例由输入图片决定，我们会忽略这个参数（不报错）。</p>
+<p><b>Q9：支持 base64 传图吗？</b><br>不支持。<code>image_url</code> 必须是公网可访问的 http/https 地址。传 <code>data:...</code> 会被判 <code>400 invalid_parameter</code>。</p>
+<p><b>Q10：我把字段名拼错了，为什么没报错？</b><br>⚠️ <b>本接口会静默忽略不认识的字段</b>，按默认值生成并<b>正常计费</b>。请对照 §3 的字段表核对拼写。</p>
+<p><b>Q11：<code>vendor_ambiguous</code> 之后我重试了，会被扣两次吗？</b><br>有可能。这一支的本质是"厂商可能已经接了单"，重试等于赌双扣。请先查一次状态、或联系我们核对（§8.3）。</p>
+<p><b>Q12：支持回调（webhook）吗？</b><br>暂不支持，请使用轮询。</p>
+<p><b>Q13：能不能主动取消一个任务？</b><br>暂不支持。已提交的任务会自然跑到终态（成功或失败）。</p>
+<p><b>Q14：提交失败了，但响应里给了 <code>request_id</code>，是不是其实成功了？</b><br>❌ 不是。<b><code>request_id</code> 不是成功标志</b> —— 它在请求一进入我们服务时就已经生成，成功、参数错、余额不足、被限流、我方故障都会有值。它是<b>报障和对账的抓手</b>。</p>
+<p>判断提交成败请用 <b>HTTP 状态码</b>（200）或 <b><code>code</code></b>（<code>"ok"</code>）。提交失败时 <code>status</code> 会是 <code>failed</code>（<b>厂商 4xx 拒绝</b>，你自己能改）或 <code>error</code>（<b>厂商 5xx / 结局不明</b>，要联系我们）。你拿这个 <code>request_id</code> 去查询，得到的 <code>status</code> 与提交时一致（提交阶段就失败的单我们也留了一条记录，便于对账）。</p>
+<p><b>Q15：<code>status</code> 会有 <code>null</code> 吗？</b><br><b>不会。</b> <code>status</code> 恒为 <code>running</code> / <code>succeeded</code> / <code>failed</code> / <code>error</code> 之一，客户端 enum 里不用处理 null。</p>
+<p><b>Q16：<code>failed</code> 和 <code>error</code> 有什么区别？</b></p>
+<table class="doc-tbl">
+<thead><tr><th></th><th><code>failed</code></th><th><code>error</code></th></tr></thead>
+<tbody>
+<tr><td>谁的原因</td><td><b>厂商明确说没成</b>（内容违规、参数被拒、生成失败）</td><td><b>说不清</b>（厂商 5xx / 结局不明 / 超时）或<b>我方故障</b>（单号查不到、被限流）</td></tr>
+<tr><td>扣费</td><td><b>不扣</b>，全额退</td><td><b>按保底价结算</b>（可能已扣）</td></tr>
+<tr><td>你的动作</td><td>改 prompt / 参数，<b>自己重试</b></td><td><b>联系我们</b>并附 <code>request_id</code>，<b>不要盲目重试</b></td></tr>
+</tbody>
+</table>
+<p>一句话：<b><code>failed</code> 你自己能解决，<code>error</code> 必须找我们。</b> 完整对照见 §6.1。</p>
+<p><b>Q17：为什么 <code>status</code> 叫 <code>error</code>，和信封里的 <code>error</code> 字段重名？</b><br>两者无关：<code>status</code> 的取值 <code>"error"</code> 是<b>任务状态</b>，信封里的 <code>error</code> 字段是<b>厂商返回原文</b>。只是字符串恰好同名 —— 别把 <code>status: "error"</code> 理解成"<code>error</code> 字段有内容"。</p>
+</div>
+<div class="doc-sec">
+<h3>十二、报障须知</h3>
+<p>提工单/联系我们时请附上：</p>
+<ol>
+<li><b><code>request_id</code></b>（形如 <code>OPENAPI-2112053390602141698</code>）—— 提交接口与查询接口都会返回，这是最快的定位方式</li>
+<li>调用的<b>接口</b>（提交 / 查询）与 <b>HTTP 状态码 + 完整响应体</b></li>
+<li>如果是提交接口的失败：附上你的<b>请求体</b>（<code>prompt</code> 可以脱敏，但请保留字段结构）</li>
+<li>如果任务长时间停在 <code>running</code>：附上<b>提交时间</b>（精确到分）</li>
+</ol>
+<div class="doc-tip">我们有 <code>request_id</code> 就能查到：这次调用传了什么参数、厂商返回了什么原文、当前结算状态。</div>
+</div>
+</div>
+<div class="doc-body" id="docSeedream" hidden>
+<h2 style="margin:0 0 4px;font-size:17px">Seedream-Image-v5.0-pro 生图 API 接入文档</h2>
+<div class="doc-tip">文档版本：v1.1　更新日期：2026-10-19适用模型编码：<code>seedream-image-v5.0-pro-api</code></div>
+<p>本文档面向<b>外部接入方</b>。按本文档填参数即可完成接入。</p>
+<div class="doc-sec">
+<h3>一、基本信息</h3>
+<table class="doc-tbl">
+<thead><tr><th>项</th><th>值</th></tr></thead>
+<tbody>
+<tr><td>接口地址</td><td><code>POST https://shtokens.cn/admin-api/v1/images/seedream-image-v5.0-pro-api</code></td></tr>
+<tr><td>鉴权方式</td><td>请求头 <code>Authorization: Bearer &lt;你的 API Key&gt;</code></td></tr>
+<tr><td>请求类型</td><td><code>Content-Type: application/json</code>（<b>必填</b>，缺失返回 415）</td></tr>
+<tr><td>响应类型</td><td><code>application/json;charset=UTF-8</code></td></tr>
+<tr><td>调用方式</td><td><b>同步</b>。一次请求一次返回，实测耗时 <b>40~130 秒</b>（图层拆分更慢）</td></tr>
+<tr><td>单次出图</td><td>1 张（<code>layer_decomposition</code> 开启时返回 1 底图 + ≤16 图层，且<b>必须传有且只有 1 张参考图</b>，见 §3.6）</td></tr>
+</tbody>
+</table>
+<h4>1.1 最小可运行示例（curl）</h4>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('sdC1')">复制代码</button>
+<pre id="sdC1" style="margin:0;white-space:pre-wrap">curl -X POST 'https://shtokens.cn/admin-api/v1/images/seedream-image-v5.0-pro-api' \
+  -H 'Authorization: Bearer sk-live-xxxxxxxxxxxxxxxx' \
+  -H 'Content-Type: application/json' \
+  -d '{"prompt":"一只橘猫坐在木质窗台上，午后柔光，水彩插画风格"}'</pre>
+</div>
+<p>Windows CMD（JSON 内层双引号要写成 <code>\"</code>）：</p>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('sdC2')">复制代码</button>
+<pre id="sdC2" style="margin:0;white-space:pre-wrap">curl.exe -X POST "https://shtokens.cn/admin-api/v1/images/seedream-image-v5.0-pro-api" -H "Authorization: Bearer sk-live-xxxxxxxxxxxxxxxx" -H "Content-Type: application/json" -d "{\"prompt\":\"test\"}"</pre>
+</div>
+<div class="doc-tip"><b>调用方务必把读取超时设到 600 秒以上（建议 1200 秒）</b>，默认超时（常见 30s / 60s）容易误判成失败。见 §6。</div>
+</div>
+<div class="doc-sec">
+<h3>二、鉴权</h3>
+<ol>
+<li>联系企业管理员为成员开通专属 API Key，在"我的API"页面中可以获取，形如 <code>sk-live-</code> + 64 位十六进制。</li>
+<li>每次请求带上请求头：</li>
+</ol>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('sdC3')">复制代码</button>
+<pre id="sdC3" style="margin:0;white-space:pre-wrap">Authorization: Bearer 你的key</pre>
+</div>
+<ol start="3">
+<li>Key 需要<b>授权到本模型</b>才能调用，否则返回 <code>403 model_not_authorized</code>。由企业管理员对成员进行自定义授权各模型</li>
+</ol>
+<p><b>安全提示</b>：Key 等同于账号密码，不要写进前端代码、App 包体、公开仓库或日志。泄露后立即联系企业管理员进行重置key或停用key。</p>
+</div>
+<div class="doc-sec">
+<h3>三、请求参数</h3>
+<table class="doc-tbl">
+<thead><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>prompt</code></td><td>string</td><td><b>是</b></td><td>提示词，<b>≤ 600 字符</b></td></tr>
+<tr><td><code>images</code></td><td>string[]</td><td>否</td><td>参考图 URL 列表，<b>≤ 10 张</b>，见 §3.2</td></tr>
+<tr><td><code>size</code></td><td>string</td><td>否</td><td>输出尺寸：档位 <code>1K</code> / <code>1.5K</code> / <code>2K</code>，或像素 <code>宽x高</code>，见 §3.3</td></tr>
+<tr><td><code>layer_decomposition</code></td><td>boolean</td><td>否</td><td>图层拆分，见 §3.6</td></tr>
+<tr><td><code>optimize_prompt_options</code></td><td>object</td><td>否</td><td>提示词优化，见 §3.5</td></tr>
+<tr><td><code>output_format</code></td><td>string</td><td>否</td><td><code>png</code> / <code>jpeg</code>（不传由模型决定）</td></tr>
+<tr><td><code>background</code></td><td>string</td><td>否</td><td><code>transparent</code> / <code>opaque</code>（不传由模型决定）</td></tr>
+<tr><td><code>watermark</code></td><td>boolean</td><td>否</td><td><code>true</code> 在图片右下角加「AI 生成」水印</td></tr>
+<tr><td><code>response_format</code></td><td>string</td><td>否</td><td><b>只接受 <code>url</code></b></td></tr>
+<tr><td><code>model</code></td><td>string</td><td>否</td><td>可省略。若传，必须等于 <code>seedream-image-v5.0-pro-api</code></td></tr>
+</tbody>
+</table>
+<h4>3.1 prompt</h4>
+<ul>
+<li>必填，为空或全空白返回 <code>400 invalid_parameter</code>（<code>Field 'prompt' is required</code>）</li>
+<li>超过 600 字符返回 <code>400 invalid_parameter</code></li>
+<li>长度按<b>字符数</b>计算，中文一个字算 1</li>
+</ul>
+<h4>3.2 images（参考图 / 图生图）</h4>
+<ul>
+<li>不传 <code>images</code> = 纯文生图；传了 = 图生图（参考图风格/内容）</li>
+<li>只能是<b>公网可直接访问的 http / https URL</b>，单条 ≤ 2000 字符</li>
+<li><b>不支持 base64</b>（<code>data:image/png;base64,...</code> 会被拒），也<b>不支持需要登录鉴权的地址</b></li>
+<li>最多 10 张</li>
+<li>可用带签名的临时地址，并保证在我们拉取时（请求发出后的几十秒内）仍然有效</li>
+</ul>
+<h4>3.3 size</h4>
+<p>两种写法，<b>不能混用</b>：</p>
+<table class="doc-tbl">
+<thead><tr><th>写法</th><th>示例</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>档位</td><td><code>1K</code>、<code>1.5K</code>、<code>2K</code></td><td><code>K</code> 是<b>大写</b></td></tr>
+<tr><td>像素</td><td><code>2048x2048</code></td><td>分隔符必须是<b>小写 <code>x</code></b>，写 <code>2048X2048</code> 会返回专门的错误提示</td></tr>
+</tbody>
+</table>
+<p>像素写法的约束：</p>
+<ul>
+<li>总像素必须落在 <b>921600 ~ 4624220</b> 之间（约 96 万 ~ 462 万像素）</li>
+<li>宽高比必须在 <b>1/16 ~ 16</b> 之间</li>
+</ul>
+<div class="doc-tip" style="background:#fffbe6;color:#ad6800;border:1px solid #ffe58f">⚠️ <b><code>size</code> 是期望值，不是保证值。</b> 实测同样传 <code>2K</code>，不同请求返回过 <code>2816x1584</code>、<code>2496x1664</code>。<b>实际尺寸一律以响应里的 <code>result.data[0].size</code> 为准</b>，不要用传的值去做后续排版假设。</div>
+<h4>3.4 output_format / background / watermark</h4>
+<ul>
+<li><code>output_format</code>：<code>png</code> 或 <code>jpeg</code>（小写）。实际输出的格式<b>以响应里的 <code>output_format</code> 为准</b></li>
+<li><code>background</code>：<code>transparent</code> 透明 / <code>opaque</code> 不透明</li>
+<li><code>watermark</code>：<code>true</code> 会在右下角烙「AI 生成」字样</li>
+</ul>
+<h4>3.5 optimize_prompt_options</h4>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('sdC4')">复制代码</button>
+<pre id="sdC4" style="margin:0;white-space:pre-wrap">"optimize_prompt_options": { "mode": "standard" }</pre>
+</div>
+<p><code>mode</code> 取值：<code>standard</code>（质量更高、更慢）/ <code>fast</code>（更快、效果略低）。</p>
+<h4>3.6 layer_decomposition（图层拆分）</h4>
+<p><b>把一张已有的成品图拆成可分层编辑的素材</b>：传 <code>true</code> 时，输出 <b>1 张底图 + 最多 16 个透明 PNG 图层</b>，全部放在 <code>result.data</code> 数组里（所以数组长度会大于 1）。适合海报、贴纸、UI 素材这类需要分层编辑的场景。</p>
+<div class="doc-tip" style="background:#fffbe6;color:#ad6800;border:1px solid #ffe58f">⚠️ <b>规则：开启时 <code>images</code> 必须有且只有 1 张参考图</b>（数组长度 <b>恰好 1</b> —— 0 张不行，2 张及以上也不行）。它是<b>图生图</b>的变体，做不了纯文生图。</div>
+<p>写错的请求<b>在调用模型之前</b>就会被我们拦下，返回 <code>400 invalid_parameter</code>，<b>不消耗生成、不产生费用、也没有厂商单号</b>（我们的 <code>request_id</code> 仍然有，报障时能用）：</p>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('sdC5')">复制代码</button>
+<pre id="sdC5" style="margin:0;white-space:pre-wrap">{
+  "code": "invalid_parameter",
+  "message": "Field 'layer_decomposition' requires exactly one item in 'images' (got 0)",
+  "request_id": "OPENAPI-2112053390602141698",
+  "model_code": "seedream-image-v5.0-pro-api",
+  "result": null,
+  "error": null
+}</pre>
+</div>
+<table class="doc-tbl">
+<thead><tr><th>你的请求</th><th>结果</th></tr></thead>
+<tbody>
+<tr><td><code>layer_decomposition: true</code> + <b>恰好 1 张</b></td><td>✅ 正常出图</td></tr>
+<tr><td><code>layer_decomposition: true</code> + <b>0 张</b></td><td>❌ <code>400 invalid_parameter</code>，<code>got 0</code></td></tr>
+<tr><td><code>layer_decomposition: true</code> + <b>≥2 张</b></td><td>❌ <code>400 invalid_parameter</code>，<code>got N</code></td></tr>
+<tr><td>不传 / <code>false</code> + 任意张数（≤10）</td><td>✅ 不受此约束</td></tr>
+</tbody>
+</table>
+<p><b>响应里每个图层会带这几个厂商原生字段</b>（原样透传）：</p>
+<table class="doc-tbl">
+<thead><tr><th>字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>z_index</code></td><td>叠放顺序。<b><code>0</code> 是底图</b>（没有 <code>bounding_box</code>），从 <code>1</code> 起是图层</td></tr>
+<tr><td><code>bounding_box.absolute</code></td><td>图层在<b>底图坐标系</b>里的矩形 <code>[x1, y1, x2, y2]</code></td></tr>
+<tr><td><code>bounding_box.normalized</code></td><td>同一矩形的 0~1000 归一化值；<b>要精确还原请用 <code>absolute</code></b></td></tr>
+<tr><td><code>name</code></td><td>图层名，如 <code>Medusa</code>、<code>Main title text</code></td></tr>
+<tr><td><code>description</code></td><td>图层内容描述（英文）</td></tr>
+</tbody>
+</table>
+<div class="doc-tip" style="background:#fffbe6;color:#ad6800;border:1px solid #ffe58f">⚠️ <b>图层的 <code>size</code> 不等于它 <code>bounding_box</code> 的尺寸</b>（实测 <code>Medusa</code> 的盒子是 1262×1360，但图层 PNG 是 1652×1780）。合成时请按 <code>bounding_box</code> 缩放放置，不要按 PNG 尺寸直接贴。</div>
+</div>
+<div class="doc-sec">
+<h3>四、响应结构</h3>
+<h4>4.1 统一信封</h4>
+<p><b>无论成功失败，响应体都是这 6 个字段</b>，不存在的值是 <code>null</code>（不会省略键）：</p>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('sdC6')">复制代码</button>
+<pre id="sdC6" style="margin:0;white-space:pre-wrap">{
+  "code": "ok",
+  "message": "success",
+  "request_id": "OPENAPI-2111733560938332162",
+  "model_code": "seedream-image-v5.0-pro-api",
+  "result": { },
+  "error": null
+}</pre>
+</div>
+<table class="doc-tbl">
+<thead><tr><th>字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>code</code></td><td>平台判定码。<code>ok</code> = 成功；其余见 §5</td></tr>
+<tr><td><code>message</code></td><td>可读说明。<b>平台侧失败时，唯一的原因就在这里</b></td></tr>
+<tr><td><code>request_id</code></td><td><b>我们的调用单号</b>，报障与对账都用它。<b>从请求进入我们服务的那一刻就已生成</b>，所以成功、失败、参数错、余额不足、限流、我方内部故障都会有值。只有一种情况为 <code>null</code>：请求在<b>网关层</b>就被拦下（405 / 413 / 返 HTML 页面），根本没到我们接口 —— 见 §5.1 末尾的说明</td></tr>
+<tr><td><code>model_code</code></td><td>平台模型编码，固定 <code>seedream-image-v5.0-pro-api</code>。<b>例外</b>：请求体连解析都没通过时（<code>invalid_request</code> / <code>invalid_content_type</code> / Bean Validation 的 <code>invalid_parameter</code>）为 <code>null</code> —— 那时我们刻意不从请求路径去猜</td></tr>
+<tr><td><code>result</code></td><td>成功时：<b>厂商原始返回体，原样透传</b>（我们一个字段都不删不改）</td></tr>
+<tr><td><code>error</code></td><td>失败时：<b>厂商原始返回体，原样透传</b>；平台侧失败为 <code>null</code></td></tr>
+</tbody>
+</table>
+<div class="doc-tip">字段顺序不保证稳定，请按字段名解析，不要依赖顺序。</div>
+<h4>4.2 成功响应（真实样例）</h4>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('sdC7')">复制代码</button>
+<pre id="sdC7" style="margin:0;white-space:pre-wrap">{
+  "code": "ok",
+  "message": "success",
+  "request_id": "OPENAPI-2111733560938332162",
+  "model_code": "seedream-image-v5.0-pro-api",
+  "result": {
+    "created": 1792311551,
+    "data": [
+      {
+        "output_format": "jpeg",
+        "size": "2496x1664",
+        "url": "https://aigc-output-image-xxxx.cos.ap-guangzhou.myqcloud.com/1463848386/xxx_0.jpg?q-sign-algorithm=sha1&amp;q-ak=...&amp;q-signature=..."
+      }
+    ],
+    "model": "doubao-seedream-5-0-pro-260628",
+    "tokenhub_usage": { "total_tokens": 60000 },
+    "request_id": "eadfe09e-4efb-4b15-abd8-411ec3de98c2"
+  },
+  "error": null
+}</pre>
+</div>
+<p><b>取图地址：<code>result.data[0].url</code></b>（多张时遍历 <code>result.data</code>）。</p>
+<p>几个要点：</p>
+<ol>
+<li><b>地址有效期 12 小时</b>。过期后返回 403。建议生成后立即转存到自己的对象存储</li>
+<li><code>result.model</code> 是厂商内部版本号（<code>doubao-seedream-5-0-pro-260628</code>），与你请求的模型编码不同是正常的</li>
+<li><code>result.request_id</code> 是<b>厂商的</b>单号，我们的在顶层 <code>request_id</code>。两个都在，报障时优先给我们的</li>
+<li><code>result</code> 是厂商原文，<b>可能随厂商版本新增字段</b>，请忽略你不认识的字段</li>
+</ol>
+<h4>4.3 本平台侧失败</h4>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('sdC8')">复制代码</button>
+<pre id="sdC8" style="margin:0;white-space:pre-wrap">{
+  "code": "invalid_parameter",
+  "message": "Field 'prompt' is required",
+  "request_id": "OPENAPI-2112053390602141698",
+  "model_code": "seedream-image-v5.0-pro-api",
+  "result": null,
+  "error": null
+}</pre>
+</div>
+<p><b>这种失败 <code>error</code> 恒为 <code>null</code>，原因只在 <code>message</code> 里</b>，且<b>不会产生费用</b>。<code>request_id</code> 照样有值 —— 这类报障同样可以凭它定位。</p>
+<h4>4.4 厂商侧失败</h4>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('sdC9')">复制代码</button>
+<pre id="sdC9" style="margin:0;white-space:pre-wrap">{
+  "code": "vendor_rejected",
+  "message": "Upstream rejected the request",
+  "request_id": "OPENAPI-2111735576490147842",
+  "model_code": "seedream-image-v5.0-pro-api",
+  "result": null,
+  "error": {
+    "error": {
+      "message": "The request failed because the output image may be related to copyright restrictions.",
+      "type": "image_generation_user_error",
+      "param": null,
+      "code": "server_error"
+    }
+  }
+}</pre>
+</div>
+<p><b>三个必须知道的坑：</b></p>
+<ol>
+<li><b><code>error</code> 里面还有一层 <code>error</code></b> —— 请看 <code>error.error.code</code>。厂商失败体顶层本来就带 <code>error</code> 键，我们原样透传，所以路径和厂商文档完全一致</li>
+<li><b><code>message</code> 只是一句概括</b>，真正的原因（版权、审核、参数）要看 <code>error</code> 里的厂商原文</li>
+</ol>
+</div>
+<div class="doc-sec">
+<h3>五、错误处理</h3>
+<h4>5.1 HTTP 状态码 + code 对照</h4>
+<p><b>HTTP 状态码保留真实语义</b>：给网关、监控、你的重试中间件看。<code>code</code> 更细，给你的业务分支看。</p>
+<table class="doc-tbl">
+<thead><tr><th>HTTP</th><th><code>code</code></th><th>含义</th><th>建议处理方式</th></tr></thead>
+<tbody>
+<tr><td>200</td><td><code>ok</code></td><td>成功</td><td>—</td></tr>
+<tr><td>400</td><td><code>invalid_parameter</code></td><td>你的参数不符合要求（缺 prompt、size 格式、传了 <code>b64_json</code>、<code>layer_decomposition</code> 要求 <code>images</code> 恰好 1 张等）</td><td><b>修参数，不要重试</b></td></tr>
+<tr><td>400</td><td><code>invalid_request</code></td><td>请求体不是合法 JSON（或为空）</td><td><b>修 body，不要重试</b></td></tr>
+<tr><td>400</td><td><code>vendor_rejected</code></td><td>厂商拒绝（内容审核、版权限制、厂商侧参数校验失败）</td><td><b>改 prompt / 换参考图，不要原样重试</b></td></tr>
+<tr><td>401</td><td><code>invalid_api_key</code></td><td>Key 无效、停用或缺失</td><td>检查 Key</td></tr>
+<tr><td>402</td><td><code>insufficient_quota</code></td><td>账户余额不足</td><td>联系管理员充值</td></tr>
+<tr><td>403</td><td><code>model_not_authorized</code></td><td>这把 Key 未被授权调用本模型</td><td>联系我们开通授权</td></tr>
+<tr><td>404</td><td><code>model_not_found</code></td><td>模型不存在或已下架</td><td>联系我们</td></tr>
+<tr><td>413</td><td><code>vendor_rejected</code></td><td>请求体过大（参考图太多/太大）</td><td>压缩或减少参考图</td></tr>
+<tr><td>415</td><td><code>invalid_content_type</code></td><td>缺 <code>Content-Type</code> 或不是 <code>application/json</code></td><td>补请求头</td></tr>
+<tr><td>429</td><td><code>rate_limit_exceeded</code></td><td><b>我们这边</b>并发已满</td><td>退避重试，见 §6</td></tr>
+<tr><td>429</td><td><code>vendor_rejected</code></td><td><b>厂商那边</b>限流</td><td>退避重试</td></tr>
+<tr><td>500</td><td><code>upstream_not_configured</code></td><td>我方上游凭证未配置（运维问题）</td><td><b>联系我们</b></td></tr>
+<tr><td>500</td><td><code>internal_error</code></td><td>我方内部异常</td><td><b>联系我们，不要重试</b>（重试会重新冻结一笔额度，见 §7）</td></tr>
+<tr><td>500</td><td><code>vendor_rejected</code></td><td>厂商鉴权失败（<b>我们的凭证问题</b>）</td><td><b>联系我们</b></td></tr>
+<tr><td>502</td><td><code>vendor_rejected</code></td><td>厂商服务端故障</td><td>退避重试</td></tr>
+<tr><td>502</td><td><code>vendor_ambiguous</code></td><td><b>结局无法判断</b>（已发出但没拿到明确结果）</td><td>见 §6.3，<b>不要盲目重试</b></td></tr>
+</tbody>
+</table>
+<div class="doc-tip" style="background:#fffbe6;color:#ad6800;border:1px solid #ffe58f">⚠️ 如果你收到的错误响应<b>不是上面这 6 个字段的 JSON</b>，而是一段 <b>HTML 页面</b>（常见于 405 / 413 / 502），说明请求在<b>网关层</b>就被拦下了，根本还没到我们的接口。请先核对 §1 的地址、请求方法（必须是 <code>POST</code>）和请求头。</div>
+<h4>5.2 判定"是谁的问题"</h4>
+<table class="doc-tbl">
+<thead><tr><th><code>code</code> 前缀 / 取值</th><th>谁的问题</th><th>你的动作</th></tr></thead>
+<tbody>
+<tr><td><code>ok</code></td><td>—</td><td>成功</td></tr>
+<tr><td><code>invalid_parameter</code> / <code>invalid_request</code> / <code>invalid_content_type</code></td><td><b>你的请求</b></td><td>照着 <code>message</code> 改</td></tr>
+<tr><td><code>invalid_api_key</code> / <code>insufficient_quota</code> / <code>model_not_authorized</code> / <code>model_not_found</code></td><td><b>账户/授权配置</b></td><td>找我们</td></tr>
+<tr><td><code>vendor_rejected</code></td><td><b>生成内容被拒</b></td><td>改 prompt 或参考图</td></tr>
+<tr><td><code>rate_limit_exceeded</code></td><td><b>忙</b></td><td>退避重试</td></tr>
+<tr><td><code>upstream_not_configured</code> / <code>internal_error</code> / <code>vendor_ambiguous</code></td><td><b>我们这边</b></td><td>找我们，附上 <code>request_id</code>（这些失败都有单号）</td></tr>
+</tbody>
+</table>
+</div>
+<div class="doc-sec">
+<h3>六、超时与重试（<b>最容易出事的地方，请务必读完</b>）</h3>
+<h4>6.1 超时设置</h4>
+<table class="doc-tbl">
+<thead><tr><th>项</th><th>建议值</th></tr></thead>
+<tbody>
+<tr><td>连接超时</td><td>10 秒</td></tr>
+<tr><td><b>读取超时</b></td><td><b>≥ 600 秒，建议 1200 秒</b></td></tr>
+</tbody>
+</table>
+<p>读取超时设短了（比如默认 30s / 60s），你会把<b>正在成功生成</b>的请求判成失败。我们服务端的上限就是 20 分钟，<b>你的读取超时不要比它短</b> —— 否则长请求会被你单方面掐断，而我们这边跑完照样计费（见 §6.3）。</p>
+<h4>6.2 可以重试 / 不可以重试</h4>
+<table class="doc-tbl">
+<thead><tr><th>情况</th><th>是否重试</th></tr></thead>
+<tbody>
+<tr><td><code>429</code>（两个来源都一样）</td><td>✅ 退避重试，建议 1s → 2s → 4s → 8s</td></tr>
+<tr><td><code>502</code></td><td>✅ 退避重试</td></tr>
+<tr><td><code>500 internal_error</code></td><td>❌ <b>不要重试</b>，联系我们 —— 问题可能不会因为重试而消失</td></tr>
+<tr><td><code>500 upstream_not_configured</code></td><td>❌ <b>不要重试</b>，联系我们</td></tr>
+<tr><td><code>400</code> / <code>413</code> / <code>415</code> / <code>422</code></td><td>❌ <b>改请求再发，原样重试一定还是失败</b></td></tr>
+<tr><td><code>401</code> / <code>402</code> / <code>403</code> / <code>404</code></td><td>❌ 先解决 Key / 余额 / 授权</td></tr>
+<tr><td><b>读取超时</b></td><td>⚠️ <b>见 §6.3</b></td></tr>
+</tbody>
+</table>
+<h4>6.3 ⚠️ 客户端超时 ≠ 没扣费，也 ≠ 没出图</h4>
+<p><b>这是本接口最重要的一条。</b> 生图是同步接口，你的连接断开<b>不会中止我们这边的生成</b>。</p>
+<p>所以：</p>
+<ul>
+<li><b>读取超时后不要立刻重试。</b> 你重试会<b>再扣一次费</b>，而且可能产出两张你只需要一张的图</li>
+<li>接口<b>没有幂等键</b>，我们不识别"这两次是同一个意图"</li>
+<li>超时后想确认到底有没有出图：<b>联系我们，提供「调用时间 + 你的 Key 后四位」</b> 我们不保证一定能追溯到产出物</li>
+</ul>
+<h4>6.4 并发</h4>
+<p>并发过高返回 <code>429 rate_limit_exceeded</code>。</p>
+<ul>
+<li>建议单方并发控制在 <b>5~10</b> 以内</li>
+<li>不要用固定间隔的死循环重试，用指数退避</li>
+</ul>
+</div>
+<div class="doc-sec">
+<h3>七、计费口径</h3>
+<table class="doc-tbl">
+<thead><tr><th>项</th><th>口径</th></tr></thead>
+<tbody>
+<tr><td>计费单位</td><td><b>tokens</b></td></tr>
+<tr><td>单价</td><td>按双方协议的总 token 单价计算，详见商务或模型价格</td></tr>
+<tr><td>预扣</td><td>请求开始时按单张冻结额度，结算时按实际用量扣费并释放差额</td></tr>
+<tr><td>生成失败（<code>vendor_rejected</code> 等明确未产出）</td><td><b>不扣费</b></td></tr>
+<tr><td>结局无法判断（<code>vendor_ambiguous</code>）</td><td>该笔<b>挂起待人工核对</b>，核对期间可能先冻结</td></tr>
+<tr><td>我方内部故障导致请求被终止（<code>internal_error</code>）</td><td>该笔预扣<b>保持冻结</b>，由我们人工释放 —— 请携「调用时间 + Key 后 4 位」联系我们，<b>不要重试</b></td></tr>
+</tbody>
+</table>
+</div>
+<div class="doc-sec">
+<h3>八、完整示例</h3>
+<h4>8.1 文生图（带参数）</h4>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('sdC10')">复制代码</button>
+<pre id="sdC10" style="margin:0;white-space:pre-wrap">curl -X POST 'https://shtokens.cn/admin-api/v1/images/seedream-image-v5.0-pro-api' \
+  -H 'Authorization: Bearer sk-live-xxxxxxxxxxxxxxxx' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "prompt": "赛博朋克风格的城市夜景，霓虹灯倒映在雨后的街道上",
+    "size": "2K",
+    "output_format": "png",
+    "watermark": false,
+    "optimize_prompt_options": { "mode": "standard" }
+  }'</pre>
+</div>
+<h4>8.2 图生图（带参考图）</h4>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('sdC11')">复制代码</button>
+<pre id="sdC11" style="margin:0;white-space:pre-wrap">curl -X POST 'https://shtokens.cn/admin-api/v1/images/seedream-image-v5.0-pro-api' \
+  -H 'Authorization: Bearer sk-live-xxxxxxxxxxxxxxxx' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "prompt": "把这张图改成水彩风格，保留构图",
+    "images": ["https://your-cdn.example.com/ref/photo.jpg"],
+    "size": "2K"
+  }'</pre>
+</div>
+<h4>8.3 图层拆分（把成品图拆成分层素材）</h4>
+<div class="doc-tip" style="background:#fffbe6;color:#ad6800;border:1px solid #ffe58f">⚠️ <code>images</code> 必须<b>恰好 1 张</b>，否则厂商拒绝。</div>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('sdC12')">复制代码</button>
+<pre id="sdC12" style="margin:0;white-space:pre-wrap">curl -X POST 'https://shtokens.cn/admin-api/v1/images/seedream-image-v5.0-pro-api' \
+  -H 'Authorization: Bearer sk-live-xxxxxxxxxxxxxxxx' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "prompt": "拆分成可编辑图层",
+    "images": ["https://your-cdn.example.com/poster/flat-poster.png"],
+    "layer_decomposition": true,
+    "output_format": "png",
+    "size": "2K"
+  }'</pre>
+</div>
+<p>响应里 <code>result.data</code> 会有多个元素：<b>第 1 个是底图，其余是透明 PNG 图层</b>。</p>
+<h4>8.4 Java（OkHttp）调用要点</h4>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('sdC13')">复制代码</button>
+<pre id="sdC13" style="margin:0;white-space:pre-wrap">Request request = new Request.Builder()
+        .url("https://shtokens.cn/admin-api/v1/images/seedream-image-v5.0-pro-api")
+        .header("Authorization", "Bearer " + apiKey)
+        .header("Content-Type", "application/json")
+        .post(RequestBody.create(payloadJson, MediaType.parse("application/json")))
+        .build();
+
+// 关键：读超时 ≥ 600 秒，建议 1200 秒（OkHttp 默认 10 秒，一定会失败）
+OkHttpClient client = new OkHttpClient.Builder()
+        .connectTimeout(10, TimeUnit.SECONDS)
+        .readTimeout(1200, TimeUnit.SECONDS)
+        .build();</pre>
+</div>
+<p>解析时：先判 HTTP 状态码，再判 <code>code</code> 是否等于 <code>"ok"</code>，最后才去 <code>result.data[0].url</code> 取图。</p>
+<h4>8.5 中文提示词的编码问题</h4>
+<p>命令行（Windows CMD 默认 GBK）直接传中文可能被编码成非 UTF-8 字节，导致 400 或乱码。建议把 JSON 写成 <b>UTF-8 文件</b>后按文件发送：</p>
+<div class="code-box" style="min-height:0">
+<button class="copy-code" onclick="copyCode('sdC14')">复制代码</button>
+<pre id="sdC14" style="margin:0;white-space:pre-wrap">curl -X POST '...' -H 'Authorization: Bearer xxx' -H 'Content-Type: application/json' --data-binary '@body.json'</pre>
+</div>
+</div>
+<div class="doc-sec">
+<h3>九、常见问题</h3>
+<p><b>Q1：我传了 <code>size: "2K"</code>，返回 <code>2816x1584</code>，是 bug 吗？</b><br>不是。<code>size</code> 是期望值，实际尺寸以响应里的 <code>data[0].size</code> 为准。</p>
+<p><b>Q2：<code>result.data[0].url</code> 昨天能用，今天 403 了。</b><br>厂商临时地址<b>有效期 12 小时</b>。请在生成后立即转存。</p>
+<p><b>Q3：返回 200 但 <code>code</code> 不是 <code>ok</code>？</b><br>不会。<code>code</code> 为 <code>ok</code> 时 HTTP 一定是 200；反之 HTTP 200 时 <code>code</code> 一定是 <code>ok</code>。请以 <code>code</code> 为准做分支。</p>
+<p><b>Q4：为什么 <code>error</code> 里套了一层 <code>error</code>？</b><br>厂商失败体顶层本来就带 <code>error</code> 键，我们原样透传。</p>
+<p><b>Q5：我把 <code>size</code> 拼成了 <code>sise</code>，为什么没报错？</b><br>⚠️ <b>本接口会静默忽略不认识的字段</b>，缺失了类似size字段，非必填字段会按默认值出图并<b>正常计费</b>。我们不会为此报错，<b>请务必对照 §3 的字段表核对拼写</b>。</p>
+<p><b>Q6：同一张图生成了两次，扣了两次费？</b><br>多半是第一次客户端超时后又重试了。见 §6.3 —— 超时后请先联系我们核对，不要直接重试。</p>
+<p><b>Q7：支持异步 / 回调 / 批量吗？</b><br>当前只提供<b>同步单张</b>接口。</p>
+<p><b>Q8：开了 <code>layer_decomposition</code>，返回 <code>400 invalid_parameter: Field 'layer_decomposition' requires exactly one item in 'images' (got N)</code>？</b></p>
+<p><code>images</code> 必须<b>有且只有 1 张</b>（<code>N</code> 就是你实际给了几张）。见 §3.6 —— 它是<b>图生图</b>，做不了纯文生图。这类请求在我们调用模型之前就被拦下了：<b>没有消耗、不扣费、也没有厂商单号</b>，但<b>我们的 <code>request_id</code> 有值</b>（报障照样能用）。把 <code>images</code> 改成 1 张重发即可。</p>
+<p><b>Q9：支持 base64 吗？</b><br>不支持，<b>进和出都是 URL</b>。参考图要公网可访问；生成结果是临时地址。</p>
+<p><b>Q10：能拿到不带水印的图吗？</b><br>默认就不带水印。<code>watermark: true</code> 才会加「AI 生成」字样。</p>
+</div>
+<div class="doc-sec">
+<h3>十、报障须知</h3>
+<p>提工单/联系我们时请附上：</p>
+<ol>
+<li><b><code>request_id</code></b>（形如 <code>OPENAPI-2111733560938332162</code>）</li>
+<li>如果客户端超时<b>没拿到响应</b>：调用时间（精确到分）+ Key 后 4 位，但不保证一定能追溯产出物。</li>
+<li>HTTP 状态码 + 完整响应体</li>
+</ol>
+</div>
+</div>
+<div class="doc-body" id="docComing" hidden></div>
+</div>
+</div>
+</div>
+  </div></section>
+</main>
+<!--BASE-JS-->
+<script>
+/* ==========================================================================
+   yxj-绘制原型 · 基础交互库 base.js
+   由注入脚本自动内联。模型只写业务逻辑，不要重复实现这里已有的能力。
+   全部能力挂在 window 上，可直接调用。
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  /* ---------- DOM 快捷方式 ---------- */
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const el = (tag, cls, html) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  };
+  const icon = (name, cls) => `<svg class="icon${cls ? ' ' + cls : ''}"><use href="#icon-${name}"/></svg>`;
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---------- Toast ---------- */
+  const TOAST_ICON = { success: 'check-circle', error: 'close-circle', warning: 'warning', info: 'info-circle' };
+  function showToast(msg, type, duration) {
+    type = type || 'success';
+    let box = $('.toast-container');
+    if (!box) { box = el('div', 'toast-container'); document.body.appendChild(box); }
+    const t = el('div', 'toast toast-' + type, icon(TOAST_ICON[type] || 'info-circle') + '<span>' + esc(msg) + '</span>');
+    box.appendChild(t);
+    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 220); }, duration || 2400);
+    return t;
+  }
+
+  /* ---------- 弹窗 / 抽屉 ----------
+     用法：<div class="modal-mask" id="mdEdit"><div class="modal">…</div></div>
+     声明式触发：<button data-modal-open="mdEdit">  <button data-modal-close>
+     代码触发：openModal('mdEdit') / closeModal('mdEdit')                       */
+  function openLayer(id) {
+    const m = typeof id === 'string' ? document.getElementById(id) : id;
+    if (!m) return null;
+    m.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    const first = m.querySelector('.field-input,.field-select,.field-textarea');
+    if (first) setTimeout(() => first.focus(), 60);
+    return m;
+  }
+  function closeLayer(id) {
+    const m = typeof id === 'string' ? document.getElementById(id) : id;
+    if (!m) return;
+    m.classList.remove('open');
+    if (!$('.modal-mask.open, .drawer-mask.open')) document.body.style.overflow = '';
+  }
+  function closeAllLayers() { $$('.modal-mask.open, .drawer-mask.open').forEach(closeLayer); }
+
+  document.addEventListener('click', (e) => {
+    const opener = e.target.closest('[data-modal-open]');
+    if (opener) { openLayer(opener.dataset.modalOpen); return; }
+    if (e.target.closest('[data-modal-close]')) { closeLayer(e.target.closest('.modal-mask,.drawer-mask')); return; }
+    if (e.target.classList.contains('modal-mask') || e.target.classList.contains('drawer-mask')) closeLayer(e.target);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllLayers(); });
+
+  /* ---------- 标签页 ----------
+     <div class="tabs" data-tabs><div class="tab-item active" data-tab="a">…</div>…</div>
+     <div class="tab-panel active" data-panel="a">…</div>
+     切换后派发 tabchange 事件（e.detail.key），业务逻辑监听即可              */
+  document.addEventListener('click', (e) => {
+    const item = e.target.closest('.tabs[data-tabs] .tab-item[data-tab]');
+    if (!item) return;
+    const bar = item.closest('.tabs');
+    $$('.tab-item', bar).forEach((t) => t.classList.toggle('active', t === item));
+    const scope = bar.dataset.tabs === 'true' || bar.dataset.tabs === '' ? document : $(bar.dataset.tabs);
+    if (scope) $$('.tab-panel', scope).forEach((p) => p.classList.toggle('active', p.dataset.panel === item.dataset.tab));
+    bar.dispatchEvent(new CustomEvent('tabchange', { bubbles: true, detail: { key: item.dataset.tab } }));
+  });
+
+  /* ---------- 下拉菜单 ----------
+     <div class="dropdown"><button class="btn" data-dropdown>…</button><div class="dropdown-menu">…</div></div> */
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[data-dropdown]');
+    const openOnes = $$('.dropdown.open');
+    openOnes.forEach((d) => { if (!trigger || d !== trigger.closest('.dropdown')) d.classList.remove('open'); });
+    if (trigger) { trigger.closest('.dropdown').classList.toggle('open'); return; }
+    const item = e.target.closest('.dropdown-item');
+    if (item) item.closest('.dropdown').classList.remove('open');
+  });
+
+  /* ---------- 侧边栏菜单 / 顶部导航 ----------
+     点击 .menu-item / .nav-item 自动切 active；带 data-page 的派发 navchange 事件  */
+  document.addEventListener('click', (e) => {
+    const mi = e.target.closest('.sidebar .menu-item, .topbar-nav .nav-item');
+    if (!mi) return;
+    const group = mi.closest('.sidebar, .topbar-nav');
+    $$('.menu-item, .nav-item', group).forEach((m) => m.classList.toggle('active', m === mi));
+    if (mi.dataset.page) {
+      $$('[data-page-panel]').forEach((p) => p.classList.toggle('hidden', p.dataset.pagePanel !== mi.dataset.page));
+      document.dispatchEvent(new CustomEvent('navchange', { detail: { page: mi.dataset.page } }));
+    } else if (!mi.dataset.keep) {
+      showToast('原型演示：该菜单暂未展开', 'info');
+    }
+  });
+
+  /* ---------- 表格全选 ----------
+     表头 <input type="checkbox" data-check-all="orderTable">
+     行内 <input type="checkbox" data-check="orderTable" value="id">
+     变化时派发 selectionchange（e.detail.keys / e.detail.count）到 document   */
+  function selectedKeys(name) { return $$('[data-check="' + name + '"]:checked').map((c) => c.value); }
+  function syncCheckAll(name) {
+    const all = $$('[data-check="' + name + '"]');
+    const on = all.filter((c) => c.checked);
+    const head = $('[data-check-all="' + name + '"]');
+    if (head) { head.checked = all.length > 0 && on.length === all.length; head.indeterminate = on.length > 0 && on.length < all.length; }
+    all.forEach((c) => { const tr = c.closest('tr'); if (tr) tr.classList.toggle('selected', c.checked); });
+    document.dispatchEvent(new CustomEvent('selectionchange', { detail: { name: name, keys: on.map((c) => c.value), count: on.length } }));
+  }
+  document.addEventListener('change', (e) => {
+    const head = e.target.closest('[data-check-all]');
+    if (head) {
+      const name = head.dataset.checkAll;
+      $$('[data-check="' + name + '"]').forEach((c) => { c.checked = head.checked; });
+      syncCheckAll(name); return;
+    }
+    const row = e.target.closest('[data-check]');
+    if (row) syncCheckAll(row.dataset.check);
+  });
+
+  /* ---------- 分页 ----------
+     renderPagination('#pager', {total, page, pageSize, onChange(page, pageSize)})  */
+  function renderPagination(target, opt) {
+    const box = typeof target === 'string' ? $(target) : target;
+    if (!box) return;
+    const pageSize = opt.pageSize || 10;
+    const total = opt.total || 0;
+    const pages = Math.max(1, Math.ceil(total / pageSize));
+    const cur = Math.min(Math.max(1, opt.page || 1), pages);
+    const btn = (label, page, cls) =>
+      '<div class="page-btn ' + (cls || '') + '"' + (page ? ' data-goto="' + page + '"' : '') + '>' + label + '</div>';
+    let html = '<div class="page-info">共 ' + total + ' 条 · 第 ' + cur + '/' + pages + ' 页</div>';
+    html += btn(icon('left'), cur > 1 ? cur - 1 : 0, cur > 1 ? '' : 'disabled');
+    const nums = [];
+    for (let i = 1; i <= pages; i++) {
+      if (i === 1 || i === pages || Math.abs(i - cur) <= 1) nums.push(i);
+      else if (nums[nums.length - 1] !== '...') nums.push('...');
+    }
+    nums.forEach((n) => { html += n === '...' ? btn('···', 0, 'dots') : btn(n, n, n === cur ? 'active' : ''); });
+    html += btn(icon('right'), cur < pages ? cur + 1 : 0, cur < pages ? '' : 'disabled');
+    if (opt.showSizeChanger !== false) {
+      html += '<select class="field-select" style="width:100px" data-page-size>' +
+        [10, 20, 50, 100].map((s) => '<option value="' + s + '"' + (s === pageSize ? ' selected' : '') + '>' + s + ' 条/页</option>').join('') +
+        '</select>';
+    }
+    box.className = 'pagination';
+    box.innerHTML = html;
+    box.onclick = (e) => {
+      const b = e.target.closest('[data-goto]');
+      if (b && opt.onChange) opt.onChange(+b.dataset.goto, pageSize);
+    };
+    const sizer = $('[data-page-size]', box);
+    if (sizer) sizer.onchange = () => { if (opt.onChange) opt.onChange(1, +sizer.value); };
+  }
+
+  /* ---------- 表单校验 ----------
+     字段加 required 属性即可；validateForm(formEl) 返回 true/false 并渲染错误
+     自定义规则：data-rule="mobile|email|number"，data-msg="自定义提示"       */
+  const RULES = {
+    mobile: [/^1[3-9]\d{9}$/, '请输入正确的手机号'],
+    email: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, '请输入正确的邮箱'],
+    number: [/^-?\d+(\.\d+)?$/, '请输入数字'],
+  };
+  function fieldError(field, msg) {
+    field.classList.toggle('invalid', !!msg);
+    let tip = field.parentElement.querySelector('.field-error');
+    if (!tip && msg) { tip = el('div', 'field-error'); field.parentElement.appendChild(tip); }
+    if (tip) tip.textContent = msg || '';
+  }
+  function validateForm(form) {
+    const scope = typeof form === 'string' ? $(form) : form;
+    if (!scope) return true;
+    let ok = true, firstBad = null;
+    $$('.field-input, .field-select, .field-textarea', scope).forEach((f) => {
+      let msg = '';
+      const val = (f.value || '').trim();
+      if (f.hasAttribute('required') && !val) msg = f.dataset.msg || '此项为必填项';
+      else if (val && f.dataset.rule && RULES[f.dataset.rule] && !RULES[f.dataset.rule][0].test(val))
+        msg = f.dataset.msg || RULES[f.dataset.rule][1];
+      fieldError(f, msg);
+      if (msg && !firstBad) firstBad = f;
+      if (msg) ok = false;
+    });
+    if (firstBad) { firstBad.focus(); showToast('请检查表单填写', 'error'); }
+    return ok;
+  }
+  document.addEventListener('input', (e) => {
+    const f = e.target.closest('.field-input, .field-textarea');
+    if (f && f.classList.contains('invalid')) fieldError(f, '');
+  });
+
+  /* ---------- 树 ---------- */
+  document.addEventListener('click', (e) => {
+    const caret = e.target.closest('.tree-caret');
+    if (caret) { e.stopPropagation(); caret.classList.toggle('open'); caret.closest('.tree-node').classList.toggle('open'); return; }
+    const row = e.target.closest('.tree-row');
+    if (row) {
+      $$('.tree-row', row.closest('.tree')).forEach((r) => r.classList.toggle('active', r === row));
+      row.dispatchEvent(new CustomEvent('treeselect', { bubbles: true, detail: { key: row.dataset.key } }));
+    }
+  });
+
+  /* ---------- 外壳渲染 ----------
+     renderShell({ mount:'#app', logo:'平台名', theme:'ant',
+                   nav:[{key,label}], menu:[{group:'分组名'},{key,label,icon,page}],
+                   active:'menuKey', user:'张伟', breadcrumb:['首页','订单'],
+                   title:'页面标题', desc:'副标题', actions:'<button…>' })
+     返回主内容区 DOM，业务内容 append 进去即可                                */
+  function renderShell(opt) {
+    opt = opt || {};
+    if (opt.theme) document.documentElement.dataset.theme = opt.theme;
+    const mount = $(opt.mount || '#app') || document.body;
+    const navHtml = (opt.nav || []).map((n) =>
+      '<div class="nav-item' + (n.key === opt.activeNav ? ' active' : '') + '" data-keep>' + esc(n.label) + '</div>').join('');
+    const menuHtml = (opt.menu || []).map((m) => m.group
+      ? '<div class="menu-group">' + esc(m.group) + '</div>'
+      : '<div class="menu-item' + (m.key === opt.active ? ' active' : '') + '"' +
+        (m.page ? ' data-page="' + m.page + '"' : '') + (m.key === opt.active ? ' data-keep' : '') + '>' +
+        (m.icon ? icon(m.icon) : '') + '<span>' + esc(m.label) + '</span></div>').join('');
+    const crumb = (opt.breadcrumb || []).map((c, i, a) =>
+      '<span' + (i === a.length - 1 ? ' class="strong"' : '') + '>' + esc(c) + '</span>' +
+      (i < a.length - 1 ? '<span class="sep">/</span>' : '')).join('');
+    mount.className = 'app';
+    mount.innerHTML =
+      '<div class="topbar">' +
+        '<div class="topbar-logo">' + (opt.logoIcon ? icon(opt.logoIcon) : '') + '<span>' + esc(opt.logo || '') + '</span></div>' +
+        '<div class="topbar-nav">' + navHtml + '</div>' +
+        '<div class="topbar-right">' +
+          icon('bell', 'pointer') +
+          '<div class="flex gap8"><div class="avatar">' + esc((opt.user || '用户').slice(0, 1)) + '</div><span>' + esc(opt.user || '用户') + '</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="body-wrap">' +
+        (opt.menu ? '<div class="sidebar">' + menuHtml + '</div>' : '') +
+        '<div class="main">' +
+          (crumb ? '<div class="breadcrumb">' + crumb + '</div>' : '') +
+          (opt.title ? '<div class="page-head"><div><div class="page-title">' + esc(opt.title) + '</div>' +
+            (opt.desc ? '<div class="page-desc">' + esc(opt.desc) + '</div>' : '') + '</div>' +
+            '<div class="page-actions">' + (opt.actions || '') + '</div></div>' : '') +
+          '<div class="page-content"></div>' +
+        '</div>' +
+      '</div>';
+    return $('.page-content', mount);
+  }
+
+  /* ---------- 风格切换悬浮按钮 ---------- */
+  const THEMES = ['ant', 'material', 'minimal', 'dark'];
+  const THEME_NAMES = { ant: 'Ant Design', material: 'Material Enterprise', minimal: 'Minimal Pro', dark: 'Dashboard Dark' };
+  function mountThemeSwitcher() {
+    const b = el('div', 'btn btn-primary', icon('bulb') + '<span>切换风格</span>');
+    b.style.cssText = 'position:fixed;right:24px;bottom:24px;z-index:900;box-shadow:var(--shadow-lg)';
+    b.onclick = () => {
+      const cur = document.documentElement.dataset.theme || 'ant';
+      const next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
+      document.documentElement.dataset.theme = next;
+      showToast('已切换到 ' + THEME_NAMES[next], 'info');
+    };
+    document.body.appendChild(b);
+  }
+
+  /* ---------- 通用工具 ---------- */
+  const debounce = (fn, ms) => { let t; return function () { clearTimeout(t); const a = arguments, c = this; t = setTimeout(() => fn.apply(c, a), ms || 300); }; };
+  const fmtNum = (n) => (n == null ? '-' : Number(n).toLocaleString('zh-CN'));
+  const fmtMoney = (n) => '¥' + Number(n || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtDate = (d, withTime) => {
+    const t = d instanceof Date ? d : new Date(d);
+    const p = (x) => String(x).padStart(2, '0');
+    const s = t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate());
+    return withTime ? s + ' ' + p(t.getHours()) + ':' + p(t.getMinutes()) + ':' + p(t.getSeconds()) : s;
+  };
+  const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const randInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+  /* 确认框：confirmBox('确定删除？', () => {…}) */
+  function confirmBox(text, onOk, opt) {
+    opt = opt || {};
+    const mask = el('div', 'modal-mask',
+      '<div class="modal narrow"><div class="modal-head"><div class="modal-title">' + esc(opt.title || '操作确认') + '</div>' +
+      '<div class="modal-close" data-modal-close>' + icon('close') + '</div></div>' +
+      '<div class="modal-body">' + esc(text) + '</div>' +
+      '<div class="modal-footer"><button class="btn" data-modal-close>取消</button>' +
+      '<button class="btn ' + (opt.danger ? 'btn-danger' : 'btn-primary') + '" data-ok>' + esc(opt.okText || '确定') + '</button></div></div>');
+    document.body.appendChild(mask);
+    requestAnimationFrame(() => openLayer(mask));
+    $('[data-ok]', mask).onclick = () => { closeLayer(mask); setTimeout(() => mask.remove(), 250); if (onOk) onOk(); };
+    mask.addEventListener('click', (e) => {
+      if (e.target === mask || e.target.closest('[data-modal-close]')) setTimeout(() => mask.remove(), 250);
+    });
+    return mask;
+  }
+
+  /* ---------- 导出 ---------- */
+  Object.assign(window, {
+    $, $$, el, icon, esc,
+    showToast, confirmBox,
+    openModal: openLayer, closeModal: closeLayer,
+    openDrawer: openLayer, closeDrawer: closeLayer, closeAllLayers,
+    renderPagination, validateForm, fieldError, selectedKeys, syncCheckAll,
+    renderShell, mountThemeSwitcher,
+    debounce, fmtNum, fmtMoney, fmtDate, daysAgo, pick, randInt,
+  });
+})();
+
+</script>
+<!--/BASE-JS-->
+<aside class="model-popover" id="modelPopover" role="tooltip" aria-hidden="true"></aside>
+<script>
+/* settle：结算方式（正常结算 / 保底扣费 / 解冻退还），未填默认正常结算；保底扣费无厂商用量，解冻退还实扣为 0 */
+const usageRows=[
+ {time:'今天 14:26:18',id:'req_8f2a_09231',model:'DeepSeek-V4.1-Flash API',im:'58600',ih:'14200',ot:'26400',raw:'99200',pm:'48.260',ph:'3.550',po:'34.610',points:'86.420',status:'成功'},
+ {time:'今天 13:52:07',id:'req_8f2a_09188',model:'GLM-5.3-FlashX API',im:'20400',ih:'6800',ot:'11400',raw:'38600',pm:'28.400',ph:'4.120',po:'29.300',points:'61.820',status:'成功'},
+ {time:'今天 12:41:55',id:'req_8f2a_09062',model:'DeepSeek-V4.1-Flash API',im:'92300',ih:'21500',ot:'36900',raw:'150700',pm:'74.800',ph:'9.350',po:'48.600',points:'132.750',status:'成功'},
+ {time:'昨天 18:32:09',id:'req_8f2a_08876',model:'DeepSeek-V4.1-Flash API',im:'30200',ih:'8400',ot:'12000',raw:'50600',pm:'27.150',ph:'2.830',po:'18.300',points:'48.280',status:'成功'},
+ {time:'昨天 16:18:43',id:'req_8f2a_08721',model:'GLM-5.3-FlashX API',im:'10500',ih:'3100',ot:'5100',raw:'18700',pm:'13.900',ph:'1.760',po:'12.500',points:'28.160',status:'成功'},
+ {time:'2026-09-02 10:06:31',id:'req_8f2a_08142',model:'DeepSeek-V4.1-Flash API',im:'0',ih:'0',ot:'0',raw:'0',pm:'0.000',ph:'0.000',po:'0.000',points:'0.000',status:'失败',settle:'解冻退还'},
+ /* 以下为演示数据，用于完整展示分页组件（10 条/页 → 2 页） */
+ {time:'2026-09-01 17:44:02',id:'req_8f2a_07986',model:'混元4-Preview API',im:'38500',ih:'0',ot:'23800',raw:'62300',ecw5m:'12000',ecw1h:'0',echit:'18500',ecwtot:'12000',pm:'77.000',ph:'0.000',po:'47.600',points:'124.600',status:'成功'},
+ {time:'2026-09-01 15:20:47',id:'req_8f2a_07931',model:'GLM-5.3-FlashX API',im:'0',ih:'0',ot:'0',raw:'0',pm:'0.000',ph:'0.000',po:'0.000',points:'70.560',status:'成功',settle:'保底扣费'},
+ {time:'2026-09-01 11:08:19',id:'req_8f2a_07855',model:'DeepSeek-V4.1-Flash API',im:'52100',ih:'13600',ot:'22700',raw:'88400',pm:'43.500',ph:'6.020',po:'28.400',points:'77.920',status:'成功'},
+ {time:'2026-08-31 16:52:33',id:'req_8f2a_07620',model:'混元4-Preview API',im:'21400',ih:'0',ot:'14500',raw:'35900',ecw5m:'0',ecw1h:'8400',echit:'6200',ecwtot:'8400',pm:'42.800',ph:'0.000',po:'29.000',points:'71.800',status:'成功'},
+ {time:'2026-08-31 10:14:56',id:'req_8f2a_07548',model:'DeepSeek-V4.1-Flash API',im:'71800',ih:'18200',ot:'30500',raw:'120500',pm:'59.400',ph:'8.100',po:'38.700',points:'106.200',status:'成功'},
+ {time:'2026-08-30 18:03:27',id:'req_8f2a_07390',model:'GLM-5.3-FlashX API',im:'30900',ih:'8600',ot:'13300',raw:'52800',pm:'39.200',ph:'6.080',po:'39.200',points:'84.480',status:'成功'},
+ {time:'2026-08-30 14:37:11',id:'req_8f2a_07312',model:'混元4-Preview API',im:'43000',ih:'0',ot:'28200',raw:'71200',pm:'86.000',ph:'0.000',po:'56.400',points:'142.400',status:'成功'},
+ {time:'2026-08-29 17:25:49',id:'req_8f2a_07165',model:'DeepSeek-V4.1-Flash API',im:'27500',ih:'7200',ot:'11600',raw:'46300',pm:'24.800',ph:'3.050',po:'16.300',points:'44.150',status:'成功'},
+ {time:'2026-08-29 11:52:03',id:'req_8f2a_07102',model:'GLM-5.3-FlashX API',im:'17200',ih:'4800',ot:'7400',raw:'29400',pm:'22.100',ph:'2.940',po:'22.000',points:'47.040',status:'成功'},
+ {time:'2026-08-28 16:40:38',id:'req_8f2a_06987',model:'混元4-Preview API',im:'35200',ih:'0',ot:'23400',raw:'58600',pm:'70.400',ph:'0.000',po:'46.800',points:'117.200',status:'成功'},
+ {time:'2026-08-28 10:22:15',id:'req_8f2a_06933',model:'DeepSeek-V4.1-Flash API',im:'0',ih:'0',ot:'0',raw:'0',pm:'0.000',ph:'0.000',po:'0.000',points:'0.000',status:'失败',settle:'解冻退还'},
+ /* 以下为近30天 / 近3个月及更早历史演示数据，用于验证时间筛选与 3 个月最大跨度 */
+ {time:'2026-08-20 15:12:08',id:'req_8f2a_06104',model:'DeepSeek-V4.1-Flash API',im:'41200',ih:'9600',ot:'18300',raw:'69100',pm:'36.400',ph:'2.400',po:'24.100',points:'62.900',status:'成功'},
+ {time:'2026-08-12 09:45:22',id:'req_8f2a_05482',model:'GLM-5.3-FlashX API',im:'26400',ih:'5200',ot:'12800',raw:'44400',pm:'33.200',ph:'3.100',po:'28.400',points:'64.700',status:'成功'},
+ {time:'2026-07-24 16:30:11',id:'req_8f2a_04219',model:'混元4-Preview API',im:'31800',ih:'0',ot:'19400',raw:'51200',pm:'63.600',ph:'0.000',po:'38.800',points:'102.400',status:'成功'},
+ {time:'2026-06-18 11:20:45',id:'req_8f2a_02890',model:'DeepSeek-V4.1-Flash API',im:'19500',ih:'4100',ot:'9200',raw:'32800',pm:'18.200',ph:'1.150',po:'12.800',points:'32.150',status:'成功'},
+ {time:'2026-05-15 14:05:33',id:'req_8f2a_01507',model:'混元4-Preview API',im:'22000',ih:'0',ot:'11000',raw:'33000',pm:'44.000',ph:'0.000',po:'22.000',points:'66.000',status:'成功'}
+];
+/* ===== 个人调用记录时间筛选（默认仅7天，最大跨度3个月） ===== */
+const DEMO_TODAY = '2026-09-03';
+const DEMO_YESTERDAY = '2026-09-02';
+let curTimePreset = '近7天';
+let customStart = null, customEnd = null;
+let filteredUsageRows = [];
+function addMonthsClamped(d, months){
+  const res = new Date(d.getTime());
+  const day = res.getDate();
+  res.setDate(1);
+  res.setMonth(res.getMonth() + months);
+  const maxDay = new Date(res.getFullYear(), res.getMonth() + 1, 0).getDate();
+  res.setDate(Math.min(day, maxDay));
+  return res;
+}
+function parseUsageTime(str){
+  if(str.startsWith('今天 ')) return new Date((DEMO_TODAY + ' ' + str.slice(3)).replace(' ','T'));
+  if(str.startsWith('昨天 ')) return new Date((DEMO_YESTERDAY + ' ' + str.slice(3)).replace(' ','T'));
+  return new Date(str.replace(' ','T'));
+}
+function fmtDT(d){
+  const p = n => String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+}
+function toLocalSecondInput(d){
+  return fmtDT(d).replace(' ','T');
+}
+function getActiveTimeRange(){
+  if(curTimePreset === '自定义' && customStart && customEnd){
+    return { start: customStart, end: customEnd };
+  }
+  const end = new Date(DEMO_TODAY + 'T23:59:59');
+  let start;
+  if(curTimePreset === '今日'){
+    start = new Date(DEMO_TODAY + 'T00:00:00');
+  }else if(curTimePreset === '近30天'){
+    start = new Date(DEMO_TODAY + 'T00:00:00');
+    start.setDate(start.getDate() - 29);
+  }else if(curTimePreset === '近3个月'){
+    start = addMonthsClamped(new Date(DEMO_TODAY + 'T00:00:00'), -3);
+  }else{
+    start = new Date(DEMO_TODAY + 'T00:00:00');
+    start.setDate(start.getDate() - 6);
+  }
+  return { start, end };
+}
+function switchTime(preset, btn){
+  curTimePreset = preset;
+  document.querySelectorAll('#timeSeg button').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  const customBtn = document.getElementById('btnCustomTime');
+  if(customBtn) customBtn.classList.remove('on');
+  const badge = document.getElementById('customTimeBadge');
+  if(badge) badge.style.display = 'none';
+  closeCustomTime();
+  renderUsage();
+}
+function toggleCustomTime(){
+  const pop = document.getElementById('ctPop');
+  const errEl = document.getElementById('ctErr');
+  if(!pop) return;
+  if(pop.classList.contains('show')){ closeCustomTime(); return; }
+  if(errEl){ errEl.textContent = ''; errEl.classList.remove('show'); }
+  const cur = getActiveTimeRange();
+  const s = customStart || cur.start;
+  const e = customEnd || cur.end;
+  document.getElementById('ctStart').value = toLocalSecondInput(s);
+  document.getElementById('ctEnd').value = toLocalSecondInput(e);
+  pop.classList.add('show');
+}
+function closeCustomTime(){
+  const pop = document.getElementById('ctPop');
+  if(pop) pop.classList.remove('show');
+}
+function confirmCustomTime(){
+  const sv = document.getElementById('ctStart').value;
+  const ev = document.getElementById('ctEnd').value;
+  const errEl = document.getElementById('ctErr');
+  const showErr = msg => {
+    if(errEl){ errEl.textContent = msg; errEl.classList.add('show'); }
+    showToast(msg, 'info');
+  };
+  if(!sv || !ev){ showErr('请选择开始时间和结束时间'); return; }
+  const s = new Date(sv), e = new Date(ev);
+  if(isNaN(s.getTime()) || isNaN(e.getTime())){ showErr('时间格式无效'); return; }
+  if(s >= e){ showErr('开始时间需早于结束时间'); return; }
+  const maxEnd = addMonthsClamped(s, 3);
+  if(e.getTime() > maxEnd.getTime()){
+    showErr('查询跨度不能超过 3 个月');
+    return;
+  }
+  if(errEl){ errEl.textContent = ''; errEl.classList.remove('show'); }
+  customStart = s;
+  customEnd = e;
+  curTimePreset = '自定义';
+  document.querySelectorAll('#timeSeg button').forEach(b=>b.classList.remove('on'));
+  const customBtn = document.getElementById('btnCustomTime');
+  if(customBtn) customBtn.classList.add('on');
+  const badge = document.getElementById('customTimeBadge');
+  if(badge) badge.style.display = 'inline-block';
+  closeCustomTime();
+  renderUsage();
+  showToast('已应用自定义时间：'+fmtDT(s)+' 至 '+fmtDT(e), 'info');
+}
+document.addEventListener('click', function(e){
+  const wrap = document.getElementById('usageTimeWrap');
+  if(wrap && !wrap.contains(e.target)) closeCustomTime();
+});
+/* ===== 本人用量分页状态（ant-design Pagination，对齐机关管理） ===== */
+const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
+let listPage = 1, listPageSize = 10, pagerPages = 1, listTotal = 0;
+const errors=[];
+function copyMasked(){navigator.clipboard?.writeText('sk-live-••••••••8F2A');showToast('掩码 Key 已复制，完整 Key 不会在此页面展示','info')}
+function copyModelCode(e,code){e.stopPropagation();navigator.clipboard?.writeText(code);showToast('模型编码已复制','success')}
+function copyCode(id){const t=document.getElementById(id)?.textContent||'';navigator.clipboard?.writeText(t);showToast('代码示例已复制','success')}
+function switchTab(name,btn){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id==='panel-'+name));if(name==='usage')renderUsage();}
+/* Token 展示原始整数，仅加千分位，不换算为万 */
+function fmtTok(n){
+  return fmtNum(+n);
+}
+const SETTLE_CLS={'正常结算':'normal','保底扣费':'floor','解冻退还':'refund'};
+function renderUsage(keepPage){
+  const range = getActiveTimeRange();
+  const sMs = range.start.getTime(), eMs = range.end.getTime();
+  filteredUsageRows = usageRows.filter(x=>{
+    const t = parseUsageTime(x.time).getTime();
+    return t >= sMs && t <= eMs;
+  });
+  const hintEl = document.getElementById('timeRangeHint');
+  if(hintEl){
+    hintEl.textContent = fmtDT(range.start).slice(0,10) + ' ~ ' + fmtDT(range.end).slice(0,10);
+  }
+  const rows = filteredUsageRows;
+  listTotal = rows.length;
+  /* 筛选/切页签变化时回到第 1 页；仅同一页内刷新保留当前页 */
+  if(!keepPage) listPage = 1;
+  pagerPages = Math.max(1, Math.ceil(rows.length / listPageSize));
+  if(listPage > pagerPages) listPage = pagerPages;
+  const pageRows = rows.slice((listPage-1)*listPageSize, listPage*listPageSize);
+  document.getElementById('usageBody').innerHTML = pageRows.length ? pageRows.map((x,i)=>{
+    const ri=(listPage-1)*listPageSize+i;
+    const settle=x.settle||'正常结算';
+    /* 无用量（保底扣费 / 解冻退还）显示 —，不出悬浮详情 */
+    const usageTd=x.raw==='0'?'<td class="num">—</td>':`<td class="num usage-cell" data-kind="tok" data-ri="${ri}">${fmtTok(x.raw)}</td>`;
+    return `<tr><td class="num">${x.time}</td><td class="mono">${x.id}</td><td><span class="tag">${x.model}</span></td><td><span class="settle-tag ${SETTLE_CLS[settle]}">${settle}</span></td>${usageTd}<td class="right num">${x.points}</td><td class="${x.status==='成功'?'ok':'error'}">${x.status}</td></tr>`;
+  }).join('') : '<tr><td colspan="7" style="text-align:center;padding:36px;color:var(--text-secondary)">当前时间范围内暂无调用记录</td></tr>';
+  renderPager();
+}
+
+/* ===== 用量 悬浮详情气泡（深色 Tooltip，对齐阿里云百炼审计日志样式） ===== */
+const usageTipEl=document.createElement('div');
+usageTipEl.id='usageTip';
+document.body.appendChild(usageTipEl);
+function usageTipHtml(x){
+  const optTok = v => (!v || v==='0') ? '—' : fmtTok(v);
+  const rows = [
+    ['输入Token',fmtTok(x.im)],
+    ['输出Token',fmtTok(x.ot)],
+    ['缓存命中',optTok(x.ih)],
+    ['显式缓存写入-5分钟',optTok(x.ecw5m)],
+    ['显式缓存写入-1小时',optTok(x.ecw1h)],
+    ['显式缓存命中',optTok(x.echit)],
+    ['显式缓存写入-总',optTok(x.ecwtot)],
+    ['总token',fmtTok(x.raw)]
+  ];
+  return '<div class="ut-title">用量详情</div>'+rows.map(r=>'<div class="ut-row"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('');
+}
+document.getElementById('usageBody').addEventListener('mouseover',function(e){
+  const cell=e.target.closest('.usage-cell');
+  if(!cell){usageTipEl.classList.remove('show');return;}
+  const x=filteredUsageRows[+cell.dataset.ri];
+  if(!x)return;
+  usageTipEl.innerHTML=usageTipHtml(x);
+  const r=cell.getBoundingClientRect();
+  usageTipEl.style.visibility='hidden';
+  usageTipEl.classList.add('show');
+  const tw=usageTipEl.offsetWidth,th=usageTipEl.offsetHeight;
+  let left=r.left+r.width/2-tw/2;
+  left=Math.max(8,Math.min(left,window.innerWidth-tw-8));
+  let top=r.top-th-8;
+  if(top<8) top=r.bottom+8;
+  usageTipEl.style.left=left+'px';
+  usageTipEl.style.top=top+'px';
+  usageTipEl.style.visibility='';
+});
+document.getElementById('usageBody').addEventListener('mouseleave',function(){usageTipEl.classList.remove('show')});
+
+/* ===== 分页（ant-design Pagination，对齐 1政企服务-机关管理.html） ===== */
+const PAGER_ARROW_L = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 1.5 3 6l4.5 4.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PAGER_ARROW_R = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 1.5 9 6l-4.5 4.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* 生成页码序列：保留首末 2 页与当前页前后 1 页，中间用省略跳转填充 */
+function pagerSeq(cur, pages){
+  if(pages <= 7) return Array.from({length: pages}, (_, i)=>({ t:'n', v:i+1 }));
+  const keep = new Set([1, 2, pages-1, pages, cur-1, cur, cur+1]);
+  const nums = [];
+  for(let i=1; i<=pages; i++){ if(keep.has(i)) nums.push(i); }
+  const out = [];
+  let last = 0;
+  nums.forEach(n=>{
+    if(n - last > 1){
+      if(n - last === 2) out.push({ t:'n', v:n-1 });
+      else out.push({ t:'j', dir: n <= cur ? -5 : 5 });
+    }
+    out.push({ t:'n', v:n });
+    last = n;
+  });
+  return out;
+}
+
+function renderPager(){
+  const ul = document.getElementById('antPager');
+  if(!ul) return;
+  const pgTotal = document.getElementById('pgTotal');
+  if(pgTotal){
+    pgTotal.textContent = listTotal === 0
+      ? '共 0 条'
+      : '第 '+((listPage-1)*listPageSize+1)+'–'+Math.min(listPage*listPageSize, listTotal)+' 条，共 '+listTotal+' 条';
+  }
+  const cur = listPage, pages = pagerPages;
+  const prevDisabled = cur <= 1, nextDisabled = cur >= pages;
+  let h = '';
+  h += '<li title="上一页" class="ant-pagination-prev'+(prevDisabled?' ant-pagination-disabled':'')+'" data-nav="prev">'
+     + '<button class="ant-pagination-item-link" type="button" tabindex="-1"'+(prevDisabled?' disabled':'')+'>'+PAGER_ARROW_L+'</button></li>';
+  pagerSeq(cur, pages).forEach(it=>{
+    if(it.t === 'n'){
+      const active = it.v === cur ? ' ant-pagination-item-active' : '';
+      h += '<li title="'+it.v+'" class="ant-pagination-item'+active+'" data-pg="'+it.v+'"><a rel="nofollow">'+it.v+'</a></li>';
+    } else {
+      const isPrev = it.dir < 0;
+      h += '<li title="'+(isPrev?'向前 5 页':'向后 5 页')+'" class="'+(isPrev?'ant-pagination-jump-prev':'ant-pagination-jump-next')+'" data-jump="'+it.dir+'"><span class="ant-pagination-item-ellipsis">•••</span></li>';
+    }
+  });
+  h += '<li title="下一页" class="ant-pagination-next'+(nextDisabled?' ant-pagination-disabled':'')+'" data-nav="next">'
+     + '<button class="ant-pagination-item-link" type="button" tabindex="-1"'+(nextDisabled?' disabled':'')+'>'+PAGER_ARROW_R+'</button></li>';
+  const sizeOptions = PAGE_SIZE_OPTIONS.map(s=>'<option value="'+s+'"'+(s===listPageSize?' selected':'')+'>'+s+' 条/页</option>').join('');
+  h += '<li class="ant-pagination-options"><select class="ant-pagination-size-changer" id="pgSizeSel" aria-label="每页条数">'+sizeOptions+'</select></li>';
+  ul.innerHTML = h;
+}
+
+document.getElementById('pager').addEventListener('click', function(e){
+  const li = e.target.closest('#antPager li');
+  if(!li) return;
+  if(li.dataset.pg){ listPage = +li.dataset.pg; renderUsage(true); return; }
+  if(li.dataset.jump){
+    listPage = Math.min(pagerPages, Math.max(1, listPage + (+li.dataset.jump)));
+    renderUsage(true); return;
+  }
+  if(li.dataset.nav === 'prev' && listPage > 1){ listPage--; renderUsage(true); }
+  if(li.dataset.nav === 'next' && listPage < pagerPages){ listPage++; renderUsage(true); }
+});
+document.getElementById('pager').addEventListener('change', function(e){
+  if(e.target && e.target.id === 'pgSizeSel'){
+    listPageSize = +e.target.value;
+    renderUsage();
+  }
+});
+function switchModelDoc(m,btn){
+  document.querySelectorAll('.doc-link.doc-model').forEach(b=>b.classList.toggle('active',b===btn));
+  const panes={docFull:document.getElementById('docFull'),docDs:document.getElementById('docDs'),docGlm:document.getElementById('docGlm'),docVideo:document.getElementById('docVideo'),docSeedream:document.getElementById('docSeedream'),docComing:document.getElementById('docComing')};
+  if(!panes.docFull||!panes.docComing)return;
+  const show = m==='hy4-preview' ? 'docFull' : m==='deepseek-v4.1-flash' ? 'docDs' : m==='glm-5.3-flashx' ? 'docGlm' : m==='hy-video-v1.5' ? 'docVideo' : m==='seedream-image-v5.0-pro' ? 'docSeedream' : 'docComing';
+  Object.keys(panes).forEach(k=>{ if(panes[k]) panes[k].hidden = (k!==show); });
+}
+function gotoModelDoc(m){
+  switchTab('docs',document.querySelector('.tab[data-tab="docs"]'));
+  switchModelDoc(m,document.querySelector('.doc-link[data-model="'+m+'"]'));
+}
+/* ===== 可用模型计费展示：3 种计费模式 × 可选计费项（单位：积分，1 元 = 10 积分） ===== */
+const API_PRICING={
+  'deepseek-v4.1-flash':{mode:'time_period',rangeHead:'时段<small>按调用发起时间 · 北京时间</small>',
+    items:{input:{label:'输入',unit:'积分 / 千Token'},output:{label:'输出',unit:'积分 / 千Token'},cacheHit:{label:'缓存命中',unit:'积分 / 千Token'}},
+    rows:[
+      {range:'忙时',sub:'周一至周五 9:00–12:00 · 14:00–18:00',rates:{input:0.50,output:1.00,cacheHit:0.10}},
+      {range:'闲时',sub:'其余时间（含周末及节假日全天）',rates:{input:0.25,output:0.50,cacheHit:0.05}}
+    ]},
+  'glm-5.3-flashx':{mode:'input_tiered',rangeHead:'输入总量区间 N<small>单位：千Token · 左开右闭</small>',
+    items:{input:{label:'输入',unit:'积分 / 千Token'},output:{label:'输出',unit:'积分 / 千Token'},cacheStorage:{label:'缓存存储',unit:'积分 / 千Token·小时'},cacheHit:{label:'缓存命中',unit:'积分 / 千Token'}},
+    rows:[
+      {range:'0 ≤ N ≤ 32',sub:'第 1 档 · 含边界值 0',rates:{input:1.20,output:3.60,cacheStorage:0.06,cacheHit:0.30}},
+      {range:'32 < N ≤ 128',sub:'第 2 档',rates:{input:1.60,output:4.80,cacheStorage:0.09,cacheHit:0.45}},
+      {range:'N > 128',sub:'第 3 档 · 无上限',rates:{input:2.40,output:7.20,cacheStorage:0.12,cacheHit:0.60}}
+    ]},
+  'hy4-preview':{mode:'flat',rangeHead:'适用用量<small>不分档 · 全部用量</small>',
+    items:{
+      total:{label:'总token',unit:'积分 / 千Token'},
+      explicitCacheWrite5m:{label:'显式缓存写入-5分钟',unit:'积分 / 千Token'},
+      explicitCacheWrite1h:{label:'显式缓存写入-1小时',unit:'积分 / 千Token'},
+      explicitCacheHit:{label:'显式缓存命中',unit:'积分 / 千Token'},
+      explicitCacheWriteTotal:{label:'显式缓存写入-总',unit:'积分 / 千Token'}
+    },
+    rows:[
+      {range:'全部用量',sub:'固定单价 · 各计费项按实际用量分别结算',rates:{total:2.00,explicitCacheWrite5m:2.50,explicitCacheWrite1h:4.00,explicitCacheHit:0.20,explicitCacheWriteTotal:3.00}}
+    ]}
+};
+const priceSel={'deepseek-v4.1-flash':['input','output'],'glm-5.3-flashx':['input','output'],'hy4-preview':['total','explicitCacheWrite5m','explicitCacheWrite1h','explicitCacheHit','explicitCacheWriteTotal']};
+function renderBillItems(m){
+  const cfg=API_PRICING[m],sel=priceSel[m];
+  document.getElementById('items-'+m).innerHTML='<span class="bill-items-label">计费项</span>'+Object.entries(cfg.items).map(([k,x])=>
+    `<label class="bill-chip${sel.includes(k)?' on':''}"><input type="checkbox" ${sel.includes(k)?'checked':''} onchange="toggleBillItem('${m}','${k}',this)">${x.label}</label>`).join('');
+}
+function toggleBillItem(m,k,cb){
+  const sel=priceSel[m];
+  if(cb.checked){if(!sel.includes(k))sel.push(k);}
+  else{
+    if(sel.length===1){cb.checked=true;showToast('至少保留一个计费项用于展示价格','warning');return;}
+    sel.splice(sel.indexOf(k),1);
+  }
+  renderBillItems(m);renderPrice(m);
+}
+function renderPrice(m){
+  const cfg=API_PRICING[m],sel=priceSel[m];
+  const head='<tr><th>'+cfg.rangeHead+'</th>'+sel.map(k=>'<th class="num">'+cfg.items[k].label+'<small>'+cfg.items[k].unit+'</small></th>').join('')+'</tr>';
+  const body=cfg.rows.map(r=>'<tr><td><div class="bill-range">'+r.range+'</div>'+(r.sub?'<div class="bill-range-sub">'+r.sub+'</div>':'')+'</td>'+
+    sel.map(k=>'<td class="num bill-pv">'+(r.rates[k]!=null?r.rates[k].toFixed(2):'—')+'</td>').join('')+'</tr>').join('');
+  document.getElementById('price-'+m).innerHTML='<table class="bill-table"><thead>'+head+'</thead><tbody>'+body+'</tbody></table>';
+}
+Object.keys(API_PRICING).forEach(m=>{if(document.getElementById('items-'+m))renderBillItems(m);if(document.getElementById('price-'+m))renderPrice(m);});
+/* ===== 模型悬浮浮框（参考 7企业模型广场）：fixed 定位 + 视口边缘自动避让 ===== */
+const POP_META={
+  'deepseek-v4.1-flash':{name:'DeepSeek-V4.1-Flash API',vendor:'腾讯云',logo:'deepseek',color:'var(--tencent)',type:'文本',auth:true,desc:'deepseek-v4.1-flash · 文本对话。支持上下文缓存，长文本场景可降低输入成本。'},
+  'glm-5.3-flashx':{name:'GLM-5.3-FlashX API',vendor:'腾讯云',logo:'glm',color:'var(--tencent)',type:'文本',auth:true,desc:'glm-5.3-flashx-tercent · 文本对话。默认开启思考模式且不可关闭，响应包含 reasoning_content。'},
+  'hy4-preview':{name:'混元4-Preview API',vendor:'腾讯云',logo:'hunyuan',color:'var(--tencent)',type:'文本',auth:true,desc:'hy4-preview · 文本对话。按输入+输出总 Token 固定单价结算，成本更易预估。'}
+};
+const POP_MODE={flat:'Token固定单价',input_tiered:'输入Token阶梯计费',time_period:'峰谷计费'};
+const TYPE_CHIP={'文本':['#0891b2','#ecfeff','#a5f3fc'],'图片':['#2563eb','#eff6ff','#bfdbfe']};
+function popPriceHTML(key){
+  const meta=POP_META[key];
+  if(meta.custom){
+    return '<div class="price-head"><span>计费信息</span><span class="billing-badge">'+meta.custom.rule+'</span></div><div class="price-rows">'+meta.custom.rows.map(r=>'<div class="price-row-line"><span class="price-label">'+r.label+'</span><span class="price-val">'+r.val+'</span><span class="price-unit">'+r.unit+'</span></div>').join('')+'</div>';
+  }
+  const cfg=API_PRICING[key],items=cfg.items;
+  if(cfg.mode==='time_period'){
+    const busy=cfg.rows[0].rates,idle=cfg.rows[1].rates;
+    const rows=Object.keys(items).map(k=>'<div class="price-row-line peak"><span class="price-label">'+items[k].label+'</span><span class="price-col"><small>忙时</small><b>'+busy[k].toFixed(2)+'</b></span><span class="price-col"><small>闲时</small><b>'+idle[k].toFixed(2)+'</b></span><span class="price-unit">'+items[k].unit+'</span></div>').join('');
+    return '<div class="price-head"><span>计费信息</span><span class="billing-badge">'+POP_MODE[cfg.mode]+'</span></div><div class="price-rows">'+rows+'</div><div class="peak-note">忙时：北京时间 周一至周五 9:00–12:00、14:00–18:00；其余为闲时，按调用发起时间命中时段计费</div>';
+  }
+  /* 输入Token阶梯计费：按输入Token总量分档，档位下拉切换后展示该档单价（对齐 7企业模型广场） */
+  if(cfg.mode==='input_tiered'){
+    const tiers=cfg.rows.map((r,i)=>({label:'第 '+(i+1)+' 档 · '+r.range,rates:r.rates}));
+    const sel='<div class="tier-head"><select class="tier-select" aria-label="选择输入Token阶梯档位" onchange="popTierSwitch(this)">'+tiers.map((t,i)=>'<option value="'+i+'">'+t.label+'</option>').join('')+'</select></div>';
+    const tierRows=Object.keys(items).map(k=>{
+      const vals=tiers.map((t,ti)=>'<span class="price-val" data-tier="'+ti+'"'+(ti?' hidden':'')+'>'+(t.rates[k]!=null?t.rates[k].toFixed(2):'—')+'</span>').join('');
+      return '<div class="price-row-line"><span class="price-label">'+items[k].label+'</span>'+vals+'<span class="price-unit">'+items[k].unit+'</span></div>';
+    }).join('');
+    return '<div class="price-head"><span>计费信息</span><span class="billing-badge">'+POP_MODE[cfg.mode]+'</span></div>'+sel+'<div class="price-rows">'+tierRows+'</div><div class="peak-note">按单次请求输入总量命中唯一档位计价，下拉切换档位查看该档单价</div>';
+  }
+  const rows=Object.keys(items).map(k=>{
+    const vals=cfg.rows.map(r=>r.rates[k]).filter(v=>v!=null);
+    const lo=Math.min(...vals),hi=Math.max(...vals);
+    return '<div class="price-row-line"><span class="price-label">'+items[k].label+'</span><span class="price-val">'+(lo===hi?lo.toFixed(2):lo.toFixed(2)+' – '+hi.toFixed(2))+'</span><span class="price-unit">'+items[k].unit+'</span></div>';
+  }).join('');
+  return '<div class="price-head"><span>计费信息</span><span class="billing-badge">'+POP_MODE[cfg.mode]+'</span></div><div class="price-rows">'+rows+'</div>';
+}
+function popTierSwitch(sel){
+  const box=sel.closest('.popover-price');if(!box)return;
+  box.querySelectorAll('.price-val[data-tier]').forEach(el=>{el.hidden=el.dataset.tier!==sel.value});
+}
+let popHideTimer=null,popHovering=false;
+function scheduleHidePopover(){clearTimeout(popHideTimer);popHideTimer=setTimeout(()=>{if(!popHovering)hideModelPopover()},220)}
+function showModelPopover(card,key){
+  clearTimeout(popHideTimer);
+  const meta=POP_META[key],pop=document.getElementById('modelPopover'),tc=TYPE_CHIP[meta.type];
+  pop.style.setProperty('--vendor',meta.color);
+  pop.innerHTML='<div class="popover-head"><span class="vendor-mark"><img class="vendor-logo" src="../assets/model-logos/'+meta.logo+'.svg" alt="" aria-hidden="true"></span><div class="popover-title-wrap"><div class="popover-title">'+meta.name+'</div><div class="popover-meta">'+key+'</div></div></div><div class="popover-body"><div class="popover-tags"><span class="type-tag" style="--type-color:'+tc[0]+';--type-soft:'+tc[1]+';--type-line:'+tc[2]+'">'+meta.type+'能力</span><span class="scope-pill '+(meta.auth?'scope-api':'scope-off')+'">'+(meta.auth?'API Key 已授权':'API Key 未授权')+'</span></div><div class="popover-desc">'+meta.desc+'</div><div class="popover-price">'+popPriceHTML(key)+'</div><dl class="popover-info"><dt>产品形态</dt><dd>API 调用服务</dd><dt>授权状态</dt><dd>'+(meta.auth?'已授权，可直接调用':'未授权，需企业管理员开通')+'</dd><dt>计费说明</dt><dd>按实际用量从我的剩余额度扣除</dd></dl><div class="popover-foot"><span>移出卡片与浮框后自动收起</span><strong>'+(meta.auth?'单击卡片查看接入文档 →':'联系企业管理员开通授权')+'</strong></div></div>';
+  pop.classList.remove('to-left');pop.classList.add('open');pop.setAttribute('aria-hidden','false');
+  requestAnimationFrame(()=>positionModelPopover(card,pop));
+}
+function positionModelPopover(card,pop){
+  const rect=card.getBoundingClientRect(),gap=12,edge=12;
+  const width=pop.offsetWidth,height=pop.offsetHeight;
+  let left=rect.right+gap,top=rect.top+(rect.height-height)/2;
+  if(left+width>window.innerWidth-edge){left=rect.left-width-gap;pop.classList.add('to-left')}
+  if(left<edge)left=Math.max(edge,Math.min(window.innerWidth-width-edge,rect.left));
+  top=Math.max(edge,Math.min(window.innerHeight-height-edge,top));
+  pop.style.left=Math.round(left)+'px';pop.style.top=Math.round(top)+'px';
+}
+function hideModelPopover(){clearTimeout(popHideTimer);const pop=document.getElementById('modelPopover');if(!pop)return;pop.classList.remove('open','to-left');pop.setAttribute('aria-hidden','true')}
+function cardGotoDoc(key){hideModelPopover();if(POP_META[key].auth){gotoModelDoc(key)}else{showToast('该模型未授权，请联系企业管理员调整 API 模型授权','warning')}}
+(function bindModelCardHover(){
+  const pop=document.getElementById('modelPopover');
+  pop.addEventListener('mouseenter',()=>{popHovering=true;clearTimeout(popHideTimer)});
+  pop.addEventListener('mouseleave',()=>{popHovering=false;scheduleHidePopover()});
+  document.querySelectorAll('.model-card[data-model]').forEach(card=>{
+    const key=card.dataset.model;
+    card.addEventListener('mouseenter',()=>showModelPopover(card,key));
+    card.addEventListener('mouseleave',scheduleHidePopover);
+    card.addEventListener('focus',()=>showModelPopover(card,key));
+    card.addEventListener('blur',scheduleHidePopover);
+  });
+  window.addEventListener('scroll',hideModelPopover,true);
+  window.addEventListener('resize',hideModelPopover);
+})();
+</script>
+<script src="topbar.js"></script><script>renderTopbar('my-api');</script>
+<script src="sidebar.js"></script><script>renderSidebar('my-api');</script>
+</body>
+</html>

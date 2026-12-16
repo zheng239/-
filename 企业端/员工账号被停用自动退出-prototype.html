@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="ant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业工作台 · 员工账号停用自动退出（30s心跳拦截演示）</title>
+<!--BASE-CSS-->
+<style>
+/* ==========================================================================
+   yxj-绘制原型 · 基础样式库 base.css
+   4 种风格通过 <html data-theme="ant|material|minimal|dark"> 切换
+   由注入脚本自动内联，模型不要重复书写这里已有的组件样式
+   ========================================================================== */
+
+/* ---------- 主题变量 ---------- */
+:root,
+[data-theme="ant"] {
+  --primary: #1677ff;
+  --primary-hover: #4096ff;
+  --primary-active: #0958d9;
+  --primary-light: #e6f4ff;
+  --success: #52c41a;
+  --success-light: #f6ffed;
+  --warning: #faad14;
+  --warning-light: #fffbe6;
+  --danger: #ff4d4f;
+  --danger-light: #fff2f0;
+  --info: #1677ff;
+  --info-light: #e6f4ff;
+  --bg-base: #f5f5f5;
+  --bg-card: #ffffff;
+  --bg-hover: #fafafa;
+  --bg-sidebar: #001529;
+  --bg-sidebar-active: #1677ff;
+  --sidebar-text: rgba(255, 255, 255, 0.65);
+  --bg-topbar: #ffffff;
+  --topbar-text: rgba(0, 0, 0, 0.88);
+  --text-primary: rgba(0, 0, 0, 0.88);
+  --text-secondary: rgba(0, 0, 0, 0.45);
+  --text-disabled: rgba(0, 0, 0, 0.25);
+  --border: #d9d9d9;
+  --border-light: #f0f0f0;
+  --radius: 6px;
+  --radius-sm: 4px;
+  --radius-lg: 8px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 6px 16px rgba(0, 0, 0, 0.08), 0 3px 6px rgba(0, 0, 0, 0.05);
+  --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+  --sidebar-width: 220px;
+  --sidebar-width-collapsed: 56px;
+  --header-height: 56px;
+  --glow: none;
+}
+
+[data-theme="material"] {
+  --primary: #1976d2;
+  --primary-hover: #1e88e5;
+  --primary-active: #1565c0;
+  --primary-light: #e3f2fd;
+  --success: #388e3c;
+  --success-light: #e8f5e9;
+  --warning: #f57c00;
+  --warning-light: #fff3e0;
+  --danger: #d32f2f;
+  --danger-light: #ffebee;
+  --info: #0288d1;
+  --info-light: #e1f5fe;
+  --bg-base: #fafafa;
+  --bg-card: #ffffff;
+  --bg-hover: #f5f5f5;
+  --bg-sidebar: #1565c0;
+  --bg-sidebar-active: #0d47a1;
+  --sidebar-text: rgba(255, 255, 255, 0.8);
+  --bg-topbar: #ffffff;
+  --topbar-text: rgba(0, 0, 0, 0.87);
+  --text-primary: rgba(0, 0, 0, 0.87);
+  --text-secondary: rgba(0, 0, 0, 0.54);
+  --text-disabled: rgba(0, 0, 0, 0.38);
+  --border: #e0e0e0;
+  --border-light: #eeeeee;
+  --radius: 4px;
+  --radius-sm: 2px;
+  --radius-lg: 8px;
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.14), 0 4px 8px rgba(0, 0, 0, 0.1);
+  --font: "Roboto", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --sidebar-width: 240px;
+  --header-height: 64px;
+}
+
+[data-theme="minimal"] {
+  --primary: #6366f1;
+  --primary-hover: #818cf8;
+  --primary-active: #4f46e5;
+  --primary-light: #eef2ff;
+  --success: #10b981;
+  --success-light: #ecfdf5;
+  --warning: #f59e0b;
+  --warning-light: #fffbeb;
+  --danger: #ef4444;
+  --danger-light: #fef2f2;
+  --info: #0ea5e9;
+  --info-light: #f0f9ff;
+  --bg-base: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-hover: #f8fafc;
+  --bg-sidebar: #0f172a;
+  --bg-sidebar-active: #1e293b;
+  --sidebar-text: rgba(255, 255, 255, 0.6);
+  --bg-topbar: #ffffff;
+  --topbar-text: #0f172a;
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+  --text-disabled: #cbd5e1;
+  --border: #e2e8f0;
+  --border-light: #f1f5f9;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.06), 0 4px 8px rgba(0, 0, 0, 0.04);
+  --font: "Inter", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --sidebar-width: 200px;
+  --header-height: 60px;
+}
+
+[data-theme="dark"] {
+  --primary: #7c3aed;
+  --primary-hover: #8b5cf6;
+  --primary-active: #6d28d9;
+  --primary-light: rgba(124, 58, 237, 0.15);
+  --success: #10b981;
+  --success-light: rgba(16, 185, 129, 0.15);
+  --warning: #f59e0b;
+  --warning-light: rgba(245, 158, 11, 0.15);
+  --danger: #ef4444;
+  --danger-light: rgba(239, 68, 68, 0.15);
+  --info: #06b6d4;
+  --info-light: rgba(6, 182, 212, 0.15);
+  --bg-base: #0f1117;
+  --bg-card: #1a1d2e;
+  --bg-hover: rgba(255, 255, 255, 0.04);
+  --bg-sidebar: #12131f;
+  --bg-sidebar-active: rgba(124, 58, 237, 0.25);
+  --sidebar-text: rgba(255, 255, 255, 0.6);
+  --bg-topbar: #12131f;
+  --topbar-text: #e2e8f0;
+  --text-primary: #e2e8f0;
+  --text-secondary: #64748b;
+  --text-disabled: #475569;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-light: rgba(255, 255, 255, 0.05);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --shadow-md: 0 4px 24px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.45);
+  --font: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --sidebar-width: 220px;
+  --header-height: 60px;
+  --glow: 0 0 20px rgba(124, 58, 237, 0.4);
+}
+
+/* ---------- reset ---------- */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5715;
+  color: var(--text-primary);
+  background: var(--bg-base);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, h5 { margin: 0; font-weight: 600; }
+p { margin: 0 0 8px; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+a { color: var(--primary); text-decoration: none; }
+a:hover { color: var(--primary-hover); }
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+table { border-collapse: collapse; width: 100%; }
+img { max-width: 100%; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- 图标 ---------- */
+.icon { width: 1em; height: 1em; fill: currentColor; vertical-align: -0.125em; flex: none; }
+
+/* ---------- 布局外壳 ---------- */
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+.topbar {
+  height: var(--header-height);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
+  background: var(--bg-topbar);
+  color: var(--topbar-text);
+  border-bottom: 1px solid var(--border-light);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar-logo { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.topbar-logo .icon { font-size: 22px; color: var(--primary); }
+.topbar-nav { display: flex; align-items: center; gap: 4px; height: 100%; }
+.topbar-nav .nav-item {
+  padding: 0 14px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--text-secondary);
+  border-bottom: 2px solid transparent;
+}
+.topbar-nav .nav-item:hover { color: var(--primary); }
+.topbar-nav .nav-item.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+
+.body-wrap { display: flex; flex: 1; min-height: 0; }
+
+.sidebar {
+  width: var(--sidebar-width);
+  flex: none;
+  background: var(--bg-sidebar);
+  color: var(--sidebar-text);
+  padding: 8px 0;
+  overflow-y: auto;
+  transition: width 0.2s;
+}
+.sidebar.collapsed { width: var(--sidebar-width-collapsed); }
+.sidebar.collapsed .menu-item span, .sidebar.collapsed .menu-group { display: none; }
+.sidebar-logo {
+  display: flex; align-items: center; gap: 8px;
+  height: var(--header-height); padding: 0 20px;
+  color: #fff; font-size: 16px; font-weight: 600;
+}
+.menu-group { padding: 16px 20px 6px; font-size: 12px; color: rgba(255, 255, 255, 0.35); }
+.menu-item {
+  display: flex; align-items: center; gap: 10px;
+  height: 40px; padding: 0 20px;
+  cursor: pointer; white-space: nowrap;
+  border-left: 3px solid transparent;
+}
+.menu-item:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+.menu-item.active { color: #fff; background: var(--bg-sidebar-active); border-left-color: var(--primary); }
+.menu-item .icon { font-size: 15px; }
+
+.main { flex: 1; min-width: 0; padding: 20px 24px 40px; overflow-x: hidden; }
+
+/* ---------- 页头 ---------- */
+.breadcrumb { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 13px; margin-bottom: 10px; }
+.breadcrumb .sep { color: var(--text-disabled); }
+.page-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+.page-title { font-size: 20px; font-weight: 600; }
+.page-desc { color: var(--text-secondary); font-size: 13px; margin-top: 4px; }
+.page-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+/* ---------- 卡片 ---------- */
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-light);
+  margin-bottom: 16px;
+}
+.card-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 20px; border-bottom: 1px solid var(--border-light);
+}
+.card-title { font-size: 15px; font-weight: 600; }
+.card-extra { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.card-body { padding: 20px; }
+.card-body.flush { padding: 0; }
+
+/* ---------- 统计卡片 ---------- */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.stat-card {
+  background: var(--bg-card); border: 1px solid var(--border-light);
+  border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 18px 20px;
+}
+.stat-label { color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.stat-value { font-size: 28px; font-weight: 600; line-height: 1.25; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.stat-value .unit { font-size: 13px; font-weight: 400; color: var(--text-secondary); margin-left: 4px; }
+.stat-trend { margin-top: 6px; font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 4px; }
+.stat-trend.up { color: var(--danger); }
+.stat-trend.down { color: var(--success); }
+
+/* ---------- 筛选栏 ---------- */
+.filter-bar {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px;
+  padding: 16px 20px; background: var(--bg-card);
+  border: 1px solid var(--border-light); border-radius: var(--radius);
+  box-shadow: var(--shadow-sm); margin-bottom: 16px;
+}
+.filter-item { display: flex; flex-direction: column; gap: 6px; }
+.filter-item > label { font-size: 12px; color: var(--text-secondary); }
+.filter-actions { margin-left: auto; display: flex; gap: 8px; }
+
+/* ---------- 表单控件 ---------- */
+.field-input, .field-select, .field-textarea {
+  height: 32px; padding: 4px 11px; width: 100%;
+  background: var(--bg-card); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field-textarea { height: auto; min-height: 76px; padding: 6px 11px; resize: vertical; }
+.field-select { cursor: pointer; appearance: none; padding-right: 28px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%), linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%);
+  background-position: calc(100% - 15px) 14px, calc(100% - 10px) 14px;
+  background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+}
+.field-input:hover, .field-select:hover, .field-textarea:hover { border-color: var(--primary-hover); }
+.field-input:focus, .field-select:focus, .field-textarea:focus {
+  border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light);
+}
+.field-input::placeholder, .field-textarea::placeholder { color: var(--text-disabled); }
+.field-input:disabled, .field-select:disabled { background: var(--bg-hover); color: var(--text-disabled); cursor: not-allowed; }
+.field-input.invalid, .field-select.invalid, .field-textarea.invalid { border-color: var(--danger); }
+.field-input.invalid:focus { box-shadow: 0 0 0 2px var(--danger-light); }
+
+.search-box { position: relative; display: inline-flex; align-items: center; min-width: 220px; }
+.search-box .icon { position: absolute; left: 10px; color: var(--text-disabled); font-size: 14px; pointer-events: none; }
+.search-box .field-input { padding-left: 30px; }
+
+.form { max-width: 720px; }
+.form-row { display: flex; gap: 20px; }
+.form-row > .form-item { flex: 1; }
+.form-item { margin-bottom: 18px; }
+.form-label { display: block; margin-bottom: 6px; color: var(--text-primary); font-size: 13px; }
+.form-label.required::before { content: "*"; color: var(--danger); margin-right: 4px; }
+.form-tip { margin-top: 4px; font-size: 12px; color: var(--text-secondary); }
+.field-error { margin-top: 4px; font-size: 12px; color: var(--danger); min-height: 18px; }
+.form-footer { display: flex; gap: 10px; padding-top: 6px; }
+
+/* ---------- 单选 / 复选 / 开关 ---------- */
+.checkbox, .radio { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+.checkbox input, .radio input { width: 15px; height: 15px; accent-color: var(--primary); cursor: pointer; margin: 0; }
+.switch { position: relative; display: inline-block; width: 40px; height: 21px; cursor: pointer; flex: none; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch .slider { position: absolute; inset: 0; background: var(--border); border-radius: 11px; transition: 0.2s; }
+.switch .slider::before {
+  content: ""; position: absolute; width: 17px; height: 17px; left: 2px; top: 2px;
+  background: #fff; border-radius: 50%; transition: 0.2s; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+.switch input:checked + .slider { background: var(--primary); }
+.switch input:checked + .slider::before { transform: translateX(19px); }
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 32px; padding: 0 15px; white-space: nowrap;
+  background: var(--bg-card); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  cursor: pointer; transition: all 0.15s; user-select: none;
+}
+.btn:hover { color: var(--primary); border-color: var(--primary); }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: var(--glow); }
+.btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn-danger:hover { opacity: 0.85; color: #fff; border-color: var(--danger); }
+.btn-ghost { background: transparent; }
+.btn-text { background: transparent; border-color: transparent; padding: 0 8px; }
+.btn-text:hover { background: var(--bg-hover); border-color: transparent; }
+.btn-sm { height: 26px; padding: 0 10px; font-size: 13px; }
+.btn-lg { height: 40px; padding: 0 20px; font-size: 15px; }
+.btn-block { width: 100%; }
+.btn:disabled, .btn.disabled { color: var(--text-disabled); background: var(--bg-hover); border-color: var(--border); cursor: not-allowed; }
+.btn-group { display: inline-flex; }
+.btn-group .btn { border-radius: 0; margin-left: -1px; }
+.btn-group .btn:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); margin-left: 0; }
+.btn-group .btn:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.btn-group .btn.active { color: var(--primary); border-color: var(--primary); z-index: 1; }
+
+/* ---------- 表格 ---------- */
+.table-wrap { overflow-x: auto; }
+.data-table { font-size: 14px; }
+.data-table th {
+  text-align: left; font-weight: 600; white-space: nowrap;
+  padding: 12px 16px; background: var(--bg-hover);
+  color: var(--text-primary); border-bottom: 1px solid var(--border-light);
+}
+.data-table td { padding: 12px 16px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
+.data-table tbody tr:hover td { background: var(--bg-hover); }
+.data-table tbody tr.selected td { background: var(--primary-light); }
+.data-table tbody tr:last-child td { border-bottom: none; }
+.data-table td.num, .data-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.data-table .op-cell { white-space: nowrap; display: flex; gap: 4px; align-items: center; }
+.lnk { color: var(--primary); cursor: pointer; }
+.lnk:hover { color: var(--primary-hover); text-decoration: underline; }
+.lnk.danger { color: var(--danger); }
+.table-empty, .empty { padding: 48px 0; text-align: center; color: var(--text-secondary); }
+.empty .icon { font-size: 40px; color: var(--text-disabled); display: block; margin: 0 auto 12px; }
+
+/* ---------- 标签 / 状态点 ---------- */
+.tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px 8px; font-size: 12px; line-height: 20px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-hover); color: var(--text-secondary);
+  border: 1px solid var(--border-light);
+}
+.tag-primary { background: var(--primary-light); color: var(--primary); border-color: transparent; }
+.tag-success { background: var(--success-light); color: var(--success); border-color: transparent; }
+.tag-warning { background: var(--warning-light); color: var(--warning); border-color: transparent; }
+.tag-danger { background: var(--danger-light); color: var(--danger); border-color: transparent; }
+.tag-info { background: var(--info-light); color: var(--info); border-color: transparent; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-disabled); display: inline-block; flex: none; }
+.dot.success { background: var(--success); }
+.dot.warning { background: var(--warning); }
+.dot.danger { background: var(--danger); }
+.dot.primary { background: var(--primary); }
+.badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  background: var(--danger); color: #fff; font-size: 11px; border-radius: 9px;
+}
+
+/* ---------- 标签页 ---------- */
+.tabs { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--border-light); margin-bottom: 16px; }
+.tab-item {
+  padding: 10px 16px; cursor: pointer; color: var(--text-secondary);
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  display: flex; align-items: center; gap: 6px;
+}
+.tab-item:hover { color: var(--primary); }
+.tab-item.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+.tab-count { background: var(--bg-hover); color: var(--text-secondary); font-size: 12px; padding: 0 6px; border-radius: 9px; }
+.tab-item.active .tab-count { background: var(--primary-light); color: var(--primary); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ---------- 分页 ---------- */
+.pagination { display: flex; align-items: center; gap: 8px; padding: 14px 16px; flex-wrap: wrap; }
+.page-info { color: var(--text-secondary); font-size: 13px; margin-right: auto; }
+.page-btn {
+  min-width: 32px; height: 32px; padding: 0 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--bg-card); cursor: pointer; user-select: none;
+}
+.page-btn:hover { color: var(--primary); border-color: var(--primary); }
+.page-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.page-btn.disabled { color: var(--text-disabled); cursor: not-allowed; border-color: var(--border); }
+.page-btn.disabled:hover { color: var(--text-disabled); border-color: var(--border); }
+.page-btn.dots { border-color: transparent; cursor: default; }
+.page-btn.dots:hover { color: inherit; border-color: transparent; }
+
+/* ---------- 弹窗 ---------- */
+.modal-mask, .drawer-mask {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s;
+}
+.modal-mask.open, .drawer-mask.open { opacity: 1; visibility: visible; }
+.modal {
+  background: var(--bg-card); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg); width: 520px; max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 80px); display: flex; flex-direction: column;
+  transform: translateY(-12px); transition: transform 0.2s;
+}
+.modal-mask.open .modal { transform: none; }
+.modal.wide { width: 800px; }
+.modal.narrow { width: 400px; }
+.modal-head { display: flex; align-items: center; padding: 16px 24px; border-bottom: 1px solid var(--border-light); }
+.modal-title { font-size: 16px; font-weight: 600; }
+.modal-close {
+  margin-left: auto; cursor: pointer; color: var(--text-secondary);
+  width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm);
+}
+.modal-close:hover { background: var(--bg-hover); color: var(--text-primary); }
+.modal-body { padding: 24px; overflow-y: auto; flex: 1; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 24px; border-top: 1px solid var(--border-light); }
+
+/* ---------- 抽屉 ---------- */
+.drawer-mask { justify-content: flex-end; align-items: stretch; }
+.drawer {
+  background: var(--bg-card); width: 560px; max-width: 100vw;
+  display: flex; flex-direction: column; box-shadow: var(--shadow-lg);
+  transform: translateX(100%); transition: transform 0.25s;
+}
+.drawer-mask.open .drawer { transform: none; }
+.drawer.wide { width: 800px; }
+.drawer-head { display: flex; align-items: center; padding: 16px 24px; border-bottom: 1px solid var(--border-light); }
+.drawer-title { font-size: 16px; font-weight: 600; }
+.drawer-body { padding: 24px; overflow-y: auto; flex: 1; }
+.drawer-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 24px; border-top: 1px solid var(--border-light); }
+
+/* ---------- Toast ---------- */
+.toast-container {
+  position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
+  z-index: 2000; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  pointer-events: none;
+}
+.toast {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 16px; background: var(--bg-card); color: var(--text-primary);
+  border-radius: var(--radius); box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-light);
+  animation: toast-in 0.24s ease;
+}
+.toast.out { animation: toast-out 0.2s ease forwards; }
+.toast .icon { font-size: 16px; }
+.toast-success .icon { color: var(--success); }
+.toast-error .icon { color: var(--danger); }
+.toast-warning .icon { color: var(--warning); }
+.toast-info .icon { color: var(--info); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(-8px); } }
+
+/* ---------- 下拉菜单 ---------- */
+.dropdown { position: relative; display: inline-block; }
+.dropdown-menu {
+  position: absolute; top: calc(100% + 4px); left: 0; min-width: 140px; z-index: 500;
+  background: var(--bg-card); border: 1px solid var(--border-light);
+  border-radius: var(--radius); box-shadow: var(--shadow-lg); padding: 4px 0;
+  display: none;
+}
+.dropdown-menu.right { left: auto; right: 0; }
+.dropdown.open .dropdown-menu { display: block; }
+.dropdown-item { padding: 7px 14px; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.dropdown-item:hover { background: var(--bg-hover); color: var(--primary); }
+.dropdown-item.danger { color: var(--danger); }
+.dropdown-divider { height: 1px; background: var(--border-light); margin: 4px 0; }
+
+/* ---------- 描述列表 ---------- */
+.desc-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 24px; }
+.desc-item { display: flex; gap: 10px; font-size: 14px; }
+.desc-label { color: var(--text-secondary); flex: none; min-width: 84px; }
+.desc-value { color: var(--text-primary); word-break: break-all; }
+
+/* ---------- 树 ---------- */
+.tree { font-size: 14px; }
+.tree-row {
+  display: flex; align-items: center; gap: 6px; height: 32px;
+  padding: 0 8px; border-radius: var(--radius-sm); cursor: pointer;
+}
+.tree-row:hover { background: var(--bg-hover); }
+.tree-row.active { background: var(--primary-light); color: var(--primary); }
+.tree-caret { width: 16px; text-align: center; color: var(--text-secondary); transition: transform 0.15s; flex: none; }
+.tree-caret.open { transform: rotate(90deg); }
+.tree-children { display: none; }
+.tree-node.open > .tree-children { display: block; }
+
+/* ---------- 步骤条 ---------- */
+.steps { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; }
+.step { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); }
+.step-num {
+  width: 24px; height: 24px; border-radius: 50%; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-hover); color: var(--text-secondary); font-size: 13px;
+}
+.step.active { color: var(--text-primary); font-weight: 500; }
+.step.active .step-num { background: var(--primary); color: #fff; }
+.step.done .step-num { background: var(--success); color: #fff; }
+.step-line { flex: 1; height: 1px; background: var(--border); min-width: 24px; }
+
+/* ---------- 进度条 ---------- */
+.progress { height: 6px; background: var(--border-light); border-radius: 3px; overflow: hidden; }
+.progress-bar { height: 100%; background: var(--primary); border-radius: 3px; transition: width 0.3s; }
+.progress-bar.success { background: var(--success); }
+.progress-bar.danger { background: var(--danger); }
+
+/* ---------- 头像 / 上传区 ---------- */
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--primary-light); color: var(--primary); font-size: 13px; font-weight: 600;
+  overflow: hidden;
+}
+.avatar.lg { width: 48px; height: 48px; font-size: 16px; }
+.dropzone {
+  border: 1px dashed var(--border); border-radius: var(--radius);
+  padding: 28px; text-align: center; color: var(--text-secondary);
+  cursor: pointer; background: var(--bg-hover); transition: border-color 0.15s;
+}
+.dropzone:hover, .dropzone.dragover { border-color: var(--primary); color: var(--primary); }
+.dropzone .icon { font-size: 32px; display: block; margin: 0 auto 8px; }
+
+/* ---------- 图表占位 ---------- */
+.chart-placeholder {
+  height: 260px; border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--primary-light), transparent);
+  border: 1px dashed var(--border);
+  display: flex; align-items: center; justify-content: center; color: var(--text-secondary);
+}
+
+/* ---------- 工具类 ---------- */
+.flex { display: flex; align-items: center; }
+.flex-col { display: flex; flex-direction: column; }
+.between { justify-content: space-between; }
+.center { justify-content: center; }
+.wrap { flex-wrap: wrap; }
+.grow { flex: 1; min-width: 0; }
+.gap4 { gap: 4px; } .gap8 { gap: 8px; } .gap12 { gap: 12px; } .gap16 { gap: 16px; } .gap24 { gap: 24px; }
+.mb0 { margin-bottom: 0; } .mb8 { margin-bottom: 8px; } .mb12 { margin-bottom: 12px; }
+.mb16 { margin-bottom: 16px; } .mb24 { margin-bottom: 24px; }
+.mt8 { margin-top: 8px; } .mt16 { margin-top: 16px; } .mt24 { margin-top: 24px; }
+.ml-auto { margin-left: auto; }
+.muted { color: var(--text-secondary); }
+.strong { font-weight: 600; }
+.small { font-size: 12px; }
+.right { text-align: right; }
+.nowrap { white-space: nowrap; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); }
+.pointer { cursor: pointer; }
+.hidden { display: none !important; }
+.text-primary-c { color: var(--primary); }
+.text-success { color: var(--success); }
+.text-warning { color: var(--warning); }
+.text-danger { color: var(--danger); }
+.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.divider { height: 1px; background: var(--border-light); margin: 16px 0; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1024px) {
+  .sidebar { width: var(--sidebar-width-collapsed); }
+  .sidebar .menu-item span, .sidebar .menu-group, .sidebar-logo span { display: none; }
+  .grid4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  .main { padding: 16px 12px 32px; }
+  .topbar { padding: 0 12px; gap: 12px; }
+  .topbar-nav { display: none; }
+  .grid2, .grid3, .grid4 { grid-template-columns: 1fr; }
+  .form-row { flex-direction: column; gap: 0; }
+  .modal { width: calc(100vw - 24px); }
+  .drawer { width: 100vw; }
+}
+
+/* ---------- 无障碍 ---------- */
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+</style>
+<!--/BASE-CSS-->
+<link rel="stylesheet" href="nav.css">
+<style>
+  :root {
+    --staff-blue: #2563eb;
+    --staff-blue-soft: #eff6ff;
+    --staff-violet: #7c3aed;
+    --staff-violet-soft: #f5f3ff;
+    --staff-ink: #1b2334;
+    --staff-muted: #6b7488;
+    --staff-line: #e3e8f0;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 14% 4%, rgba(37,99,235,.07), transparent 26%),
+      radial-gradient(circle at 92% 6%, rgba(124,58,237,.05), transparent 24%),
+      #f4f6fa;
+  }
+
+  /* 复用企业端统一导航外壳 */
+  .main { margin-left: 232px; max-width: none; padding: 72px 24px 44px; transition: filter .25s ease; }
+  body.session-locked .sidebar,
+  body.session-locked .topbar,
+  body.session-locked .main {
+    filter: blur(4px);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .page-content { max-width: 1440px; margin: 0 auto; }
+  .page-head { max-width: 1440px; margin: 0 auto 16px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .page-title { font-size: 20px; font-weight: 650; color: var(--staff-ink); display: flex; align-items: center; gap: 10px; }
+  .page-desc { font-size: 13px; color: var(--staff-muted); margin-top: 4px; }
+
+  /* ===== 签名元素：30s 心跳监测与管理员停用联调舱 ===== */
+  .sim-console {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #1e1b4b 100%);
+    color: #f8fafc;
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .sim-console.disabled-state {
+    background: linear-gradient(135deg, #2a1215 0%, #3b181d 65%, #1f1224 100%);
+    border-color: rgba(255, 77, 79, 0.45);
+  }
+  .sim-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .sim-badge-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sim-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35);
+  }
+  .sim-pill.status-ok {
+    background: rgba(34, 197, 94, 0.18); color: #86efac; border-color: rgba(34, 197, 94, 0.35);
+  }
+  .sim-pill.status-off {
+    background: rgba(239, 68, 68, 0.22); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45);
+    animation: pulse-danger 1.4s infinite;
+  }
+  @keyframes pulse-danger {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
+    50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+  }
+  .sim-pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .sim-title { font-size: 15px; font-weight: 650; color: #fff; }
+  .sim-sub { font-size: 12.5px; color: #cbd5e1; margin-top: 3px; }
+
+  .sim-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sim-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 34px; padding: 0 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08); color: #fff; cursor: pointer;
+    transition: all .16s ease;
+  }
+  .sim-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.32); }
+  .sim-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .sim-btn-danger {
+    background: #ef4444; border-color: #f87171; color: #fff;
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+  }
+  .sim-btn-danger:hover:not(:disabled) { background: #dc2626; border-color: #ef4444; }
+  .sim-btn-primary {
+    background: #2563eb; border-color: #60a5fa; color: #fff;
+  }
+  .sim-btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+
+  /* 心跳仪表与时间轴 */
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 270px 1fr 340px;
+    gap: 16px;
+    margin-top: 14px;
+    align-items: stretch;
+  }
+  .hb-box {
+    background: rgba(15, 23, 42, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .hb-ring-wrap {
+    position: relative; width: 58px; height: 58px; flex-shrink: 0;
+    display: grid; place-items: center;
+  }
+  .hb-ring-wrap svg { width: 58px; height: 58px; transform: rotate(-90deg); }
+  .hb-ring-bg { fill: none; stroke: rgba(255,255,255,0.12); stroke-width: 5; }
+  .hb-ring-fg {
+    fill: none; stroke: #38bdf8; stroke-width: 5; stroke-linecap: round;
+    stroke-dasharray: 150.8; stroke-dashoffset: 0;
+    transition: stroke-dashoffset .35s linear, stroke .25s ease;
+  }
+  .sim-console.disabled-state .hb-ring-fg { stroke: #f87171; }
+  .hb-sec {
+    position: absolute; font-size: 14px; font-weight: 700;
+    font-family: var(--font-mono); color: #fff;
+  }
+  .hb-meta { flex: 1; min-width: 0; }
+  .hb-meta .k { font-size: 11.5px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; }
+  .hb-meta .v { font-size: 13.5px; font-weight: 650; color: #fff; margin-top: 3px; }
+  .hb-meta .sub { font-size: 11.5px; color: #cbd5e1; margin-top: 4px; }
+
+  /* 流程步骤可视化 */
+  .flow-box {
+    background: rgba(15, 23, 42, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .flow-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #94a3b8; margin-bottom: 10px; }
+  .flow-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .f-step {
+    padding: 8px 10px; border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 12px; color: #94a3b8;
+    transition: all .2s ease;
+  }
+  .f-step .n { font-family: var(--font-mono); font-size: 11px; color: #64748b; font-weight: 700; }
+  .f-step .t { font-weight: 600; color: #e2e8f0; margin-top: 2px; }
+  .f-step.active {
+    background: rgba(59, 130, 246, 0.18);
+    border-color: rgba(96, 165, 250, 0.5);
+    color: #bfdbfe;
+  }
+  .f-step.active .n { color: #60a5fa; }
+  .f-step.danger {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: rgba(248, 113, 113, 0.6);
+    color: #fecaca;
+  }
+  .f-step.danger .n, .f-step.danger .t { color: #fca5a5; }
+  .f-step.done {
+    background: rgba(34, 197, 94, 0.14);
+    border-color: rgba(74, 222, 128, 0.35);
+  }
+  .f-step.done .n { color: #4ade80; }
+
+  /* 心跳请求日志框 */
+  .log-box {
+    background: rgba(2, 6, 23, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .log-head { display: flex; align-items: center; justify-content: space-between; color: #94a3b8; font-size: 11px; margin-bottom: 6px; }
+  .log-list { display: flex; flex-direction: column; gap: 4px; max-height: 64px; overflow-y: auto; }
+  .log-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log-line .code-200 { color: #4ade80; }
+  .log-line .code-403 { color: #f87171; font-weight: 700; }
+
+  /* ===== 员工正在使用的工作台业务区（AI 文本创作 + 最近记录） ===== */
+  .workspace-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .panel-card {
+    background: #fff;
+    border: 1px solid var(--staff-line);
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+  }
+  .panel-head {
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--staff-line);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .panel-title { font-size: 15px; font-weight: 650; color: var(--staff-ink); display: flex; align-items: center; gap: 8px; }
+  .panel-body { padding: 18px 20px; }
+
+  .model-bar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .model-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 8px; font-size: 12.5px;
+    border: 1px solid var(--staff-line); background: #f8fafc; color: var(--staff-ink);
+    cursor: pointer; transition: all .15s;
+  }
+  .model-chip.active {
+    background: var(--staff-blue-soft); border-color: #93c5fd; color: var(--staff-blue); font-weight: 600;
+  }
+
+  .chat-stream {
+    background: #f8fafc;
+    border: 1px solid #eef1f6;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    min-height: 150px;
+  }
+  .chat-msg { margin-bottom: 12px; font-size: 13px; line-height: 1.7; }
+  .chat-msg:last-child { margin-bottom: 0; }
+  .chat-role { font-size: 11.5px; font-weight: 600; color: var(--staff-muted); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .chat-bubble {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; color: var(--staff-ink);
+  }
+  .prompt-box { position: relative; }
+  .prompt-textarea {
+    width: 100%; min-height: 92px; padding: 12px 14px;
+    border: 1px solid #cbd5e1; border-radius: 10px;
+    font-size: 13.5px; line-height: 1.6; font-family: var(--font);
+    color: var(--staff-ink); resize: vertical; outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .prompt-textarea:focus {
+    border-color: var(--staff-blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+  .prompt-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-top: 10px; flex-wrap: wrap;
+  }
+  .draft-status { font-size: 12px; color: var(--staff-muted); display: flex; align-items: center; gap: 6px; }
+
+  /* 右侧状态说明与最近记录 */
+  .rule-list { display: flex; flex-direction: column; gap: 10px; }
+  .rule-item {
+    padding: 11px 14px; border-radius: 10px;
+    background: #f8fafc; border: 1px solid #eef1f6;
+    font-size: 12.5px; line-height: 1.65; color: var(--staff-ink);
+  }
+  .rule-item b { color: var(--staff-blue); }
+  .rule-item.warn b { color: #d97706; }
+  .rule-item.danger b { color: #dc2626; }
+
+  /* ===== 核心组件：账号被停用全局阻塞弹窗（极简确认框，对齐 9成员管理 confirmModal 样式） ===== */
+  .lock-modal-mask {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    background: rgba(0, 0, 0, 0.45);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .lock-modal-mask.open { display: flex; }
+  .lock-modal {
+    width: 380px;
+    max-width: 94vw;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.2);
+    padding: 24px;
+    text-align: center;
+    animation: lock-pop .2s ease;
+  }
+  @keyframes lock-pop {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .lock-icon-badge {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: #fff1f0; color: #ff4d4f;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin: 0 auto 14px;
+  }
+  .lock-title {
+    font-size: 16px; font-weight: 600; color: rgba(0, 0, 0, 0.88); margin-bottom: 6px; text-align: center;
+  }
+  .lock-desc {
+    font-size: 13.5px; line-height: 1.65; color: rgba(0, 0, 0, 0.65); margin-bottom: 20px; text-align: center;
+  }
+  .lock-logout-btn {
+    width: 100%; height: 38px; border-radius: 6px; border: none;
+    background: #1677ff; color: #fff; font-size: 14px; font-weight: 500;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    transition: background .15s;
+  }
+  .lock-logout-btn:hover { background: #4096ff; }
+
+  /* ===== 退回登录页视图（与统一登录弹框.html 视觉同源，展示完整闭环） ===== */
+  .login-stage {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: linear-gradient(180deg, #E8F1FF 0%, #F7FAFF 60%, #FFFFFF 100%);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .login-stage.open { display: flex; }
+  .login-card {
+    width: 460px; max-width: 100%;
+    background: #fff; border-radius: 12px;
+    box-shadow: 0 24px 64px rgba(10, 33, 72, 0.24);
+    border: 1px solid #e6eaf2;
+    overflow: hidden;
+    animation: lock-pop .24s ease-out;
+  }
+  .login-kicked-banner {
+    background: #fff1f0; border-bottom: 1px solid #ffccc7;
+    padding: 12px 22px; display: flex; align-items: flex-start; gap: 10px;
+    font-size: 12.5px; color: #cf1322; line-height: 1.55;
+  }
+  .login-card-head { padding: 22px 24px 0; }
+  .login-card-head h2 { font-size: 18px; font-weight: 700; color: #0a2148; margin: 0; }
+  .login-card-head p { font-size: 13px; color: rgba(0,0,0,0.45); margin-top: 4px; }
+  .login-card-body { padding: 18px 24px 24px; }
+  .l-field { margin-bottom: 16px; }
+  .l-field label { display: block; font-size: 13px; font-weight: 600; color: rgba(0,0,0,0.88); margin-bottom: 6px; }
+  .l-input {
+    width: 100%; height: 40px; padding: 0 12px;
+    border: 1px solid #d9dee8; border-radius: 6px;
+    font-size: 14px; font-family: var(--font); outline: none;
+  }
+  .l-input:focus { border-color: #1677ff; box-shadow: 0 0 0 2px rgba(22,119,255,0.12); }
+  .l-input.err { border-color: #e54545; background: #fffafa; }
+  .l-err-box {
+    display: none;
+    margin-bottom: 16px; padding: 10px 12px; border-radius: 6px;
+    background: #fff2f0; border: 1px solid #ffccc7; color: #cf1322;
+    font-size: 12.5px; line-height: 1.6;
+  }
+  .l-err-box.show { display: block; }
+  .l-submit-btn {
+    width: 100%; height: 42px; border-radius: 6px; border: none;
+    background: #1677ff; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+  }
+  .l-submit-btn:hover { background: #0958d9; }
+  .l-replay-bar {
+    margin-top: 16px; padding-top: 14px; border-top: 1px dashed #e2e8f0;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 12.5px; color: #64748b;
+  }
+
+  @media (max-width: 1180px) {
+    .sim-grid { grid-template-columns: 1fr; }
+    .workspace-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 900px) {
+    .main { margin-left: 0; padding: 72px 16px 36px; }
+  }
+</style>
+</head>
+<body>
+<!--ICON-SPRITE-->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="icon-check-circle" viewBox="64 64 896 896"><path d="M699 353h-46.9c-10.2 0-19.9 4.9-25.9 13.3L469 584.3l-71.2-98.8c-6-8.3-15.6-13.3-25.9-13.3H325c-6.5 0-10.3 7.4-6.5 12.7l124.6 172.8a31.8 31.8 0 0051.7 0l210.6-292c3.9-5.3.1-12.7-6.4-12.7z" /><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z" /></symbol>
+<symbol id="icon-clock-circle" viewBox="64 64 896 896"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z" /><path d="M686.7 638.6L544.1 535.5V288c0-4.4-3.6-8-8-8H488c-4.4 0-8 3.6-8 8v275.4c0 2.6 1.2 5 3.3 6.5l165.4 120.6c3.6 2.6 8.6 1.8 11.2-1.7l28.6-39c2.6-3.7 1.8-8.7-1.8-11.2z" /></symbol>
+<symbol id="icon-exclamation-circle" viewBox="64 64 896 896"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z" /><path d="M464 688a48 48 0 1096 0 48 48 0 10-96 0zm24-112h48c4.4 0 8-3.6 8-8V296c0-4.4-3.6-8-8-8h-48c-4.4 0-8 3.6-8 8v272c0 4.4 3.6 8 8 8z" /></symbol>
+<symbol id="icon-file-text" viewBox="64 64 896 896"><path d="M854.6 288.6L639.4 73.4c-6-6-14.1-9.4-22.6-9.4H192c-17.7 0-32 14.3-32 32v832c0 17.7 14.3 32 32 32h640c17.7 0 32-14.3 32-32V311.3c0-8.5-3.4-16.7-9.4-22.7zM790.2 326H602V137.8L790.2 326zm1.8 562H232V136h302v216a42 42 0 0042 42h216v494zM504 618H320c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h184c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8zM312 490v48c0 4.4 3.6 8 8 8h384c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8H320c-4.4 0-8 3.6-8 8z" /></symbol>
+<symbol id="icon-history" viewBox="64 64 896 896"><path d="M536.1 273H488c-4.4 0-8 3.6-8 8v275.3c0 2.6 1.2 5 3.3 6.5l165.3 120.7c3.6 2.6 8.6 1.9 11.2-1.7l28.6-39c2.7-3.7 1.9-8.7-1.7-11.2L544.1 528.5V281c0-4.4-3.6-8-8-8zm219.8 75.2l156.8 38.3c5 1.2 9.9-2.6 9.9-7.7l.8-161.5c0-6.7-7.7-10.5-12.9-6.3L752.9 334.1a8 8 0 003 14.1zm167.7 301.1l-56.7-19.5a8 8 0 00-10.1 4.8c-1.9 5.1-3.9 10.1-6 15.1-17.8 42.1-43.3 80-75.9 112.5a353 353 0 01-112.5 75.9 352.18 352.18 0 01-137.7 27.8c-47.8 0-94.1-9.3-137.7-27.8a353 353 0 01-112.5-75.9c-32.5-32.5-58-70.4-75.9-112.5A353.44 353.44 0 01171 512c0-47.8 9.3-94.2 27.8-137.8 17.8-42.1 43.3-80 75.9-112.5a353 353 0 01112.5-75.9C430.6 167.3 477 158 524.8 158s94.1 9.3 137.7 27.8A353 353 0 01775 261.7c10.2 10.3 19.8 21 28.6 32.3l59.8-46.8C784.7 146.6 662.2 81.9 524.6 82 285 82.1 92.6 276.7 95 516.4 97.4 751.9 288.9 942 524.8 942c185.5 0 343.5-117.6 403.7-282.3 1.5-4.2-.7-8.9-4.9-10.4z" /></symbol>
+<symbol id="icon-poweroff" viewBox="64 64 896 896"><path d="M705.6 124.9a8 8 0 00-11.6 7.2v64.2c0 5.5 2.9 10.6 7.5 13.6a352.2 352.2 0 0162.2 49.8c32.7 32.8 58.4 70.9 76.3 113.3a355 355 0 0127.9 138.7c0 48.1-9.4 94.8-27.9 138.7a355.92 355.92 0 01-76.3 113.3 353.06 353.06 0 01-113.2 76.4c-43.8 18.6-90.5 28-138.5 28s-94.7-9.4-138.5-28a353.06 353.06 0 01-113.2-76.4A355.92 355.92 0 01184 650.4a355 355 0 01-27.9-138.7c0-48.1 9.4-94.8 27.9-138.7 17.9-42.4 43.6-80.5 76.3-113.3 19-19 39.8-35.6 62.2-49.8 4.7-2.9 7.5-8.1 7.5-13.6V132c0-6-6.3-9.8-11.6-7.2C178.5 195.2 82 339.3 80 506.3 77.2 745.1 272.5 943.5 511.2 944c239 .5 432.8-193.3 432.8-432.4 0-169.2-97-315.7-238.4-386.7zM480 560h64c4.4 0 8-3.6 8-8V88c0-4.4-3.6-8-8-8h-64c-4.4 0-8 3.6-8 8v464c0 4.4 3.6 8 8 8z" /></symbol>
+<symbol id="icon-reload" viewBox="64 64 896 896"><path d="M909.1 209.3l-56.4 44.1C775.8 155.1 656.2 92 521.9 92 290 92 102.3 279.5 102 511.5 101.7 743.7 289.8 932 521.9 932c181.3 0 335.8-115 394.6-276.1 1.5-4.2-.7-8.9-4.9-10.3l-56.7-19.5a8 8 0 00-10.1 4.8c-1.8 5-3.8 10-5.9 14.9-17.3 41-42.1 77.8-73.7 109.4A344.77 344.77 0 01655.9 829c-42.3 17.9-87.4 27-133.8 27-46.5 0-91.5-9.1-133.8-27A341.5 341.5 0 01279 755.2a342.16 342.16 0 01-73.7-109.4c-17.9-42.4-27-87.4-27-133.9s9.1-91.5 27-133.9c17.3-41 42.1-77.8 73.7-109.4 31.6-31.6 68.4-56.4 109.3-73.8 42.3-17.9 87.4-27 133.8-27 46.5 0 91.5 9.1 133.8 27a341.5 341.5 0 01109.3 73.8c9.9 9.9 19.2 20.4 27.8 31.4l-60.2 47a8 8 0 003 14.1l175.6 43c5 1.2 9.9-2.6 9.9-7.7l.8-180.9c-.1-6.6-7.8-10.3-13-6.2z" /></symbol>
+<symbol id="icon-robot" viewBox="64 64 896 896"><path d="M300 328a60 60 0 10120 0 60 60 0 10-120 0zM852 64H172c-17.7 0-32 14.3-32 32v660c0 17.7 14.3 32 32 32h680c17.7 0 32-14.3 32-32V96c0-17.7-14.3-32-32-32zm-32 660H204V128h616v596zM604 328a60 60 0 10120 0 60 60 0 10-120 0zm250.2 556H169.8c-16.5 0-29.8 14.3-29.8 32v36c0 4.4 3.3 8 7.4 8h729.1c4.1 0 7.4-3.6 7.4-8v-36c.1-17.7-13.2-32-29.7-32zM664 508H360c-4.4 0-8 3.6-8 8v60c0 4.4 3.6 8 8 8h304c4.4 0 8-3.6 8-8v-60c0-4.4-3.6-8-8-8z" /></symbol>
+<symbol id="icon-safety" viewBox="64 64 896 896"><path d="M512 64L128 192v384c0 212.1 171.9 384 384 384s384-171.9 384-384V192L512 64zm312 512c0 172.3-139.7 312-312 312S200 748.3 200 576V246l312-110 312 110v330z" /><path d="M378.4 475.1a35.91 35.91 0 00-50.9 0 35.91 35.91 0 000 50.9l129.4 129.4 2.1 2.1a33.98 33.98 0 0048.1 0L730.6 434a33.98 33.98 0 000-48.1l-2.8-2.8a33.98 33.98 0 00-48.1 0L483 579.7 378.4 475.1z" /></symbol>
+<symbol id="icon-send" viewBox="64 64 896 896"><defs><style /></defs><path d="M931.4 498.9L94.9 79.5c-3.4-1.7-7.3-2.1-11-1.2a15.99 15.99 0 00-11.7 19.3l86.2 352.2c1.3 5.3 5.2 9.6 10.4 11.3l147.7 50.7-147.6 50.7c-5.2 1.8-9.1 6-10.3 11.3L72.2 926.5c-.9 3.7-.5 7.6 1.2 10.9 3.9 7.9 13.5 11.1 21.5 7.2l836.5-417c3.1-1.5 5.6-4.1 7.2-7.1 3.9-8 .7-17.6-7.2-21.6zM170.8 826.3l50.3-205.6 295.2-101.3c2.3-.8 4.2-2.6 5-5 1.4-4.2-.8-8.7-5-10.2L221.1 403 171 198.2l628 314.9-628.2 313.2z" /></symbol>
+<symbol id="icon-sync" viewBox="64 64 896 896"><path d="M168 504.2c1-43.7 10-86.1 26.9-126 17.3-41 42.1-77.7 73.7-109.4S337 212.3 378 195c42.4-17.9 87.4-27 133.9-27s91.5 9.1 133.8 27A341.5 341.5 0 01755 268.8c9.9 9.9 19.2 20.4 27.8 31.4l-60.2 47a8 8 0 003 14.1l175.7 43c5 1.2 9.9-2.6 9.9-7.7l.8-180.9c0-6.7-7.7-10.5-12.9-6.3l-56.4 44.1C765.8 155.1 646.2 92 511.8 92 282.7 92 96.3 275.6 92 503.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8zm756 7.8h-60c-4.4 0-7.9 3.5-8 7.8-1 43.7-10 86.1-26.9 126-17.3 41-42.1 77.8-73.7 109.4A342.45 342.45 0 01512.1 856a342.24 342.24 0 01-243.2-100.8c-9.9-9.9-19.2-20.4-27.8-31.4l60.2-47a8 8 0 00-3-14.1l-175.7-43c-5-1.2-9.9 2.6-9.9 7.7l-.7 181c0 6.7 7.7 10.5 12.9 6.3l56.4-44.1C258.2 868.9 377.8 932 512.2 932c229.2 0 415.5-183.7 419.8-411.8a8 8 0 00-8-8.2z" /></symbol>
+<symbol id="icon-thunderbolt" viewBox="64 64 896 896"><path d="M848 359.3H627.7L825.8 109c4.1-5.3.4-13-6.3-13H436c-2.8 0-5.5 1.5-6.9 4L170 547.5c-3.1 5.3.7 12 6.9 12h174.4l-89.4 357.6c-1.9 7.8 7.5 13.3 13.3 7.7L853.5 373c5.2-4.9 1.7-13.7-5.5-13.7zM378.2 732.5l60.3-241H281.1l189.6-327.4h224.6L487 427.4h211L378.2 732.5z" /></symbol>
+<symbol id="icon-user" viewBox="64 64 896 896"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z" /></symbol>
+</svg>
+<!--/ICON-SPRITE-->
+
+<!-- 企业端公共侧边栏与顶栏 -->
+<aside class="sidebar" id="sidebar-root"></aside>
+<header class="topbar" id="topbar-root"></header>
+
+<main class="main" id="workspaceMain">
+  <div class="page-head">
+    <div>
+      <div class="page-title">
+        <span>企业员工使用中被停用 · 30s 心跳自动拦截与强制退出</span>
+        <span class="tag tag-primary" id="topSceneTag">员工在线态</span>
+      </div>
+      <div class="page-desc">
+        演示规则：管理员后台停用账号后，哪怕员工手不碰鼠标，最多 30 秒心跳接口报错（403 ACCOUNT_DISABLED），自动弹出不可关闭提示并在 5 秒倒计时后强制退回登录页。
+      </div>
+    </div>
+    <div class="flex gap8">
+      <button class="btn btn-ghost btn-sm" id="btnSwitchSpeed" title="切换心跳倒计时周期">
+        <svg class="icon"><use href="#icon-clock-circle"></use></svg>
+        <span id="speedLabel">当前：30秒标准周期（点此切5秒加速）</span>
+      </button>
+      <button class="btn btn-ghost btn-sm" id="btnResetAll">
+        <svg class="icon"><use href="#icon-reload"></use></svg>重置为正常在线状态
+      </button>
+    </div>
+  </div>
+
+  <div class="page-content">
+    <!-- ==================== 签名元素：30s 心跳监测与停用模拟控制台 ==================== -->
+    <section class="sim-console" id="simConsole">
+      <div class="sim-top">
+        <div>
+          <div class="sim-badge-row">
+            <span class="sim-pill status-ok" id="accountStatusBadge">
+              <span class="sim-pulse-dot"></span>
+              <span id="accountStatusText">后端账号状态：正常（ACTIVE）</span>
+            </span>
+            <span class="sim-pill">当前登录员工：张雨欣（138****5678 · 产品研发中心）</span>
+          </div>
+          <div class="sim-sub" id="simHintText">
+            点击右侧红色按钮「模拟管理员后台停用」，随后<strong>完全不用碰鼠标</strong>，观察下方心跳环归零时自动弹窗并在 5 秒后退回登录页。
+          </div>
+        </div>
+        <div class="sim-actions">
+          <button class="sim-btn sim-btn-danger" id="btnAdminDisable">
+            <svg class="icon"><use href="#icon-poweroff"></use></svg>
+            <span>① 模拟：管理员在后台停用该员工</span>
+          </button>
+          <button class="sim-btn sim-btn-primary" id="btnFastForward" title="把剩余心跳时间跳到只剩 3 秒">
+            <svg class="icon"><use href="#icon-thunderbolt"></use></svg>
+            <span>快进到剩余 3 秒</span>
+          </button>
+          <button class="sim-btn" id="btnPingNow" title="不等倒计时，立即发一次心跳请求">
+            <svg class="icon"><use href="#icon-sync"></use></svg>
+            <span>立即触发心跳</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sim-grid">
+        <!-- 30秒心跳倒计时环 -->
+        <div class="hb-box">
+          <div class="hb-ring-wrap">
+            <svg viewBox="0 0 58 58">
+              <circle class="hb-ring-bg" cx="29" cy="29" r="24"></circle>
+              <circle class="hb-ring-fg" id="hbRingCircle" cx="29" cy="29" r="24"></circle>
+            </svg>
+            <span class="hb-sec" id="hbCountdownText">30s</span>
+          </div>
+          <div class="hb-meta">
+            <div class="k">
+              <span>距离下次心跳轮询</span>
+              <span id="hbCycleBadge" class="mono">周期 30s</span>
+            </div>
+            <div class="v" id="hbNextActionText">静默保活检测中…</div>
+            <div class="sub">接口：<code class="mono">GET /api/v1/session/heartbeat</code></div>
+          </div>
+        </div>
+
+        <!-- 4步状态流转进度 -->
+        <div class="flow-box">
+          <div class="flow-head">
+            <span>自动踢出链路实时状态</span>
+            <span id="flowSummaryText">员工正常在线，每 30 秒静默校验一次 Session</span>
+          </div>
+          <div class="flow-steps">
+            <div class="f-step active" id="fStep1">
+              <div class="n">STEP 01</div>
+              <div class="t">员工在线使用中</div>
+            </div>
+            <div class="f-step" id="fStep2">
+              <div class="n">STEP 02</div>
+              <div class="t">管理员后台点停用</div>
+            </div>
+            <div class="f-step" id="fStep3">
+              <div class="n">STEP 03</div>
+              <div class="t">心跳/操作返回 403</div>
+            </div>
+            <div class="f-step" id="fStep4">
+              <div class="n">STEP 04</div>
+              <div class="t">5s倒计时退回登录页</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 实时心跳网络日志 -->
+        <div class="log-box">
+          <div class="log-head">
+            <span>Network · 心跳与接口拦截日志</span>
+            <span id="pingCountText">已心跳 3 次</span>
+          </div>
+          <div class="log-list" id="networkLogList">
+            <div class="log-line"><span>11:58:30 GET /session/heartbeat</span><span class="code-200">200 OK (ACTIVE)</span></div>
+            <div class="log-line"><span>11:59:00 GET /session/heartbeat</span><span class="code-200">200 OK (ACTIVE)</span></div>
+            <div class="log-line"><span>11:59:30 GET /session/heartbeat</span><span class="code-200">200 OK (ACTIVE)</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 员工工作台业务场景（可测试不碰鼠标等心跳，或主动点按钮立即拦截） ==================== -->
+    <div class="workspace-grid">
+      <!-- 左侧：员工正在进行的 AI 创作区（带草稿保护演示） -->
+      <div class="panel-card">
+        <div class="panel-head">
+          <div class="panel-title">
+            <svg class="icon" style="color:var(--staff-blue)"><use href="#icon-robot"></use></svg>
+            <span>AI 文本生成工作区（员工当前停留页面）</span>
+          </div>
+          <span class="tag tag-success" id="streamStateTag"><span class="dot success"></span>会话连接正常</span>
+        </div>
+        <div class="panel-body">
+          <div class="model-bar">
+            <span class="muted small">当前模型：</span>
+            <span class="model-chip active" data-biz-action="切换模型 DeepSeek-R1">DeepSeek-R1 (671B)</span>
+            <span class="model-chip" data-biz-action="切换模型 Qwen3-Max">Qwen3-Max</span>
+            <span class="model-chip" data-biz-action="切换模型 GLM-4.5">GLM-4.5</span>
+          </div>
+
+          <div class="chat-stream">
+            <div class="chat-msg">
+              <div class="chat-role"><svg class="icon"><use href="#icon-user"></use></svg>张雨欣（普通员工） · 11:56</div>
+              <div class="chat-bubble">帮我梳理一份 Q4 政企大模型算力调度平台的产品发布会演讲提纲，重点突出多云网关高可用与部门额度管控。</div>
+            </div>
+            <div class="chat-msg">
+              <div class="chat-role"><svg class="icon"><use href="#icon-robot"></use></svg>DeepSeek-R1 · 11:56（消耗 18.40 积分）</div>
+              <div class="chat-bubble">
+                已为您生成《Q4 智算 Token 平台发布会提纲》：<br>
+                1. <b>多云算力统一底座</b>：单 Key 接入主流厂商，故障毫秒级无感切换；<br>
+                2. <b>企业级细粒度管控</b>：支持 5 级部门树、模型范围授权与月度配额自动重置；<br>
+                3. <b>全链路安全合规</b>：成员账号启停即时生效，30 秒心跳准实时回收会话权限。
+              </div>
+            </div>
+          </div>
+
+          <div class="prompt-box">
+            <textarea class="prompt-textarea" id="promptInput" placeholder="输入提示词…（演示：当员工写了一半草稿被停用时，弹窗会提供一键复制草稿保护）">请继续展开第 3 点“成员账号停用后的会话强制回收机制”，补充一段给企业 CISO 汇报的安全合规话术，包含 30 秒心跳轮询与 Token 即刻吊销的细节……</textarea>
+            <div class="prompt-foot">
+              <div class="draft-status">
+                <svg class="icon" style="color:var(--staff-blue)"><use href="#icon-file-text"></use></svg>
+                <span>输入框内已有 <b>68</b> 字未发送草稿（停用弹窗触发时可一键复制防丢失）</span>
+              </div>
+              <div class="flex gap8">
+                <button class="btn btn-ghost btn-sm" data-biz-action="新建会话">新建会话</button>
+                <button class="btn btn-primary" id="btnSendPrompt" data-biz-action="发送生成请求">
+                  <svg class="icon"><use href="#icon-send"></use></svg>发送生成（或点此测试操作即刻拦截）
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧：交互规则说明与员工最近调用记录 -->
+      <div class="flex-col gap16">
+        <div class="panel-card">
+          <div class="panel-head">
+            <div class="panel-title">
+              <svg class="icon" style="color:var(--staff-violet)"><use href="#icon-safety"></use></svg>
+              <span>本页支持的 2 种停用触发方式</span>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="rule-list">
+              <div class="rule-item">
+                <b>方式 A：手不碰鼠标 · 最多 30 秒心跳自动踢出（本页核心）</b><br>
+                点击上方「① 模拟：管理员在后台停用该员工」后，双手离开鼠标。页面每 30 秒自动请求一次 <code class="mono">/api/v1/session/heartbeat</code>，接口返回 <code class="mono">403 ACCOUNT_DISABLED</code> 后立即弹窗并在 5 秒倒计时后自动退回登录页。
+              </div>
+              <div class="rule-item warn">
+                <b>方式 B：未到 30 秒但员工主动点了页面按钮 · 0 秒即刻踢出</b><br>
+                管理员停用后，若心跳还没到 30 秒，但员工点击了「发送生成」「切换模型」「刷新记录」等任意触发接口的按钮，全局请求拦截器同样立即捕获 <code class="mono">403</code> 并弹窗强制退出。
+              </div>
+              <div class="rule-item danger">
+                <b>防惊吓与防数据滞留设计</b><br>
+                ① 背景自动高斯模糊锁死，防止继续查看屏幕敏感数据；<br>
+                ② 若输入框有未提交的长文草稿，弹窗内支持一键复制草稿；<br>
+                ③ 退回登录页后若员工再次尝试登录，明确报错「账号已被停用」。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-head">
+            <div class="panel-title">
+              <svg class="icon"><use href="#icon-history"></use></svg>
+              <span>最近生成记录</span>
+            </div>
+            <button class="btn btn-text btn-sm" data-biz-action="刷新最近生成记录">
+              <svg class="icon"><use href="#icon-reload"></use></svg>刷新列表
+            </button>
+          </div>
+          <div class="table-wrap" style="border:none;border-radius:0">
+            <table class="data-table">
+              <thead>
+                <tr><th>任务内容</th><th>模型</th><th>状态</th><th class="num">积分</th><th>操作</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="ellipsis" style="max-width:160px">Q4 政企算力平台发布会演讲提纲</td>
+                  <td>DeepSeek-R1</td>
+                  <td><span class="tag tag-success">已完成</span></td>
+                  <td class="num">18.40</td>
+                  <td><span class="lnk" data-biz-action="查看记录详情 #T-9081">查看</span></td>
+                </tr>
+                <tr>
+                  <td class="ellipsis" style="max-width:160px">科技感蓝色算力中心主视觉海报</td>
+                  <td>即梦 3.0</td>
+                  <td><span class="tag tag-success">已完成</span></td>
+                  <td class="num">45.00</td>
+                  <td><span class="lnk" data-biz-action="查看记录详情 #T-9076">查看</span></td>
+                </tr>
+                <tr>
+                  <td class="ellipsis" style="max-width:160px">企业年会开场 1080P 宣传视频</td>
+                  <td>kling-v2</td>
+                  <td><span class="tag tag-success">已完成</span></td>
+                  <td class="num">100.00</td>
+                  <td><span class="lnk" data-biz-action="查看记录详情 #T-9062">查看</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ==================== 全局阻塞弹窗：账号已被停用（极简确认框） ==================== -->
+<div class="lock-modal-mask" id="disabledLockMask" role="alertdialog" aria-modal="true" aria-labelledby="lockModalTitle">
+  <div class="lock-modal">
+    <div class="lock-icon-badge">!</div>
+    <div class="lock-title" id="lockModalTitle">账号已被停用</div>
+    <div class="lock-desc">
+      您的账号已被管理员停用，无法继续使用系统。如有疑问，请联系企业管理员。
+    </div>
+    <button type="button" class="lock-logout-btn" id="btnConfirmLogoutNow">
+      <span id="logoutBtnText">知道了（5s 后自动退出）</span>
+    </button>
+  </div>
+</div>
+
+<!-- ==================== 自动退回后的登录页视图（含被停用员工再次登录报错阻断） ==================== -->
+<div class="login-stage" id="loginStage">
+  <div class="login-card">
+    <div class="login-kicked-banner">
+      <svg class="icon" style="font-size:16px;flex-shrink:0;margin-top:2px"><use href="#icon-exclamation-circle"></use></svg>
+      <div>
+        <b>已自动退出登录</b>：因您的企业员工账号被管理员停用，系统已通过心跳检测自动终止会话并退回登录页。
+      </div>
+    </div>
+    <div class="login-card-head">
+      <h2>统一登录</h2>
+      <p>登录后按账号所属系统自动进入对应工作台</p>
+    </div>
+    <div class="login-card-body">
+      <!-- 再次尝试登录时的阻断报错提示 -->
+      <div class="l-err-box" id="reloginErrBox">
+        <b>登录失败（ACCOUNT_DISABLED）</b>：该账号已被管理员停用，无法登录系统。请联系您所在企业的管理员（李经理）恢复启用后再试。
+      </div>
+
+      <form id="reloginForm" novalidate>
+        <div class="l-field">
+          <label for="reloginPhone">手机号</label>
+          <input type="tel" class="l-input mono" id="reloginPhone" value="13800138000" maxlength="11">
+        </div>
+        <div class="l-field">
+          <label for="reloginPwd">登录密码</label>
+          <input type="password" class="l-input" id="reloginPwd" value="Weilan@2026">
+        </div>
+        <button type="submit" class="l-submit-btn">登 录（点此验证被停用后重登报错）</button>
+      </form>
+
+      <div class="l-replay-bar">
+        <span>原型演示闭环：已完成「停用 → 心跳报错 → 倒计时退出」</span>
+        <div class="flex gap8">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="location.href='../登录弹框.html'">去独立登录页</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnReplayFromLogin">
+            <svg class="icon"><use href="#icon-reload"></use></svg>恢复账号并重播
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!--BASE-JS-->
+<script>
+/* ==========================================================================
+   yxj-绘制原型 · 基础交互库 base.js
+   由注入脚本自动内联。模型只写业务逻辑，不要重复实现这里已有的能力。
+   全部能力挂在 window 上，可直接调用。
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  /* ---------- DOM 快捷方式 ---------- */
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const el = (tag, cls, html) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  };
+  const icon = (name, cls) => `<svg class="icon${cls ? ' ' + cls : ''}"><use href="#icon-${name}"/></svg>`;
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---------- Toast ---------- */
+  const TOAST_ICON = { success: 'check-circle', error: 'close-circle', warning: 'warning', info: 'info-circle' };
+  function showToast(msg, type, duration) {
+    type = type || 'success';
+    let box = $('.toast-container');
+    if (!box) { box = el('div', 'toast-container'); document.body.appendChild(box); }
+    const t = el('div', 'toast toast-' + type, icon(TOAST_ICON[type] || 'info-circle') + '<span>' + esc(msg) + '</span>');
+    box.appendChild(t);
+    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 220); }, duration || 2400);
+    return t;
+  }
+
+  /* ---------- 弹窗 / 抽屉 ----------
+     用法：<div class="modal-mask" id="mdEdit"><div class="modal">…</div></div>
+     声明式触发：<button data-modal-open="mdEdit">  <button data-modal-close>
+     代码触发：openModal('mdEdit') / closeModal('mdEdit')                       */
+  function openLayer(id) {
+    const m = typeof id === 'string' ? document.getElementById(id) : id;
+    if (!m) return null;
+    m.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    const first = m.querySelector('.field-input,.field-select,.field-textarea');
+    if (first) setTimeout(() => first.focus(), 60);
+    return m;
+  }
+  function closeLayer(id) {
+    const m = typeof id === 'string' ? document.getElementById(id) : id;
+    if (!m) return;
+    m.classList.remove('open');
+    if (!$('.modal-mask.open, .drawer-mask.open')) document.body.style.overflow = '';
+  }
+  function closeAllLayers() { $$('.modal-mask.open, .drawer-mask.open').forEach(closeLayer); }
+
+  document.addEventListener('click', (e) => {
+    const opener = e.target.closest('[data-modal-open]');
+    if (opener) { openLayer(opener.dataset.modalOpen); return; }
+    if (e.target.closest('[data-modal-close]')) { closeLayer(e.target.closest('.modal-mask,.drawer-mask')); return; }
+    if (e.target.classList.contains('modal-mask') || e.target.classList.contains('drawer-mask')) closeLayer(e.target);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllLayers(); });
+
+  /* ---------- 标签页 ----------
+     <div class="tabs" data-tabs><div class="tab-item active" data-tab="a">…</div>…</div>
+     <div class="tab-panel active" data-panel="a">…</div>
+     切换后派发 tabchange 事件（e.detail.key），业务逻辑监听即可              */
+  document.addEventListener('click', (e) => {
+    const item = e.target.closest('.tabs[data-tabs] .tab-item[data-tab]');
+    if (!item) return;
+    const bar = item.closest('.tabs');
+    $$('.tab-item', bar).forEach((t) => t.classList.toggle('active', t === item));
+    const scope = bar.dataset.tabs === 'true' || bar.dataset.tabs === '' ? document : $(bar.dataset.tabs);
+    if (scope) $$('.tab-panel', scope).forEach((p) => p.classList.toggle('active', p.dataset.panel === item.dataset.tab));
+    bar.dispatchEvent(new CustomEvent('tabchange', { bubbles: true, detail: { key: item.dataset.tab } }));
+  });
+
+  /* ---------- 下拉菜单 ----------
+     <div class="dropdown"><button class="btn" data-dropdown>…</button><div class="dropdown-menu">…</div></div> */
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[data-dropdown]');
+    const openOnes = $$('.dropdown.open');
+    openOnes.forEach((d) => { if (!trigger || d !== trigger.closest('.dropdown')) d.classList.remove('open'); });
+    if (trigger) { trigger.closest('.dropdown').classList.toggle('open'); return; }
+    const item = e.target.closest('.dropdown-item');
+    if (item) item.closest('.dropdown').classList.remove('open');
+  });
+
+  /* ---------- 侧边栏菜单 / 顶部导航 ----------
+     点击 .menu-item / .nav-item 自动切 active；带 data-page 的派发 navchange 事件  */
+  document.addEventListener('click', (e) => {
+    const mi = e.target.closest('.sidebar .menu-item, .topbar-nav .nav-item');
+    if (!mi) return;
+    const group = mi.closest('.sidebar, .topbar-nav');
+    $$('.menu-item, .nav-item', group).forEach((m) => m.classList.toggle('active', m === mi));
+    if (mi.dataset.page) {
+      $$('[data-page-panel]').forEach((p) => p.classList.toggle('hidden', p.dataset.pagePanel !== mi.dataset.page));
+      document.dispatchEvent(new CustomEvent('navchange', { detail: { page: mi.dataset.page } }));
+    } else if (!mi.dataset.keep) {
+      showToast('原型演示：该菜单暂未展开', 'info');
+    }
+  });
+
+  /* ---------- 表格全选 ----------
+     表头 <input type="checkbox" data-check-all="orderTable">
+     行内 <input type="checkbox" data-check="orderTable" value="id">
+     变化时派发 selectionchange（e.detail.keys / e.detail.count）到 document   */
+  function selectedKeys(name) { return $$('[data-check="' + name + '"]:checked').map((c) => c.value); }
+  function syncCheckAll(name) {
+    const all = $$('[data-check="' + name + '"]');
+    const on = all.filter((c) => c.checked);
+    const head = $('[data-check-all="' + name + '"]');
+    if (head) { head.checked = all.length > 0 && on.length === all.length; head.indeterminate = on.length > 0 && on.length < all.length; }
+    all.forEach((c) => { const tr = c.closest('tr'); if (tr) tr.classList.toggle('selected', c.checked); });
+    document.dispatchEvent(new CustomEvent('selectionchange', { detail: { name: name, keys: on.map((c) => c.value), count: on.length } }));
+  }
+  document.addEventListener('change', (e) => {
+    const head = e.target.closest('[data-check-all]');
+    if (head) {
+      const name = head.dataset.checkAll;
+      $$('[data-check="' + name + '"]').forEach((c) => { c.checked = head.checked; });
+      syncCheckAll(name); return;
+    }
+    const row = e.target.closest('[data-check]');
+    if (row) syncCheckAll(row.dataset.check);
+  });
+
+  /* ---------- 分页 ----------
+     renderPagination('#pager', {total, page, pageSize, onChange(page, pageSize)})  */
+  function renderPagination(target, opt) {
+    const box = typeof target === 'string' ? $(target) : target;
+    if (!box) return;
+    const pageSize = opt.pageSize || 10;
+    const total = opt.total || 0;
+    const pages = Math.max(1, Math.ceil(total / pageSize));
+    const cur = Math.min(Math.max(1, opt.page || 1), pages);
+    const btn = (label, page, cls) =>
+      '<div class="page-btn ' + (cls || '') + '"' + (page ? ' data-goto="' + page + '"' : '') + '>' + label + '</div>';
+    let html = '<div class="page-info">共 ' + total + ' 条 · 第 ' + cur + '/' + pages + ' 页</div>';
+    html += btn(icon('left'), cur > 1 ? cur - 1 : 0, cur > 1 ? '' : 'disabled');
+    const nums = [];
+    for (let i = 1; i <= pages; i++) {
+      if (i === 1 || i === pages || Math.abs(i - cur) <= 1) nums.push(i);
+      else if (nums[nums.length - 1] !== '...') nums.push('...');
+    }
+    nums.forEach((n) => { html += n === '...' ? btn('···', 0, 'dots') : btn(n, n, n === cur ? 'active' : ''); });
+    html += btn(icon('right'), cur < pages ? cur + 1 : 0, cur < pages ? '' : 'disabled');
+    if (opt.showSizeChanger !== false) {
+      html += '<select class="field-select" style="width:100px" data-page-size>' +
+        [10, 20, 50, 100].map((s) => '<option value="' + s + '"' + (s === pageSize ? ' selected' : '') + '>' + s + ' 条/页</option>').join('') +
+        '</select>';
+    }
+    box.className = 'pagination';
+    box.innerHTML = html;
+    box.onclick = (e) => {
+      const b = e.target.closest('[data-goto]');
+      if (b && opt.onChange) opt.onChange(+b.dataset.goto, pageSize);
+    };
+    const sizer = $('[data-page-size]', box);
+    if (sizer) sizer.onchange = () => { if (opt.onChange) opt.onChange(1, +sizer.value); };
+  }
+
+  /* ---------- 表单校验 ----------
+     字段加 required 属性即可；validateForm(formEl) 返回 true/false 并渲染错误
+     自定义规则：data-rule="mobile|email|number"，data-msg="自定义提示"       */
+  const RULES = {
+    mobile: [/^1[3-9]\d{9}$/, '请输入正确的手机号'],
+    email: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, '请输入正确的邮箱'],
+    number: [/^-?\d+(\.\d+)?$/, '请输入数字'],
+  };
+  function fieldError(field, msg) {
+    field.classList.toggle('invalid', !!msg);
+    let tip = field.parentElement.querySelector('.field-error');
+    if (!tip && msg) { tip = el('div', 'field-error'); field.parentElement.appendChild(tip); }
+    if (tip) tip.textContent = msg || '';
+  }
+  function validateForm(form) {
+    const scope = typeof form === 'string' ? $(form) : form;
+    if (!scope) return true;
+    let ok = true, firstBad = null;
+    $$('.field-input, .field-select, .field-textarea', scope).forEach((f) => {
+      let msg = '';
+      const val = (f.value || '').trim();
+      if (f.hasAttribute('required') && !val) msg = f.dataset.msg || '此项为必填项';
+      else if (val && f.dataset.rule && RULES[f.dataset.rule] && !RULES[f.dataset.rule][0].test(val))
+        msg = f.dataset.msg || RULES[f.dataset.rule][1];
+      fieldError(f, msg);
+      if (msg && !firstBad) firstBad = f;
+      if (msg) ok = false;
+    });
+    if (firstBad) { firstBad.focus(); showToast('请检查表单填写', 'error'); }
+    return ok;
+  }
+  document.addEventListener('input', (e) => {
+    const f = e.target.closest('.field-input, .field-textarea');
+    if (f && f.classList.contains('invalid')) fieldError(f, '');
+  });
+
+  /* ---------- 树 ---------- */
+  document.addEventListener('click', (e) => {
+    const caret = e.target.closest('.tree-caret');
+    if (caret) { e.stopPropagation(); caret.classList.toggle('open'); caret.closest('.tree-node').classList.toggle('open'); return; }
+    const row = e.target.closest('.tree-row');
+    if (row) {
+      $$('.tree-row', row.closest('.tree')).forEach((r) => r.classList.toggle('active', r === row));
+      row.dispatchEvent(new CustomEvent('treeselect', { bubbles: true, detail: { key: row.dataset.key } }));
+    }
+  });
+
+  /* ---------- 外壳渲染 ----------
+     renderShell({ mount:'#app', logo:'平台名', theme:'ant',
+                   nav:[{key,label}], menu:[{group:'分组名'},{key,label,icon,page}],
+                   active:'menuKey', user:'张伟', breadcrumb:['首页','订单'],
+                   title:'页面标题', desc:'副标题', actions:'<button…>' })
+     返回主内容区 DOM，业务内容 append 进去即可                                */
+  function renderShell(opt) {
+    opt = opt || {};
+    if (opt.theme) document.documentElement.dataset.theme = opt.theme;
+    const mount = $(opt.mount || '#app') || document.body;
+    const navHtml = (opt.nav || []).map((n) =>
+      '<div class="nav-item' + (n.key === opt.activeNav ? ' active' : '') + '" data-keep>' + esc(n.label) + '</div>').join('');
+    const menuHtml = (opt.menu || []).map((m) => m.group
+      ? '<div class="menu-group">' + esc(m.group) + '</div>'
+      : '<div class="menu-item' + (m.key === opt.active ? ' active' : '') + '"' +
+        (m.page ? ' data-page="' + m.page + '"' : '') + (m.key === opt.active ? ' data-keep' : '') + '>' +
+        (m.icon ? icon(m.icon) : '') + '<span>' + esc(m.label) + '</span></div>').join('');
+    const crumb = (opt.breadcrumb || []).map((c, i, a) =>
+      '<span' + (i === a.length - 1 ? ' class="strong"' : '') + '>' + esc(c) + '</span>' +
+      (i < a.length - 1 ? '<span class="sep">/</span>' : '')).join('');
+    mount.className = 'app';
+    mount.innerHTML =
+      '<div class="topbar">' +
+        '<div class="topbar-logo">' + (opt.logoIcon ? icon(opt.logoIcon) : '') + '<span>' + esc(opt.logo || '') + '</span></div>' +
+        '<div class="topbar-nav">' + navHtml + '</div>' +
+        '<div class="topbar-right">' +
+          icon('bell', 'pointer') +
+          '<div class="flex gap8"><div class="avatar">' + esc((opt.user || '用户').slice(0, 1)) + '</div><span>' + esc(opt.user || '用户') + '</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="body-wrap">' +
+        (opt.menu ? '<div class="sidebar">' + menuHtml + '</div>' : '') +
+        '<div class="main">' +
+          (crumb ? '<div class="breadcrumb">' + crumb + '</div>' : '') +
+          (opt.title ? '<div class="page-head"><div><div class="page-title">' + esc(opt.title) + '</div>' +
+            (opt.desc ? '<div class="page-desc">' + esc(opt.desc) + '</div>' : '') + '</div>' +
+            '<div class="page-actions">' + (opt.actions || '') + '</div></div>' : '') +
+          '<div class="page-content"></div>' +
+        '</div>' +
+      '</div>';
+    return $('.page-content', mount);
+  }
+
+  /* ---------- 风格切换悬浮按钮 ---------- */
+  const THEMES = ['ant', 'material', 'minimal', 'dark'];
+  const THEME_NAMES = { ant: 'Ant Design', material: 'Material Enterprise', minimal: 'Minimal Pro', dark: 'Dashboard Dark' };
+  function mountThemeSwitcher() {
+    const b = el('div', 'btn btn-primary', icon('bulb') + '<span>切换风格</span>');
+    b.style.cssText = 'position:fixed;right:24px;bottom:24px;z-index:900;box-shadow:var(--shadow-lg)';
+    b.onclick = () => {
+      const cur = document.documentElement.dataset.theme || 'ant';
+      const next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
+      document.documentElement.dataset.theme = next;
+      showToast('已切换到 ' + THEME_NAMES[next], 'info');
+    };
+    document.body.appendChild(b);
+  }
+
+  /* ---------- 通用工具 ---------- */
+  const debounce = (fn, ms) => { let t; return function () { clearTimeout(t); const a = arguments, c = this; t = setTimeout(() => fn.apply(c, a), ms || 300); }; };
+  const fmtNum = (n) => (n == null ? '-' : Number(n).toLocaleString('zh-CN'));
+  const fmtMoney = (n) => '¥' + Number(n || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtDate = (d, withTime) => {
+    const t = d instanceof Date ? d : new Date(d);
+    const p = (x) => String(x).padStart(2, '0');
+    const s = t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate());
+    return withTime ? s + ' ' + p(t.getHours()) + ':' + p(t.getMinutes()) + ':' + p(t.getSeconds()) : s;
+  };
+  const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const randInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+  /* 确认框：confirmBox('确定删除？', () => {…}) */
+  function confirmBox(text, onOk, opt) {
+    opt = opt || {};
+    const mask = el('div', 'modal-mask',
+      '<div class="modal narrow"><div class="modal-head"><div class="modal-title">' + esc(opt.title || '操作确认') + '</div>' +
+      '<div class="modal-close" data-modal-close>' + icon('close') + '</div></div>' +
+      '<div class="modal-body">' + esc(text) + '</div>' +
+      '<div class="modal-footer"><button class="btn" data-modal-close>取消</button>' +
+      '<button class="btn ' + (opt.danger ? 'btn-danger' : 'btn-primary') + '" data-ok>' + esc(opt.okText || '确定') + '</button></div></div>');
+    document.body.appendChild(mask);
+    requestAnimationFrame(() => openLayer(mask));
+    $('[data-ok]', mask).onclick = () => { closeLayer(mask); setTimeout(() => mask.remove(), 250); if (onOk) onOk(); };
+    mask.addEventListener('click', (e) => {
+      if (e.target === mask || e.target.closest('[data-modal-close]')) setTimeout(() => mask.remove(), 250);
+    });
+    return mask;
+  }
+
+  /* ---------- 导出 ---------- */
+  Object.assign(window, {
+    $, $$, el, icon, esc,
+    showToast, confirmBox,
+    openModal: openLayer, closeModal: closeLayer,
+    openDrawer: openLayer, closeDrawer: closeLayer, closeAllLayers,
+    renderPagination, validateForm, fieldError, selectedKeys, syncCheckAll,
+    renderShell, mountThemeSwitcher,
+    debounce, fmtNum, fmtMoney, fmtDate, daysAgo, pick, randInt,
+  });
+})();
+
+</script>
+<!--/BASE-JS-->
+<script src="sidebar.js"></script>
+<script src="topbar.js"></script>
+<script>
+(function () {
+  /* 1. 初始化企业端统一侧栏与顶栏（员工视角） */
+  renderSidebar('workbench');
+  renderTopbar('workbench');
+
+  /* 将顶栏调整为当前普通员工「张雨欣」口径（与 1企业端-工作台 一致） */
+  var creditChip = document.querySelector('.credit-chip');
+  if (creditChip) {
+    creditChip.innerHTML =
+      '<svg class="credit-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs><linearGradient id="creditGemGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">' +
+      '<stop offset="0" stop-color="#60a5fa"/><stop offset="0.55" stop-color="#2563eb"/><stop offset="1" stop-color="#7c3aed"/>' +
+      '</linearGradient></defs>' +
+      '<circle cx="12" cy="12" r="10" fill="url(#creditGemGrad)"/>' +
+      '<path d="M13.2 4.8 7.6 13.1H10.8L10.1 19.2 16 11.1H12.6L13.2 4.8Z" fill="#fff" fill-opacity=".92"/>' +
+      '</svg> 个人可用额度 <b>6,800.23</b> 积分';
+  }
+  var avatar = document.querySelector('.avatar-box .avatar');
+  var avatarName = document.querySelector('.avatar-box > span:not(.role-badge)');
+  var roleBadge = document.querySelector('.avatar-box .role-badge');
+  if (avatar) avatar.textContent = '张';
+  if (avatarName) avatarName.textContent = '张雨欣';
+  if (roleBadge) roleBadge.textContent = '普通员工';
+
+  /* 2. 核心状态机：30s 心跳轮询 + 停用拦截 + 5s 强制退回登录页 */
+  var RING_CIRCUMFERENCE = 150.8; // 2 * Math.PI * 24
+  var heartbeatCycle = 30;        // 默认 30 秒标准心跳周期（可切换 5 秒加速）
+  var heartbeatRemain = 30;
+  var accountStatus = 'ACTIVE';   // 'ACTIVE' | 'DISABLED'
+  var isModalLocked = false;      // Singleton 锁：防止多个请求重复弹窗
+  var isLoggedOut = false;
+  var pingCount = 3;
+
+  var LOGOUT_TOTAL_SEC = 5;       // 弹窗后 5 秒自动退回登录页
+  var logoutRemainSec = 5;
+  var logoutTimerId = null;
+  var isLogoutPaused = false;
+
+  /* DOM 引用 */
+  var simConsole = document.getElementById('simConsole');
+  var accountStatusBadge = document.getElementById('accountStatusBadge');
+  var accountStatusText = document.getElementById('accountStatusText');
+  var simHintText = document.getElementById('simHintText');
+  var hbRingCircle = document.getElementById('hbRingCircle');
+  var hbCountdownText = document.getElementById('hbCountdownText');
+  var hbCycleBadge = document.getElementById('hbCycleBadge');
+  var hbNextActionText = document.getElementById('hbNextActionText');
+  var flowSummaryText = document.getElementById('flowSummaryText');
+  var pingCountText = document.getElementById('pingCountText');
+  var networkLogList = document.getElementById('networkLogList');
+  var topSceneTag = document.getElementById('topSceneTag');
+  var streamStateTag = document.getElementById('streamStateTag');
+
+  var btnAdminDisable = document.getElementById('btnAdminDisable');
+  var btnFastForward = document.getElementById('btnFastForward');
+  var btnPingNow = document.getElementById('btnPingNow');
+  var btnSwitchSpeed = document.getElementById('btnSwitchSpeed');
+  var speedLabel = document.getElementById('speedLabel');
+  var btnResetAll = document.getElementById('btnResetAll');
+
+  var disabledLockMask = document.getElementById('disabledLockMask');
+  var btnConfirmLogoutNow = document.getElementById('btnConfirmLogoutNow');
+  var logoutBtnText = document.getElementById('logoutBtnText');
+  var loginStage = document.getElementById('loginStage');
+
+  function nowTimeStr() {
+    var d = new Date();
+    var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+    return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+
+  function appendNetworkLog(apiPath, ok, detail) {
+    var line = document.createElement('div');
+    line.className = 'log-line';
+    line.innerHTML =
+      '<span>' + nowTimeStr() + ' ' + esc(apiPath) + '</span>' +
+      '<span class="' + (ok ? 'code-200' : 'code-403') + '">' + esc(detail) + '</span>';
+    networkLogList.appendChild(line);
+    networkLogList.scrollTop = networkLogList.scrollHeight;
+  }
+
+  function updateRingUI() {
+    hbCountdownText.textContent = heartbeatRemain + 's';
+    var ratio = Math.max(0, Math.min(1, (heartbeatCycle - heartbeatRemain) / heartbeatCycle));
+    hbRingCircle.style.strokeDashoffset = (ratio * RING_CIRCUMFERENCE).toFixed(1);
+  }
+
+  function setFlowStep(stepNum) {
+    var s1 = document.getElementById('fStep1');
+    var s2 = document.getElementById('fStep2');
+    var s3 = document.getElementById('fStep3');
+    var s4 = document.getElementById('fStep4');
+    [s1, s2, s3, s4].forEach(function (el) { el.className = 'f-step'; });
+
+    if (stepNum === 1) {
+      s1.classList.add('active');
+    } else if (stepNum === 2) {
+      s1.classList.add('done');
+      s2.classList.add('danger');
+    } else if (stepNum === 3) {
+      s1.classList.add('done');
+      s2.classList.add('done');
+      s3.classList.add('danger');
+    } else if (stepNum === 4) {
+      s1.classList.add('done');
+      s2.classList.add('done');
+      s3.classList.add('done');
+      s4.classList.add('danger');
+    }
+  }
+
+  /* 3. 模拟管理员在后台点击「停用该员工」 */
+  function simulateAdminDisable() {
+    if (accountStatus === 'DISABLED') return;
+    accountStatus = 'DISABLED';
+    simConsole.classList.add('disabled-state');
+    accountStatusBadge.className = 'sim-pill status-off';
+    accountStatusText.textContent = '后端账号状态：已停用（DISABLED · Redis Token 已吊销）';
+    btnAdminDisable.disabled = true;
+    btnAdminDisable.innerHTML = '<svg class="icon"><use href="#icon-check-circle"></use></svg><span>后台已停用（等待心跳归零自动踢出）</span>';
+    hbNextActionText.textContent = '下次心跳将返回 403 并强制退出';
+    simHintText.innerHTML = '管理员已在后台停用该账号！<strong>现在请不要碰鼠标</strong>，等待下方心跳倒计时归零（或点「快进到剩余 3 秒」），系统将自动报错弹窗并退回登录页。';
+    flowSummaryText.textContent = '后台 Token 已失效，等待前端下次心跳轮询（≤' + heartbeatRemain + 's）或任意操作触发拦截';
+    topSceneTag.className = 'tag tag-warning';
+    topSceneTag.textContent = '后台已停用 · 等待心跳拦截';
+    setFlowStep(2);
+
+    appendNetworkLog('[管理后台事件] PUT /members/zhangyuxin/disable', false, 'Token 已加入黑名单');
+    showToast('管理员已在后台停用「张雨欣」！无需动鼠标，等待心跳归零即可看到自动弹窗退出', 'warning', 3800);
+  }
+
+  /* 4. 发起心跳或业务请求，检查账号状态 */
+  function fireHeartbeatOrRequest(sourceLabel, apiName, isHeartbeat) {
+    if (isModalLocked || isLoggedOut) return;
+
+    if (isHeartbeat) {
+      pingCount++;
+      pingCountText.textContent = '已心跳 ' + pingCount + ' 次';
+    }
+
+    if (accountStatus === 'ACTIVE') {
+      appendNetworkLog(apiName, true, '200 OK (ACTIVE)');
+      if (!isHeartbeat) {
+        showToast('请求成功：' + sourceLabel + '（当前账号状态正常）', 'success');
+      }
+      return;
+    }
+
+    /* 账号已被停用：接口返回 403 ACCOUNT_DISABLED，触发全局单例阻塞弹窗 */
+    appendNetworkLog(apiName, false, '403 ACCOUNT_DISABLED');
+    triggerDisabledLockModal(sourceLabel);
+  }
+
+  /* 5. 弹出不可关闭的「账号已被停用」阻塞弹窗，并启动 5 秒倒计时自动退出 */
+  function triggerDisabledLockModal(triggerReason) {
+    if (isModalLocked) return; // 防并发请求重复弹窗
+    isModalLocked = true;
+
+    setFlowStep(3);
+    flowSummaryText.textContent = '已捕获 403 ACCOUNT_DISABLED，弹出阻塞提示并启动 5 秒强制退出倒计时';
+    hbNextActionText.textContent = '心跳已停止 · 会话已阻断';
+    topSceneTag.className = 'tag tag-danger';
+    topSceneTag.textContent = '403 拦截 · 5s 倒计时退出中';
+    streamStateTag.className = 'tag tag-danger';
+    streamStateTag.innerHTML = '<span class="dot danger"></span>会话已中断（账号停用）';
+
+    /* 清理本地凭证（模拟清除 Token） */
+    try {
+      localStorage.removeItem('ep_session_token');
+    } catch (e) {}
+
+    /* 打开阻塞弹窗 */
+    document.body.classList.add('session-locked');
+    disabledLockMask.classList.add('open');
+
+    /* 启动 5 秒倒计时退回登录页 */
+    logoutRemainSec = LOGOUT_TOTAL_SEC;
+    updateLogoutCountdownUI();
+
+    if (logoutTimerId) clearInterval(logoutTimerId);
+    logoutTimerId = setInterval(function () {
+      logoutRemainSec--;
+      updateLogoutCountdownUI();
+      if (logoutRemainSec <= 0) {
+        clearInterval(logoutTimerId);
+        executeForceLogout();
+      }
+    }, 1000);
+  }
+
+  function updateLogoutCountdownUI() {
+    logoutBtnText.textContent = '知道了（' + logoutRemainSec + 's 后自动退出）';
+  }
+
+  /* 6. 执行最终强制退出，切换至统一登录页视图 */
+  function executeForceLogout() {
+    if (logoutTimerId) clearInterval(logoutTimerId);
+    isLoggedOut = true;
+    setFlowStep(4);
+    disabledLockMask.classList.remove('open');
+    document.getElementById('reloginErrBox').classList.remove('show');
+    document.getElementById('reloginPhone').classList.remove('err');
+    loginStage.classList.add('open');
+  }
+
+  /* 7. 每秒运行的 30s 心跳定时器 */
+  setInterval(function () {
+    if (isModalLocked || isLoggedOut) return;
+    heartbeatRemain--;
+    if (heartbeatRemain <= 0) {
+      updateRingUI();
+      fireHeartbeatOrRequest(
+        '30s 定时心跳检测自动拦截（员工未动鼠标）',
+        'GET /api/v1/session/heartbeat',
+        true
+      );
+      heartbeatRemain = heartbeatCycle;
+    }
+    updateRingUI();
+  }, 1000);
+
+  /* 8. 绑定控制台与页面交互事件 */
+  btnAdminDisable.addEventListener('click', function () {
+    simulateAdminDisable();
+  });
+
+  btnFastForward.addEventListener('click', function () {
+    if (isModalLocked || isLoggedOut) return;
+    heartbeatRemain = 3;
+    updateRingUI();
+    showToast('已将下次心跳时间快进至剩余 3 秒', 'info', 1800);
+  });
+
+  btnPingNow.addEventListener('click', function () {
+    if (isModalLocked || isLoggedOut) return;
+    heartbeatRemain = heartbeatCycle;
+    updateRingUI();
+    fireHeartbeatOrRequest(
+      '定时心跳检测立即触发',
+      'GET /api/v1/session/heartbeat',
+      true
+    );
+  });
+
+  btnSwitchSpeed.addEventListener('click', function () {
+    if (heartbeatCycle === 30) {
+      heartbeatCycle = 5;
+      heartbeatRemain = Math.min(heartbeatRemain, 5);
+      hbCycleBadge.textContent = '周期 5s (加速)';
+      speedLabel.textContent = '当前：5秒演示加速（点此切回30秒）';
+      showToast('已切换为 5 秒心跳周期，方便快速演示', 'info');
+    } else {
+      heartbeatCycle = 30;
+      heartbeatRemain = 30;
+      hbCycleBadge.textContent = '周期 30s';
+      speedLabel.textContent = '当前：30秒标准周期（点此切5秒加速）';
+      showToast('已恢复为 30 秒标准心跳周期', 'info');
+    }
+    updateRingUI();
+  });
+
+  /* 员工主动点击页面上任何业务按钮时：如果已被停用，不等 30 秒立即触发拦截！ */
+  document.querySelectorAll('[data-biz-action]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var actName = el.getAttribute('data-biz-action') || '业务操作';
+      if (el.classList.contains('model-chip') && accountStatus === 'ACTIVE') {
+        document.querySelectorAll('.model-chip').forEach(function (c) { c.classList.remove('active'); });
+        el.classList.add('active');
+      }
+      fireHeartbeatOrRequest(
+        '员工主动操作实时拦截（点击「' + actName + '」）',
+        'POST /api/v1/aigc/action',
+        false
+      );
+    });
+  });
+
+  /* 弹窗内「知道了」立即退出 */
+  btnConfirmLogoutNow.addEventListener('click', function () {
+    executeForceLogout();
+  });
+
+  /* 阻止按 ESC 关闭该强制退出弹窗 */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && isModalLocked) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+    }
+  }, true);
+
+  /* 登录页视图：验证被停用员工再次点击登录时的报错阻断 */
+  document.getElementById('reloginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    document.getElementById('reloginErrBox').classList.add('show');
+    document.getElementById('reloginPhone').classList.add('err');
+    showToast('登录被阻断：该账号已被管理员停用', 'error');
+  });
+
+  /* 重置并重播整个演示流程 */
+  function resetDemo() {
+    if (logoutTimerId) clearInterval(logoutTimerId);
+    accountStatus = 'ACTIVE';
+    isModalLocked = false;
+    isLoggedOut = false;
+    heartbeatRemain = heartbeatCycle;
+    updateRingUI();
+
+    document.body.classList.remove('session-locked');
+    disabledLockMask.classList.remove('open');
+    loginStage.classList.remove('open');
+
+    simConsole.classList.remove('disabled-state');
+    accountStatusBadge.className = 'sim-pill status-ok';
+    accountStatusText.textContent = '后端账号状态：正常（ACTIVE）';
+    btnAdminDisable.disabled = false;
+    btnAdminDisable.innerHTML = '<svg class="icon"><use href="#icon-poweroff"></use></svg><span>① 模拟：管理员在后台停用该员工</span>';
+    hbNextActionText.textContent = '静默保活检测中…';
+    simHintText.innerHTML = '点击右侧红色按钮「模拟管理员后台停用」，随后<strong>完全不用碰鼠标</strong>，观察下方心跳环归零时自动弹窗并在 5 秒后退回登录页。';
+    flowSummaryText.textContent = '员工正常在线，每 30 秒静默校验一次 Session';
+    topSceneTag.className = 'tag tag-primary';
+    topSceneTag.textContent = '员工在线态';
+    streamStateTag.className = 'tag tag-success';
+    streamStateTag.innerHTML = '<span class="dot success"></span>会话连接正常';
+
+    setFlowStep(1);
+    appendNetworkLog('[系统重置] 恢复员工账号为正常启用状态', true, '200 OK (ACTIVE)');
+    showToast('已重置为员工正常在线状态，可重新体验', 'success');
+  }
+
+  btnResetAll.addEventListener('click', resetDemo);
+  document.getElementById('btnReplayFromLogin').addEventListener('click', resetDemo);
+})();
+</script>
+</body>
+</html>

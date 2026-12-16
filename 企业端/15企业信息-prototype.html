@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业工作台 · 企业信息</title>
+<link rel="stylesheet" href="nav.css">
+<style>
+:root {
+  --primary: #1677ff;
+  --primary-hover: #4096ff;
+  --primary-light: #e6f4ff;
+  --success: #52c41a;
+  --warning: #faad14;
+  --danger: #ff4d4f;
+  --bg-base: #f5f7fa;
+  --bg-card: #ffffff;
+  --text-primary: rgba(0,0,0,0.88);
+  --text-secondary: rgba(0,0,0,0.45);
+  --border: #e8e8e8;
+  --radius: 8px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.06),0 1px 3px rgba(0,0,0,0.1);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --font: -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --sidebar-width: 232px;
+  --header-height: 56px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:var(--font); background:var(--bg-base); color:var(--text-primary); font-size:14px; }
+.num { font-variant-numeric:tabular-nums; }
+
+/* 侧边栏/顶栏样式见公共 nav.css（全站统一，配合 sidebar.js / topbar.js） */
+
+/* ===== 主区 ===== */
+.main { margin-left:var(--sidebar-width); padding:calc(var(--header-height) + 20px) 24px 32px; max-width:1080px; }
+.page-head { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:12px; }
+.page-head h1 { font-size:20px; font-weight:600; }
+.page-head .sub { font-size:13px; color:var(--text-secondary); margin-top:2px; }
+.btn { display:inline-flex; align-items:center; gap:6px; padding:8px 18px; border-radius:6px; font-size:14px; cursor:pointer; border:1px solid transparent; transition:all .2s; font-family:var(--font); background:#fff; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-hover); }
+.btn-outline { border-color:var(--border); }
+.btn-outline:hover { color:var(--primary); border-color:var(--primary); }
+.btn-sm { padding:4px 12px; font-size:13px; }
+.btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid var(--primary); outline-offset:1px; }
+
+/* ===== 签名元素:入驻凭证卡 ===== */
+.cert-card { position:relative; background:linear-gradient(135deg,#f0f7ff 0%,#ffffff 45%); border:1px solid #b8d4ff; border-radius:var(--radius); box-shadow:var(--shadow-sm); padding:22px 26px 20px; margin-bottom:16px; overflow:hidden; }
+.cert-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:linear-gradient(180deg,var(--primary),#69b1ff); }
+.cert-head { display:flex; align-items:flex-start; gap:14px; margin-bottom:18px; flex-wrap:wrap; }
+.cert-emblem { width:46px; height:46px; border-radius:10px; background:linear-gradient(135deg,var(--primary),#0958d9); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.cert-title-box { flex:1; min-width:220px; }
+.cert-title { font-size:18px; font-weight:700; letter-spacing:0.5px; }
+.cert-sub { font-size:12px; color:var(--text-secondary); margin-top:3px; }
+.cert-stamp { border:2px solid var(--success); color:var(--success); border-radius:6px; padding:3px 14px; font-size:14px; font-weight:700; letter-spacing:4px; transform:rotate(-6deg); background:rgba(246,255,237,0.85); flex-shrink:0; }
+.cert-stamp.off { border-color:var(--danger); color:var(--danger); background:#fff1f0; }
+.cert-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px 28px; }
+.cg-item .k { font-size:12px; color:var(--text-secondary); display:flex; align-items:center; gap:5px; }
+.cg-item .k .lock { font-size:11px; cursor:pointer; }
+.cg-item .v { font-size:14px; font-weight:600; margin-top:3px; word-break:break-all; }
+.cert-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:16px; padding-top:12px; border-top:1px dashed #b8d4ff; font-size:12px; color:var(--text-secondary); flex-wrap:wrap; }
+.cert-foot .lnk { color:var(--primary); cursor:pointer; }
+.cert-foot .lnk:hover { text-decoration:underline; }
+
+/* ===== 卡片与表单 ===== */
+.card { background:var(--bg-card); border-radius:var(--radius); box-shadow:var(--shadow-sm); padding:20px 24px; margin-bottom:16px; }
+.card-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:10px; }
+.card-head h3 { font-size:15px; font-weight:600; }
+.card-head .hint { font-size:12px; color:var(--text-secondary); font-weight:400; margin-left:8px; }
+.info-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px 32px; }
+.fi { }
+.fi label { display:block; font-size:12px; color:var(--text-secondary); margin-bottom:5px; }
+.fi .ro { font-size:14px; padding:9px 0; border-bottom:1px dashed transparent; }
+.fi.full { grid-column:1/-1; }
+
+@keyframes pop { from { transform:scale(.95); opacity:0; } to { transform:scale(1); opacity:1; } }
+
+/* Toast */
+.toast { position:fixed; top:76px; left:50%; transform:translateX(-50%); z-index:300; padding:10px 20px; border-radius:8px; background:#fff; box-shadow:var(--shadow-md); font-size:14px; display:flex; align-items:center; gap:8px; animation:pop .2s ease; }
+.toast::before { content:'✓'; color:var(--success); font-weight:700; }
+.toast.toast-info::before { content:'ℹ'; color:var(--primary); }
+.toast.toast-error::before { content:'✕'; color:var(--danger); }
+
+@media (prefers-reduced-motion: reduce){ * { transition:none !important; animation:none !important; } }
+@media (max-width: 900px) {
+  .main { margin-left:0; }
+  .cert-grid, .info-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- 侧边栏(企业工作台 IA,与模型广场一致) -->
+<aside class="sidebar" id="sidebar-root"></aside>
+
+<!-- 顶栏 -->
+<header class="topbar" id="topbar-root"></header>
+
+<!-- 主内容 -->
+<main class="main">
+  <div class="page-head">
+    <div>
+      <h1>企业信息</h1>
+      <div class="sub">企业信息仅供查看，如需变更请联系平台运营 · 仅管理员可见本页</div>
+    </div>
+  </div>
+
+  <!-- 签名元素:入驻凭证卡(政府核验区) -->
+  <div class="cert-card">
+    <div class="cert-head">
+      <div class="cert-emblem">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2l8.5 3.2v6c0 4.8-3.6 8.1-8.5 9.6C7.1 19.3 3.5 16 3.5 11.2v-6L12 2z" fill="rgba(255,255,255,0.15)" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.5 11.5l2.5 2.5 4.5-5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="cert-title-box">
+        <div class="cert-title">晨光文创科技有限公司</div>
+        <div class="cert-sub">平台入驻凭证 · 由 XX区人民政府 审核核发</div>
+      </div>
+      <div class="cert-stamp">正 常</div>
+    </div>
+    <div class="cert-grid">
+      <div class="cg-item"><div class="k">统一社会信用代码<span class="lock" onclick="lockTip()">🔒</span></div><div class="v num">91310104MA1FR2XW58</div></div>
+      <div class="cg-item"><div class="k">所属辖区<span class="lock" onclick="lockTip()">🔒</span></div><div class="v">XX区（示例）</div></div>
+      <div class="cg-item"><div class="k">平台企业编号<span class="lock" onclick="lockTip()">🔒</span></div><div class="v num">QY-2026-0087</div></div>
+      <div class="cg-item"><div class="k">入驻方式<span class="lock" onclick="lockTip()">🔒</span></div><div class="v">门户自主申请</div></div>
+      <div class="cg-item"><div class="k">审核通过日期<span class="lock" onclick="lockTip()">🔒</span></div><div class="v num">2026-03-18</div></div>
+      <div class="cg-item"><div class="k">开通成员上限<span class="lock" onclick="lockTip()">🔒</span></div><div class="v num">50 人（已开通 16 人）</div></div>
+    </div>
+    <div class="cert-foot">
+      <span>🔒 带锁字段为政府核验信息，如企业名称、信用代码等发生工商变更，请联系平台运营更新</span>
+      <span class="lnk" onclick="showToast('平台运营联系方式：021-6000-0000（工作日 9:00-18:00）','info')">联系平台运营</span>
+    </div>
+  </div>
+
+  <!-- 企业资料(可编辑) -->
+  <div class="card" id="profileCard">
+    <div class="card-head">
+      <h3>企业资料<span class="hint">用于政府端行业统计与平台服务对接</span></h3>
+    </div>
+    <div class="info-grid" id="profileGrid"></div>
+  </div>
+</main>
+
+<script>
+/* ===== 基础 ===== */
+function showToast(msg, type='success') {
+  const t = document.createElement('div');
+  t.className = 'toast' + (type!=='success' ? ' toast-'+type : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2600);
+}
+function navTip(name){ showToast('原型演示：跳转「'+name+'」页面','info'); }
+function lockTip(){ showToast('政府核验信息，不可自行修改。工商信息变更后请联系平台运营同步。','info'); }
+
+/* ===== 企业资料 ===== */
+const profile = {
+  industry:'文化创意', size:'51-200 人',
+  contact:'李经理', phone:'13812346621', email:'li.jing@chenguang-cc.com',
+  address:'上海市XX区文定路 208 号创意园 B 座 5 层',
+  intro:'晨光文创专注纸品文具与创意周边设计生产，旗下有「纸间生花」「城市印象」两大产品线，产品覆盖全国 2,000 余家零售终端。'
+};
+
+function renderProfile(){
+  document.getElementById('profileGrid').innerHTML = `
+    <div class="fi"><label>所属行业</label><div class="ro">${profile.industry}</div></div>
+    <div class="fi"><label>人员规模</label><div class="ro">${profile.size}</div></div>
+    <div class="fi"><label>企业联系人</label><div class="ro">${profile.contact}</div></div>
+    <div class="fi"><label>联系电话</label><div class="ro num">${profile.phone.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2')}</div></div>
+    <div class="fi"><label>联系邮箱</label><div class="ro">${profile.email}</div></div>
+    <div class="fi"><label>办公地址</label><div class="ro">${profile.address}</div></div>
+    <div class="fi full"><label>企业简介</label><div class="ro" style="line-height:1.8">${profile.intro}</div></div>`;
+}
+
+/* 初始化 */
+renderProfile();
+</script>
+<script src="topbar.js"></script>
+<script>renderTopbar('info');</script>
+<script src="sidebar.js"></script>
+<script>renderSidebar('info');</script>
+</body>
+</html>

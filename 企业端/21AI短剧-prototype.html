@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业工作台 · AI 短剧</title>
+<link rel="stylesheet" href="nav.css">
+<style>
+:root {
+  --primary: #1677ff;
+  --primary-hover: #4096ff;
+  --primary-light: #e6f4ff;
+  --success: #52c41a;
+  --success-light: #f6ffed;
+  --warning: #faad14;
+  --warning-light: #fff7e6;
+  --danger: #ff4d4f;
+  --danger-light: #fff1f0;
+  --bg-base: #f5f7fa;
+  --bg-card: #ffffff;
+  --text-primary: rgba(0,0,0,0.88);
+  --text-secondary: rgba(0,0,0,0.45);
+  --border: #e8e8e8;
+  --radius: 8px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.06),0 1px 3px rgba(0,0,0,0.1);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --font: -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --sidebar-width: 232px;
+  --header-height: 56px;
+  --tencent: #0a87ff; --ali: #ff6a00; --volc: #e01e2b;
+  --stage-script:#722ed1; --stage-board:#13c2c2; --stage-shot:#1677ff; --stage-compose:#fa8c16;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; overflow:hidden; }
+body { font-family:var(--font); background:var(--bg-base); color:var(--text-primary); font-size:14px; }
+button, select, input, textarea { font-family:var(--font); }
+:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.001ms !important; transition-duration:.001ms !important; } }
+
+/* 侧边栏/顶栏样式见公共 nav.css（全站统一，配合 sidebar.js / topbar.js） */
+
+.main { margin-left:var(--sidebar-width); padding:calc(var(--header-height) + 14px) 24px 92px; height:100vh; overflow-y:auto; }
+.btn { display:inline-flex; align-items:center; gap:6px; padding:8px 18px; border-radius:6px; font-size:14px; cursor:pointer; border:1px solid transparent; transition:all .2s; font-family:var(--font); background:#fff; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-hover); }
+.btn-outline { border-color:var(--border); }
+.btn-outline:hover { color:var(--primary); border-color:var(--primary); }
+.btn-sm { padding:4px 12px; font-size:13px; }
+.btn:disabled { opacity:.5; cursor:not-allowed; }
+.lnk { color:var(--primary); cursor:pointer; font-size:12px; }
+.lnk:hover { text-decoration:underline; }
+
+/* ===== 签名元素：流水线步骤条（逐阶段状态） ===== */
+/* 吸顶：固定挂在顶栏下方，不随内容滚动；下方用 #pipelineHold 占位（高度由 JS 同步） */
+.pipeline { position:fixed; left:calc(var(--sidebar-width) + 24px); right:24px; top:calc(var(--header-height) + 14px); z-index:20; display:flex; align-items:center; gap:0; background:var(--bg-card); border-radius:var(--radius); box-shadow:var(--shadow-sm); padding:14px 20px; }
+/* 补上顶栏与步骤条之间的 14px 间隙底色，避免滚动内容从缝隙穿过 */
+.pipeline::before { content:''; position:absolute; left:0; right:0; top:-14px; height:14px; background:var(--bg-base); }
+.pipeline-hold { margin-bottom:14px; }
+.pl-step { display:flex; align-items:center; gap:10px; }
+.pl-num { width:28px; height:28px; border-radius:50%; border:2px solid var(--border); color:var(--text-secondary); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600; flex-shrink:0; background:#fff; transition:all .2s; }
+.pl-step.done .pl-num { border-color:var(--success); background:var(--success); color:#fff; }
+.pl-step.active .pl-num { border-color:var(--primary); color:var(--primary); box-shadow:0 0 0 4px var(--primary-light); }
+.pl-step.running .pl-num { border-color:var(--primary); color:var(--primary); animation:plPulse 1.2s infinite; }
+@keyframes plPulse { 0%,100% { box-shadow:0 0 0 0 rgba(22,119,255,.35);} 50% { box-shadow:0 0 0 6px rgba(22,119,255,0);} }
+.pl-txt { line-height:1.3; }
+.pl-name { font-size:13px; font-weight:600; }
+.pl-sub { font-size:11px; color:var(--text-secondary); font-variant-numeric:tabular-nums; }
+.pl-line { flex:1; height:2px; background:var(--border); margin:0 14px; min-width:24px; }
+.pl-line.done { background:var(--success); }
+
+/* ===== 布局 ===== */
+.drama-layout { display:flex; gap:16px; align-items:flex-start; }
+.drama-side { width:400px; flex-shrink:0; display:flex; flex-direction:column; gap:14px; }
+.drama-main { flex:1; min-width:0; }
+.card { background:var(--bg-card); border-radius:var(--radius); box-shadow:var(--shadow-sm); }
+.panel-sec { padding:14px 16px; border-bottom:1px solid #f0f0f0; }
+.panel-sec:last-child { border-bottom:none; }
+.sec-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.sec-label { font-size:13px; font-weight:600; }
+
+/* 模板 chips */
+.tpl-row { display:flex; flex-wrap:wrap; gap:6px; }
+.tpl-chip { font-size:12px; padding:5px 12px; border:1px dashed var(--border); border-radius:14px; cursor:pointer; color:var(--text-secondary); background:#fafafa; transition:all .15s; }
+.tpl-chip:hover { border-color:var(--primary); color:var(--primary); }
+.tpl-chip.sel { border-style:solid; border-color:var(--primary); background:var(--primary-light); color:var(--primary); font-weight:600; }
+
+/* 梗概 / 剧本 */
+textarea.brief-input { width:100%; min-height:74px; border:1px solid var(--border); border-radius:6px; padding:8px 12px; font-size:13px; resize:vertical; outline:none; line-height:1.6; }
+textarea.brief-input:focus { border-color:var(--primary); }
+textarea.script-input { width:100%; min-height:150px; border:1px solid var(--border); border-radius:6px; padding:8px 12px; font-size:12.5px; resize:vertical; outline:none; line-height:1.7; background:#fffdf7; }
+textarea.script-input:focus { border-color:var(--primary); }
+.stage-tag { display:inline-flex; align-items:center; gap:4px; font-size:10px; padding:1px 7px; border-radius:8px; color:#fff; vertical-align:1px; margin-left:6px; }
+
+/* 角色库 */
+.role-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.role-card { position:relative; border:1px solid var(--border); border-radius:8px; padding:10px; cursor:pointer; transition:all .15s; background:#fff; display:flex; gap:8px; align-items:center; }
+.role-card:hover { border-color:var(--primary); box-shadow:var(--shadow-sm); }
+.role-card.sel { border-color:var(--primary); background:var(--primary-light); box-shadow:0 0 0 1px var(--primary) inset; }
+.role-avatar { width:36px; height:36px; border-radius:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:#fff; font-size:15px; font-weight:600; }
+.role-name { font-size:12.5px; font-weight:600; }
+.role-desc { font-size:11px; color:var(--text-secondary); margin-top:2px; }
+.role-badge { position:absolute; top:-7px; right:8px; font-size:10px; padding:1px 7px; border-radius:8px; background:var(--success); color:#fff; }
+.role-badge.ip { background:#722ed1; }
+.role-card.add { justify-content:center; color:var(--text-secondary); border-style:dashed; font-size:12px; min-height:58px; }
+.role-card.add:hover { color:var(--primary); }
+
+/* ===== 签名元素：分镜卡片墙 ===== */
+.wall-head { display:flex; align-items:center; gap:14px; padding:12px 16px; border-bottom:1px solid #f0f0f0; }
+.wall-title { font-size:14px; font-weight:600; }
+.wall-meta { font-size:12px; color:var(--text-secondary); font-variant-numeric:tabular-nums; }
+.compare-tip { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-secondary); background:#fafafa; border:1px dashed var(--border); border-radius:6px; padding:6px 10px; margin:10px 16px 0; line-height:1.5; }
+.shot-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; padding:12px 16px 16px; }
+.shot-card { border:1px solid var(--border); border-radius:10px; overflow:hidden; background:#fff; transition:box-shadow .15s; }
+.shot-card:hover { box-shadow:var(--shadow-md); }
+.shot-card.failed { border-color:#ffccc7; }
+.shot-view { position:relative; aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,.92); overflow:hidden; }
+.shot-view .scene-txt { font-size:12px; text-align:center; padding:0 14px; line-height:1.5; text-shadow:0 1px 4px rgba(0,0,0,.3); z-index:2; }
+.shot-no { position:absolute; top:8px; left:8px; z-index:3; font-size:10px; background:rgba(0,0,0,.45); color:#fff; padding:1px 8px; border-radius:8px; font-variant-numeric:tabular-nums; }
+.shot-state { position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; background:rgba(255,255,255,.75); backdrop-filter:blur(2px); font-size:12px; color:var(--text-secondary); }
+.shot-state.fail { background:rgba(255,241,240,.88); color:var(--danger); }
+.spinner { width:22px; height:22px; border-radius:50%; border:3px solid var(--primary-light); border-top-color:var(--primary); animation:spin .8s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.play-mark { width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,.9); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:13px; z-index:2; cursor:pointer; box-shadow:var(--shadow-sm); }
+.shot-body { padding:10px 12px; }
+.shot-line { font-size:12px; color:var(--text-primary); line-height:1.5; margin-bottom:8px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.shot-ctrl { display:flex; gap:6px; }
+.shot-ctrl select { flex:1; min-width:0; padding:5px 6px; border:1px solid var(--border); border-radius:6px; font-size:11.5px; outline:none; background:#fff; cursor:pointer; }
+.shot-ctrl select:focus { border-color:var(--primary); }
+.shot-ctrl select:disabled { background:#f5f5f5; cursor:not-allowed; }
+.shot-foot { display:flex; align-items:center; justify-content:space-between; margin-top:8px; }
+.shot-cost { font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; }
+.shot-cost .u { font-weight:400; color:var(--text-secondary); }
+.shot-re { font-size:11.5px; padding:3px 10px; }
+.refund-mark { font-size:10px; color:var(--danger); background:var(--danger-light); border:1px solid #ffccc7; padding:1px 6px; border-radius:8px; }
+
+/* 空态 */
+.wall-empty { text-align:center; padding:70px 20px; color:var(--text-secondary); }
+.wall-empty .ricon { width:56px; height:56px; border-radius:12px; background:var(--primary-light); color:var(--primary); font-size:24px; display:flex; align-items:center; justify-content:center; margin:0 auto 14px; }
+.wall-empty b { display:block; font-size:15px; color:var(--text-primary); margin-bottom:6px; }
+.wall-empty p { font-size:13px; line-height:1.7; }
+
+/* ===== 签名元素：逐阶段预扣成本分解条（吸底） ===== */
+.cost-dock { position:fixed; left:calc(var(--sidebar-width) + 24px); right:24px; bottom:14px; z-index:30; background:var(--bg-card); border-radius:10px; box-shadow:0 6px 24px rgba(0,0,0,.12); padding:12px 18px; }
+.cd-bar { display:flex; height:10px; border-radius:5px; overflow:hidden; background:#f0f2f5; margin-bottom:8px; }
+.cd-seg { height:100%; transition:width .3s; min-width:0; }
+.cd-legend { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.cd-item { display:flex; align-items:center; gap:5px; font-size:12px; color:var(--text-secondary); }
+.cd-dot { width:8px; height:8px; border-radius:2px; }
+.cd-item b { color:var(--text-primary); font-variant-numeric:tabular-nums; }
+.cd-total { margin-left:auto; display:flex; align-items:center; gap:14px; }
+.cd-num { font-size:12px; color:var(--text-secondary); }
+.cd-num b { font-size:18px; color:var(--primary); font-variant-numeric:tabular-nums; }
+.cd-rule { font-size:11px; color:var(--text-secondary); margin-top:6px; }
+.gen-btn { padding:9px 26px; border-radius:6px; font-size:14px; font-weight:600; }
+
+/* 成片弹窗 */
+.modal-mask { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:200; align-items:center; justify-content:center; }
+.modal-mask.open { display:flex; }
+.modal { background:#fff; border-radius:12px; width:640px; max-width:92vw; box-shadow:0 12px 48px rgba(0,0,0,.25); overflow:hidden; }
+.modal-head { display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid #f0f0f0; }
+.modal-title { font-size:15px; font-weight:600; }
+.modal-close { cursor:pointer; font-size:16px; color:var(--text-secondary); background:none; border:none; }
+.modal-body { padding:18px 20px; }
+.player { aspect-ratio:16/9; border-radius:10px; background:linear-gradient(135deg,#1c2b4a,#2d4a7a); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; color:#fff; }
+.player .big-play { width:56px; height:56px; border-radius:50%; background:rgba(255,255,255,.92); color:var(--primary); font-size:20px; display:flex; align-items:center; justify-content:center; cursor:pointer; border:none; transition:transform .12s; }
+.player .big-play:hover { transform:scale(1.08); }
+.player-meta { font-size:12px; opacity:.85; }
+.modal-foot { display:flex; gap:10px; padding:0 20px 18px; }
+
+/* Toast */
+.toast { position:fixed; top:76px; left:50%; transform:translateX(-50%); z-index:300; padding:10px 20px; border-radius:8px; background:#fff; box-shadow:var(--shadow-md); font-size:14px; display:flex; align-items:center; gap:8px; animation:pop .2s ease; }
+@keyframes pop { from { transform:translateX(-50%) scale(.95); opacity:0; } to { transform:translateX(-50%) scale(1); opacity:1; } }
+.toast::before { content:'✓'; color:var(--success); font-weight:700; }
+.toast.toast-info::before { content:'ℹ'; color:var(--primary); }
+.toast.toast-error::before { content:'✕'; color:var(--danger); }
+.toast.toast-warning::before { content:'⚠'; color:var(--warning); }
+
+@media (max-width: 960px) {
+  .sidebar { display:none; }
+  .topbar { left:0; }
+  .main { margin-left:0; }
+  .drama-layout { flex-direction:column; }
+  .drama-side { width:100%; }
+  .pipeline { left:24px; }
+  .cost-dock { left:24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- 侧边栏 -->
+<aside class="sidebar" id="sidebar-root"></aside>
+
+<!-- 顶栏 -->
+<header class="topbar" id="topbar-root"></header>
+
+<!-- 主内容 -->
+<main class="main">
+
+  <!-- 流水线步骤条（签名元素 1 的状态部分）· fixed 吸顶，下方占位块撑开内容 -->
+  <div class="pipeline" id="pipeline"></div>
+  <div class="pipeline-hold" id="pipelineHold"></div>
+
+  <div class="drama-layout">
+    <!-- 左：剧本 + 角色 -->
+    <div class="drama-side">
+      <div class="card">
+        <div class="panel-sec">
+          <div class="sec-row">
+            <span class="sec-label">政企短剧模板</span>
+            <span class="lnk" onclick="showToast('原型演示：模板库运营位，二期预置 4-6 个政企模板','info')">全部模板 →</span>
+          </div>
+          <div class="tpl-row" id="tplRow">
+            <span class="tpl-chip" data-tpl="brand" onclick="pickTpl(this)">品牌故事</span>
+            <span class="tpl-chip" data-tpl="product" onclick="pickTpl(this)">产品发布</span>
+            <span class="tpl-chip" data-tpl="gov" onclick="pickTpl(this)">政策解读</span>
+            <span class="tpl-chip" data-tpl="hr" onclick="pickTpl(this)">招聘短剧</span>
+          </div>
+        </div>
+        <div class="panel-sec">
+          <div class="sec-row">
+            <span class="sec-label">故事梗概</span>
+            <span class="lnk" onclick="fillExample()">填入示例</span>
+          </div>
+          <textarea class="brief-input" id="briefInput" placeholder="一句话讲清短剧要拍什么，AI 将扩写为剧本…"></textarea>
+        </div>
+        <div class="panel-sec" id="scriptSec" style="display:none">
+          <div class="sec-row">
+            <span class="sec-label">剧本<span class="stage-tag" style="background:var(--stage-script)">阶段 1 产物 · 可直接编辑</span></span>
+            <span class="lnk" onclick="showToast('剧本已单独下载（.md）')">下载剧本</span>
+          </div>
+          <textarea class="script-input" id="scriptInput"></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="panel-sec">
+          <div class="sec-row">
+            <span class="sec-label">角色库（企业级资产）</span>
+            <span class="lnk" onclick="showToast('原型演示：新建角色需上传参考图 + 真人肖像授权承诺书','info')">+ 新建角色</span>
+          </div>
+          <div class="role-grid" id="roleGrid"></div>
+          <div style="font-size:11px;color:var(--text-secondary);margin-top:8px;line-height:1.6">角色形象归企业所有、跨剧复用；真人肖像角色已留痕授权承诺书，企业停用随租户冻结。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 中：分镜卡片墙（签名元素 2） -->
+    <div class="drama-main">
+      <div class="card">
+        <div class="wall-head">
+          <span class="wall-title">分镜表</span>
+          <span class="wall-meta" id="wallMeta">未生成</span>
+          <span class="lnk" style="margin-left:auto" onclick="location.href='22短剧创作记录-prototype.html'">短剧创作记录 →</span>
+        </div>
+        <div class="compare-tip" id="wallTip" style="display:none">💡 每个镜头可单独选云厂商与模型档位——文戏用经济档、大场面用高清档；改档后底部成本实时重算，<b>选哪个云，你说了算</b></div>
+        <div id="wallBody">
+          <div class="wall-empty">
+            <div class="ricon">🎬</div>
+            <b>从一句话到一部短剧</b>
+            <p>① 选模板 / 写梗概 → ② 生成剧本（可改）→ ③ 自动拆分镜 → ④ 逐镜生成（单镜翻车只重拍该镜）→ ⑤ 合成成片<br>逐阶段预扣积分：已完成阶段不退，未执行阶段取消全额退</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- 逐阶段成本分解条（签名元素 1，吸底） -->
+<div class="cost-dock">
+  <div class="cd-bar" id="cdBar"></div>
+  <div class="cd-legend" id="cdLegend"></div>
+  <div class="cd-rule">计费规则：提交本阶段即按预估用量预扣；阶段完成按实际多退少补；单阶段失败只退该阶段及未执行阶段，已完成阶段不退 · <span class="lnk" onclick="location.href='13企业费用中心-prototype.html'">费用中心</span></div>
+</div>
+
+<!-- 成片弹窗 -->
+<div class="modal-mask" id="filmModal" onclick="if(event.target===this)closeFilm()">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">成片预览 · <span id="filmTitle">品牌故事短剧</span></span>
+      <button class="modal-close" onclick="closeFilm()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="player">
+        <button class="big-play" onclick="showToast('原型演示：播放成片','info')">▶</button>
+        <div class="player-meta" id="filmMeta">6 镜头 · 30 秒 · 1080P MP4</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline grow" style="flex:1;justify-content:center" onclick="showToast('已开始打包下载：剧本.md + 分镜图 6 张 + 单镜视频 6 段')">下载全部阶段产物</button>
+      <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="showToast('已开始下载成片 MP4（1080P）')">下载成片</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== 基础 ===== */
+function showToast(msg, type='success') {
+  const t = document.createElement('div');
+  t.className = 'toast' + (type!=='success' ? ' toast-'+type : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2600);
+}
+function navTip(name){ showToast('原型演示：跳转「'+name+'」页面','info'); }
+
+/* ===== 常量 ===== */
+const VENDORS = {
+  volc:    { name:'火山引擎', color:'var(--volc)' },
+  ali:     { name:'阿里云',   color:'var(--ali)' },
+  tencent: { name:'腾讯云',   color:'var(--tencent)' },
+};
+/* 镜头模型档位：镜头级多云比价（差异化#2） */
+const TIERS = {
+  eco: { name:'混元·经济',  vendor:'tencent', price:35  },
+  std: { name:'万相·标准',  vendor:'ali',     price:60  },
+  hd:  { name:'Seedance·高清', vendor:'volc', price:100 },
+};
+const SCRIPT_COST = 20;   // 剧本：按次
+const BOARD_COST  = 8;    // 分镜图：按张（复用图片计量）
+const COMPOSE_COST = 50;  // 合成：按次
+let myQuota = 128460;
+
+/* ===== 状态 ===== */
+let stage = 0;  // 0 待剧本 1 剧本完成 2 分镜生成中 3 分镜完成 4 镜头生成中 5 镜头完成 6 合成中 7 成片完成
+let shots = [];
+let roles = [
+  { id:'r1', name:'晨小光', desc:'品牌 IP 形象 · 企业资产', color:'#1677ff', badge:'ip', badgeTxt:'企业 IP', sel:true },
+  { id:'r2', name:'旁白·李老师', desc:'真人肖像 · 已授权', color:'#52c41a', badge:'', badgeTxt:'已授权', sel:true },
+  { id:'r3', name:'员工·小周', desc:'真人肖像 · 已授权', color:'#fa8c16', badge:'', badgeTxt:'已授权', sel:false },
+];
+
+const TPL = {
+  brand:   { brief:'晨光文创成立十周年，用一部 30 秒短剧讲清"用文创让城市记忆活起来"的品牌故事，旁白 + IP 形象出镜。',
+             script:'【第一幕·起】清晨的城市老街，晨小光推开文创店的木门。\n旁白：十年前，我们在这条老街许下了一个心愿。\n\n【第二幕·承】货架上摆满以城市地标为原型的文创产品。\n旁白：把钟楼做成书签，把骑楼画进拼图。\n\n【第三幕·转】孩子们围坐桌前，用文创拼图拼出城市天际线。\n旁白：让每一段城市记忆，都能被带回家。\n\n【第四幕·合】店外灯火亮起，晨小光向镜头挥手。\n旁白：晨光文创，用文创让城市记忆活起来。' },
+  product: { brief:'为新款"城市记忆"AR 拼图拍一支 30 秒发布预告，突出扫描拼图出现 3D 地标的卖点。',
+             script:'【镜头1】特写：双手拆开"城市记忆"AR 拼图包装。\n【镜头2】拼图在桌面快速成型（延时感）。\n【镜头3】手机扫描拼图，屏幕中升起 3D 钟楼。\n【镜头4】晨小光与 3D 钟楼合影，字幕：扫一扫，让地标站起来。' },
+  gov:     { brief:'把"居住证线上办理流程"拍成 60 秒政策解读短剧，李老师出镜讲解，配操作演示画面。',
+             script:'【镜头1】李老师：居住证怎么办？手机上三步搞定。\n【镜头2】屏幕演示：打开政务小程序，点击"居住证办理"。\n【镜头3】屏幕演示：上传材料，提交申请。\n【镜头4】李老师：审核通过后，电子居住证自动送达。' },
+  hr:      { brief:'拍一支 30 秒秋季招聘短剧，展现设计部日常与团队氛围，结尾放出岗位信息。',
+             script:'【镜头1】清晨，设计部工位陆续亮起屏幕。\n【镜头2】头脑风暴现场，便签贴满白板。\n【镜头3】小周的作品被客户采纳，团队鼓掌。\n【镜头4】字幕：晨光文创 2026 秋招开启，设计/策划/运营岗位上新。' },
+};
+
+/* ===== 模板 ===== */
+function pickTpl(el){
+  document.querySelectorAll('.tpl-chip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('briefInput').value = TPL[el.dataset.tpl].brief;
+  showToast('已套用「'+el.textContent+'」模板','info');
+}
+function fillExample(){
+  document.querySelectorAll('.tpl-chip').forEach(c=>c.classList.toggle('sel', c.dataset.tpl==='brand'));
+  document.getElementById('briefInput').value = TPL.brand.brief;
+}
+
+/* ===== 角色 ===== */
+function renderRoles(){
+  document.getElementById('roleGrid').innerHTML = roles.map(r=>`
+    <div class="role-card ${r.sel?'sel':''}" onclick="toggleRole('${r.id}')">
+      ${r.badgeTxt?`<span class="role-badge ${r.badge}">${r.badgeTxt}</span>`:''}
+      <div class="role-avatar" style="background:${r.color}">${r.name[0]}</div>
+      <div><div class="role-name">${r.name}</div><div class="role-desc">${r.desc}</div></div>
+    </div>`).join('') +
+    `<div class="role-card add" onclick="showToast('原型演示：上传 3 张以上参考图 + 授权承诺书，审核后入库','info')">＋ 新建角色</div>`;
+}
+function toggleRole(id){
+  const r = roles.find(x=>x.id===id);
+  r.sel = !r.sel;
+  renderRoles();
+}
+
+/* ===== 步骤条 ===== */
+const STAGES = [
+  { name:'剧本',   sub: SCRIPT_COST+' 积分/次' },
+  { name:'分镜',   sub: BOARD_COST+' 积分/张' },
+  { name:'镜头生成', sub:'35-100 积分/秒' },
+  { name:'合成',   sub: COMPOSE_COST+' 积分/次' },
+];
+function stageState(i){
+  // i: 0剧本 1分镜 2镜头 3合成
+  if(stage===0) return i===0?'active':'';
+  const doneMap = [stage>=1, stage>=3, stage>=5, stage>=7];
+  const runMap  = [false, stage===2, stage===4, stage===6];
+  if(doneMap[i]) return 'done';
+  if(runMap[i])  return 'running';
+  return '';
+}
+function renderPipeline(){
+  const p = document.getElementById('pipeline');
+  let html = '';
+  STAGES.forEach((s,i)=>{
+    const st = stageState(i);
+    html += `<div class="pl-step ${st}">
+      <span class="pl-num">${st==='done'?'✓':i+1}</span>
+      <div class="pl-txt"><div class="pl-name">${s.name}</div><div class="pl-sub">${s.sub}</div></div>
+    </div>`;
+    if(i<3) html += `<div class="pl-line ${stageState(i+1)==='done'||STAGES.length&&stageState(i)==='done'?'done':''}"></div>`;
+  });
+  p.innerHTML = html;
+  syncPipelineHold();
+}
+/* fixed 吸顶后脱离文档流，用占位块补回高度，保证内容不被步骤条压住 */
+function syncPipelineHold(){
+  const p = document.getElementById('pipeline');
+  const hold = document.getElementById('pipelineHold');
+  if(p && hold) hold.style.height = p.offsetHeight + 'px';
+}
+window.addEventListener('resize', syncPipelineHold);
+
+/* ===== 成本 ===== */
+function costs(){
+  const script = stage>=1 ? SCRIPT_COST : SCRIPT_COST; // 剧本阶段始终计入预估
+  const board  = shots.length ? shots.length * BOARD_COST : 0;
+  const shotCost = shots.reduce((s,x)=> s + x.dur * TIERS[x.tier].price, 0);
+  const compose = shots.length ? COMPOSE_COST : 0;
+  const total = script + board + shotCost + compose;
+  let spent = 0, frozen = 0;
+  if(stage>=1) spent += SCRIPT_COST; else frozen += SCRIPT_COST;
+  if(stage>=3) spent += board; else if(stage>=2) frozen += board;
+  shots.forEach(x=>{
+    const c = x.dur * TIERS[x.tier].price;
+    if(x.status==='done') spent += c;
+    else if(x.status==='failed') { /* 已退 */ }
+    else if(stage>=4) frozen += c;
+  });
+  if(stage>=7) spent += COMPOSE_COST; else if(stage>=6) frozen += COMPOSE_COST;
+  return { script, board, shotCost, compose, total, spent, frozen };
+}
+function renderCost(){
+  const c = costs();
+  const segs = [
+    { name:'剧本', val:c.script, color:'var(--stage-script)' },
+    { name:'分镜图', val:c.board, color:'var(--stage-board)' },
+    { name:'镜头', val:c.shotCost, color:'var(--stage-shot)' },
+    { name:'合成', val:c.compose, color:'var(--stage-compose)' },
+  ];
+  const total = Math.max(1, c.total);
+  document.getElementById('cdBar').innerHTML = segs.map(s=>
+    `<div class="cd-seg" style="width:${s.val/total*100}%;background:${s.color}" title="${s.name} ${s.val} 积分"></div>`).join('');
+  let legend = segs.map(s=>
+    `<span class="cd-item"><span class="cd-dot" style="background:${s.color}"></span>${s.name} <b>${s.val}</b></span>`).join('');
+  const btnTxt = mainAction().label;
+  const disabled = c.total > myQuota ? 'disabled' : '';
+  legend += `<span class="cd-total">
+    <span class="cd-num">${c.total>myQuota?'<span style="color:var(--danger)">余额不足（差 '+(c.total-myQuota)+'）</span>':'预估合计'} <b>${c.total}</b> 积分</span>
+    <button class="btn btn-primary gen-btn" ${disabled} onclick="mainAction().fn()">${btnTxt}</button>
+  </span>`;
+  document.getElementById('cdLegend').innerHTML = legend;
+  renderPipeline();
+}
+
+/* ===== 主动作状态机 ===== */
+function mainAction(){
+  if(stage===0) return { label:'生成剧本 · '+SCRIPT_COST+' 积分', fn:genScript };
+  if(stage===1) return { label:'自动拆分镜 · 预扣 '+(6*BOARD_COST)+' 积分', fn:genBoards };
+  if(stage===2) return { label:'分镜生成中…', fn:()=>{} };
+  if(stage===3||stage===4||stage===5){
+    const undone = shots.filter(x=>x.status!=='done').length;
+    if(stage===5||undone===0) return { label:'合成成片 · '+COMPOSE_COST+' 积分', fn:composeFilm };
+    return { label:'生成全部镜头 · 预扣 '+costs().shotCost+' 积分', fn:genShots };
+  }
+  if(stage===6) return { label:'合成中…', fn:()=>{} };
+  return { label:'查看成片', fn:openFilm };
+}
+
+/* ===== 阶段1：剧本 ===== */
+function genScript(){
+  const brief = document.getElementById('briefInput').value.trim();
+  if(!brief){ showToast('请先写故事梗概或选择模板','error'); return; }
+  showToast('已提交剧本生成，预扣 '+SCRIPT_COST+' 积分（按次实扣）','info');
+  const tplKey = (document.querySelector('.tpl-chip.sel')||{}).dataset?.tpl || 'brand';
+  setTimeout(()=>{
+    stage = 1;
+    document.getElementById('scriptSec').style.display = '';
+    document.getElementById('scriptInput').value = TPL[tplKey].script;
+    showToast('剧本生成完成，实扣 '+SCRIPT_COST+' 积分；可直接修改后再拆分镜');
+    renderCost();
+  }, 1500);
+}
+
+/* ===== 阶段2：分镜 ===== */
+function genBoards(){
+  stage = 2;
+  renderCost();
+  showToast('已提交分镜拆分，预扣 '+(6*BOARD_COST)+' 积分（'+BOARD_COST+' 积分/张 × 6 镜）','info');
+  const selRoles = roles.filter(r=>r.sel).map(r=>r.name).join('、') || '无角色';
+  const scenes = [
+    { scene:'清晨老街，文创店木门被推开', line:'十年前，我们在这条老街许下了一个心愿。' },
+    { scene:'货架特写：钟楼书签、骑楼拼图', line:'把钟楼做成书签，把骑楼画进拼图。' },
+    { scene:'孩子们围坐桌前拼城市天际线', line:'让每一段城市记忆，都能被带回家。' },
+    { scene:'店外灯火亮起，'+selRoles+' 向镜头挥手', line:'晨光文创，用文创让城市记忆活起来。' },
+    { scene:'产品墙全景，暖色灯光', line:'十年，一千款设计，只为一座城。' },
+    { scene:'品牌 LOGO 定格，字幕浮现', line:'晨光文创 · 十周年' },
+  ];
+  const grads = ['linear-gradient(135deg,#2b4c7e,#5677b8)','linear-gradient(135deg,#7e5a2b,#b89456)','linear-gradient(135deg,#2b7e5f,#56b892)','linear-gradient(135deg,#6a2b7e,#a056b8)','linear-gradient(135deg,#7e2b3a,#b8566a)','linear-gradient(135deg,#2b3a4e,#4a6a8a)'];
+  shots = scenes.map((s,i)=>({ no:i+1, scene:s.scene, line:s.line, dur:5, tier: i===3?'hd':'std', status:'idle', grad:grads[i] }));
+  renderWall();
+  /* 分镜图逐张"生成" */
+  let i = 0;
+  const timer = setInterval(()=>{
+    if(i>0) shots[i-1].status = 'imgDone';
+    if(i>=shots.length){
+      clearInterval(timer);
+      stage = 3;
+      showToast('6 张分镜图全部完成，实扣 '+(6*BOARD_COST)+' 积分');
+      renderWall(); renderCost();
+      return;
+    }
+    shots[i].status = 'imaging';
+    i++;
+    renderWall();
+  }, 700);
+}
+
+/* ===== 阶段3：镜头 ===== */
+function genShots(){
+  stage = 4;
+  renderCost();
+  showToast('已提交 '+shots.length+' 个镜头生成，逐镜预扣共 '+costs().shotCost+' 积分','info');
+  let i = 0;
+  const timer = setInterval(()=>{
+    if(i>0){
+      /* 第 4 镜模拟失败 */
+      if(shots[i-1].no===4){
+        shots[i-1].status = 'failed';
+        shots[i-1].failReason = '上游内容安全拦截：画面描述触发风控';
+        showToast('镜头 4 生成失败，该镜预扣 '+(shots[i-1].dur*TIERS[shots[i-1].tier].price)+' 积分已全额退还，可单独重拍','warning');
+      } else {
+        shots[i-1].status = 'done';
+      }
+    }
+    if(i>=shots.length){
+      clearInterval(timer);
+      stage = 5;
+      renderWall(); renderCost();
+      const ok = shots.filter(x=>x.status==='done').length;
+      showToast('镜头生成结束：'+ok+' 成功 / '+(shots.length-ok)+' 失败；失败镜头重拍后可合成','info');
+      return;
+    }
+    shots[i].status = 'running';
+    i++;
+    renderWall(); renderCost();
+  }, 1100);
+}
+function retryShot(no){
+  const s = shots.find(x=>x.no===no);
+  const cost = s.dur * TIERS[s.tier].price;
+  s.status = 'running';
+  if(stage===5) stage = 4;
+  renderWall(); renderCost();
+  showToast('镜头 '+no+' 重新生成，预扣 '+cost+' 积分（仅扣该镜）','info');
+  setTimeout(()=>{
+    s.status = 'done';
+    delete s.failReason;
+    if(shots.every(x=>x.status==='done')) stage = 5;
+    renderWall(); renderCost();
+    showToast('镜头 '+no+' 重拍完成，实扣 '+cost+' 积分');
+  }, 1600);
+}
+
+/* ===== 阶段4：合成 ===== */
+function composeFilm(){
+  const failed = shots.filter(x=>x.status==='failed');
+  if(failed.length){ showToast('镜头 '+failed.map(x=>x.no).join('、')+' 尚未成功，请先重拍','error'); return; }
+  stage = 6;
+  renderCost();
+  showToast('已提交合成任务，预扣 '+COMPOSE_COST+' 积分：镜头拼接 + 配音轨 + 字幕','info');
+  setTimeout(()=>{
+    stage = 7;
+    renderWall(); renderCost();
+    showToast('成片合成完成，实扣 '+COMPOSE_COST+' 积分');
+    openFilm();
+  }, 2200);
+}
+function openFilm(){
+  const dur = shots.reduce((s,x)=>s+x.dur,0);
+  document.getElementById('filmMeta').textContent = shots.length+' 镜头 · '+dur+' 秒 · 1080P MP4';
+  document.getElementById('filmModal').classList.add('open');
+}
+function closeFilm(){ document.getElementById('filmModal').classList.remove('open'); }
+
+/* ===== 分镜墙渲染 ===== */
+function setTier(no, tier){
+  const s = shots.find(x=>x.no===no);
+  s.tier = tier;
+  renderWall(); renderCost();
+}
+function setDur(no, dur){
+  const s = shots.find(x=>x.no===no);
+  s.dur = Number(dur);
+  renderWall(); renderCost();
+}
+function renderWall(){
+  const body = document.getElementById('wallBody');
+  if(!shots.length) return;
+  document.getElementById('wallTip').style.display = '';
+  const totalDur = shots.reduce((s,x)=>s+x.dur,0);
+  const doneCnt = shots.filter(x=>x.status==='done').length;
+  document.getElementById('wallMeta').textContent = shots.length+' 个分镜 · 预计 '+totalDur+' 秒 · 镜头完成 '+doneCnt+'/'+shots.length;
+  body.innerHTML = `<div class="shot-grid">` + shots.map(s=>{
+    const tier = TIERS[s.tier];
+    const cost = s.dur * tier.price;
+    let overlay = '';
+    if(s.status==='imaging') overlay = `<div class="shot-state"><div class="spinner"></div>分镜图生成中…</div>`;
+    else if(s.status==='running') overlay = `<div class="shot-state"><div class="spinner"></div>镜头生成中… 已预扣 ${cost} 积分</div>`;
+    else if(s.status==='failed') overlay = `<div class="shot-state fail">✕ ${s.failReason}<span class="refund-mark">预扣 ${cost} 积分已全额退还</span></div>`;
+    else if(s.status==='done') overlay = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2"><span class="play-mark" onclick="showToast('原型演示：预览镜头 ${s.no}')">▶</span></div>`;
+    const editable = (s.status==='idle'||s.status==='imgDone'||s.status==='failed');
+    return `<div class="shot-card ${s.status==='failed'?'failed':''}">
+      <div class="shot-view" style="background:${s.grad}">
+        <span class="shot-no">镜 ${s.no}</span>
+        ${s.status==='idle'||s.status==='imaging'?'':'<span class="scene-txt" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">'+s.scene+'</span>'}
+        ${(s.status==='idle')?'<span class="scene-txt">待生成分镜图<br><span style="font-size:11px;opacity:.75">'+s.scene+'</span></span>':''}
+        ${overlay}
+      </div>
+      <div class="shot-body">
+        <div class="shot-line">「${s.line}」</div>
+        <div class="shot-ctrl">
+          <select ${editable?'':'disabled'} onchange="setTier(${s.no},this.value)" title="镜头级多云选档">
+            ${Object.keys(TIERS).map(k=>`<option value="${k}" ${s.tier===k?'selected':''}>${TIERS[k].name} · ${TIERS[k].price}积分/秒</option>`).join('')}
+          </select>
+          <select ${editable?'':'disabled'} onchange="setDur(${s.no},this.value)" title="镜头时长">
+            ${[3,5,8].map(d=>`<option value="${d}" ${s.dur===d?'selected':''}>${d} 秒</option>`).join('')}
+          </select>
+        </div>
+        <div class="shot-foot">
+          <span class="shot-cost">${cost}<span class="u"> 积分</span> <span style="font-weight:400;color:${VENDORS[tier.vendor].color}">· ${VENDORS[tier.vendor].name}</span></span>
+          ${s.status==='failed' ? `<button class="btn btn-primary shot-re" onclick="retryShot(${s.no})">↻ 重拍该镜</button>`
+            : s.status==='done' ? `<button class="btn btn-outline shot-re" onclick="showToast('镜头 ${s.no} 单独重拍将预扣 ${cost} 积分','info')">重拍</button>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('') + `</div>`;
+}
+
+/* 初始化 */
+renderRoles(); renderCost();
+</script>
+<script src="topbar.js"></script>
+<script>renderTopbar('drama');</script>
+<script src="sidebar.js"></script>
+<script>renderSidebar('drama');</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业工作台 · 个人中心</title>
+<link rel="stylesheet" href="nav.css">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif; background:#f5f7fa; color:rgba(0,0,0,0.88); font-size:14px; }
+/* 侧边栏/顶栏样式见公共 nav.css（全站统一，配合 sidebar.js / topbar.js） */
+.main { margin-left:232px; padding:calc(56px + 20px) 24px 40px; max-width:1080px; }
+@media (max-width:900px) { .main { margin-left:0; padding-inline:16px; } }
+</style>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar-root"></aside>
+<header class="topbar" id="topbar-root"></header>
+
+<main class="main"><div id="pcRoot"></div></main>
+
+<script src="topbar.js"></script>
+<script src="sidebar.js"></script>
+<!-- 内容组件（三端共用，见 公共/个人中心.js） -->
+<script src="../公共/个人中心.js"></script>
+<script>
+renderTopbar('profile');
+renderSidebar('profile');
+
+var COMPANY = '晨光文创科技有限公司';
+
+PersonalCenter.mount('#pcRoot', {
+  end: 'ent',
+  orgLabel: '所属企业',
+  /* 从员工视角（我的 API）进入时，顶栏链接带 ?as=emp */
+  initialKey: location.search.indexOf('as=emp') > -1 ? 'emp' : 'admin',
+  accounts: [
+    { key:'admin', label:'企业管理员', org:COMPANY, dept:'—', joined:'2026-03-20', lastLogin:'2026-11-04 09:26',
+      tipHtml:'角色和部门在 <a class="pc-lnk" href="9成员管理-prototype.html">成员管理</a> 中调整', profile:{} },
+    { key:'emp', label:'员工', org:COMPANY, dept:'市场部', joined:'2026-04-08', lastLogin:'2026-11-04 08:52',
+      tipHtml:'如需调整，请联系企业管理员', profile:{} }
+  ],
+  /* 资料沿用企业端顶栏的存储，其他企业端页面的顶栏能读到修改结果 */
+  store: {
+    get: function (key) { return epGetProfile(key === 'emp'); },
+    save: function (key, p) { epSaveProfile(key === 'emp', p); }
+  },
+  openPwd: function () { epOpenPwdModal(); },
+  onChange: function (p, acc) {
+    epApplyTopbarProfile(acc.key === 'emp');
+    document.querySelector('#topbar-root .role-badge').textContent = p.role;
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业工作台 · 短剧创作记录</title>
+<link rel="stylesheet" href="nav.css">
+<style>
+:root {
+  --primary: #1677ff;
+  --primary-hover: #4096ff;
+  --primary-light: #e6f4ff;
+  --success: #52c41a;
+  --success-light: #f6ffed;
+  --warning: #faad14;
+  --warning-light: #fff7e6;
+  --danger: #ff4d4f;
+  --danger-light: #fff1f0;
+  --bg-base: #f5f7fa;
+  --bg-card: #ffffff;
+  --text-primary: rgba(0,0,0,0.88);
+  --text-secondary: rgba(0,0,0,0.45);
+  --border: #e8e8e8;
+  --radius: 8px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.06),0 1px 3px rgba(0,0,0,0.1);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --font: -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --sidebar-width: 232px;
+  --header-height: 56px;
+  --stage-script:#722ed1; --stage-board:#13c2c2; --stage-shot:#1677ff; --stage-compose:#fa8c16;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; overflow:hidden; }
+body { font-family:var(--font); background:var(--bg-base); color:var(--text-primary); font-size:14px; }
+button, select, input { font-family:var(--font); }
+:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+
+.main { margin-left:var(--sidebar-width); padding:calc(var(--header-height) + 14px) 24px 24px; height:100vh; overflow-y:auto; }
+.btn { display:inline-flex; align-items:center; gap:6px; padding:8px 18px; border-radius:6px; font-size:14px; cursor:pointer; border:1px solid transparent; transition:all .2s; background:#fff; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-hover); }
+.btn-outline { border-color:var(--border); }
+.btn-outline:hover { color:var(--primary); border-color:var(--primary); }
+.btn-sm { padding:4px 12px; font-size:13px; }
+.lnk { color:var(--primary); cursor:pointer; font-size:12px; }
+.lnk:hover { text-decoration:underline; }
+
+/* 筛选栏 */
+.filter-bar { display:flex; align-items:center; gap:10px; background:var(--bg-card); border-radius:var(--radius); box-shadow:var(--shadow-sm); padding:12px 16px; margin-bottom:14px; flex-wrap:wrap; }
+.search-box { display:flex; align-items:center; gap:6px; border:1px solid var(--border); border-radius:6px; padding:6px 12px; width:260px; }
+.search-box input { border:none; outline:none; font-size:13px; flex:1; }
+.status-tabs { display:flex; gap:6px; }
+.st-tab { font-size:12.5px; padding:5px 14px; border:1px solid var(--border); border-radius:14px; cursor:pointer; color:var(--text-secondary); background:#fff; }
+.st-tab.sel { border-color:var(--primary); background:var(--primary-light); color:var(--primary); font-weight:600; }
+.filter-meta { margin-left:auto; font-size:12px; color:var(--text-secondary); font-variant-numeric:tabular-nums; }
+
+/* ===== 任务卡（任务树） ===== */
+.task { border:1px solid var(--border); border-radius:10px; margin-bottom:14px; background:#fff; overflow:hidden; }
+.task-head { display:flex; align-items:center; gap:12px; padding:14px 16px; cursor:pointer; }
+.task-head:hover { background:#fafcff; }
+.tk-cover { width:64px; height:36px; border-radius:6px; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,.9); font-size:14px; }
+.tk-info { flex:1; min-width:0; }
+.tk-title { font-size:14px; font-weight:600; }
+.tk-meta { font-size:12px; color:var(--text-secondary); margin-top:3px; font-variant-numeric:tabular-nums; }
+.tk-status { font-size:12px; padding:3px 12px; border-radius:12px; flex-shrink:0; }
+.st-done { background:var(--success-light); color:var(--success); }
+.st-running { background:var(--primary-light); color:var(--primary); }
+.st-partfail { background:var(--warning-light); color:var(--warning); }
+.st-cancel { background:#f5f5f5; color:var(--text-secondary); }
+.tk-cost { text-align:right; flex-shrink:0; }
+.tk-cost b { font-size:16px; font-variant-numeric:tabular-nums; }
+.tk-cost .u { font-size:11px; color:var(--text-secondary); }
+.tk-caret { color:var(--text-secondary); font-size:12px; transition:transform .2s; }
+.task.open .tk-caret { transform:rotate(90deg); }
+
+/* 阶段树 */
+.stage-tree { border-top:1px solid #f0f0f0; display:none; }
+.task.open .stage-tree { display:block; }
+.stage-row { display:flex; align-items:center; gap:10px; padding:10px 16px 10px 24px; border-bottom:1px solid #fafafa; font-size:13px; }
+.stage-row:last-child { border-bottom:none; }
+.stage-row.sub { padding-left:52px; background:#fcfcfd; font-size:12.5px; }
+.stg-dot { width:8px; height:8px; border-radius:2px; flex-shrink:0; }
+.stg-name { font-weight:600; width:72px; flex-shrink:0; }
+.stage-row.sub .stg-name { font-weight:400; width:56px; color:var(--text-secondary); }
+.stg-detail { flex:1; min-width:0; color:var(--text-secondary); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.stg-status { font-size:12px; width:110px; flex-shrink:0; }
+.stg-status.ok { color:var(--success); }
+.stg-status.run { color:var(--primary); }
+.stg-status.fail { color:var(--danger); }
+.stg-status.skip { color:var(--text-secondary); }
+.stg-cost { width:130px; text-align:right; font-variant-numeric:tabular-nums; font-size:12px; flex-shrink:0; }
+.stg-op { width:120px; text-align:right; flex-shrink:0; }
+.refund-mark { font-size:10px; color:var(--danger); background:var(--danger-light); border:1px solid #ffccc7; padding:1px 6px; border-radius:8px; }
+.vd-dot { display:inline-block; width:7px; height:7px; border-radius:2px; margin-right:3px; vertical-align:1px; }
+
+/* 任务操作行 */
+.task-acts { display:flex; align-items:center; gap:10px; padding:12px 16px; border-top:1px solid #f0f0f0; background:#fafbfc; }
+.act-btn { display:inline-flex; align-items:center; gap:5px; font-size:12px; padding:5px 12px; border:1px solid var(--border); border-radius:6px; background:#fff; cursor:pointer; color:var(--text-primary); transition:all .15s; font-family:var(--font); }
+.act-btn:hover { color:var(--primary); border-color:var(--primary); }
+.act-note { margin-left:auto; font-size:11px; color:var(--text-secondary); }
+
+.empty { text-align:center; padding:60px 20px; color:var(--text-secondary); background:var(--bg-card); border-radius:var(--radius); box-shadow:var(--shadow-sm); }
+
+/* ===== 分页（ant-design Pagination 组件样式，同「运营后台-运营企业管理」） ===== */
+.pager { display:flex; justify-content:flex-end; padding-top:16px; }
+.pg-total { color:rgba(0,0,0,0.45); font-size:13px; font-variant-numeric:tabular-nums; margin-right:16px; white-space:nowrap; align-self:center; }
+.antPager { display:flex; align-items:center; margin:0; padding:0; list-style:none; }
+.antPager li { display:inline-flex; align-items:center; justify-content:center; margin-right:8px; }
+.antPager li:last-child { margin-right:0; }
+.antPager .ant-pagination-item {
+  min-width:32px; height:32px; padding:0 6px; border:1px solid #d9d9d9; border-radius:6px;
+  background:#fff; color:rgba(0,0,0,0.88); font-size:14px; cursor:pointer;
+  transition:border-color .2s, color .2s; user-select:none;
+}
+.antPager .ant-pagination-item a { display:block; width:100%; line-height:30px; text-align:center; text-decoration:none; color:inherit; font-family:var(--font); }
+.antPager .ant-pagination-item:not(.ant-pagination-item-active):hover { border-color:var(--primary); color:var(--primary); }
+.antPager .ant-pagination-item-active { background:var(--primary); border-color:var(--primary); }
+.antPager .ant-pagination-item-active a { color:#fff; }
+.antPager .ant-pagination-prev,
+.antPager .ant-pagination-next { width:32px; height:32px; }
+.antPager .ant-pagination-prev .ant-pagination-item-link,
+.antPager .ant-pagination-next .ant-pagination-item-link {
+  display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0;
+  border:1px solid #d9d9d9; border-radius:6px; background:#fff; color:rgba(0,0,0,0.88);
+  cursor:pointer; transition:border-color .2s, color .2s; font-family:var(--font);
+}
+.antPager .ant-pagination-prev:not(.ant-pagination-disabled):hover .ant-pagination-item-link,
+.antPager .ant-pagination-next:not(.ant-pagination-disabled):hover .ant-pagination-item-link { border-color:var(--primary); color:var(--primary); }
+.antPager .ant-pagination-prev.ant-pagination-disabled .ant-pagination-item-link,
+.antPager .ant-pagination-next.ant-pagination-disabled .ant-pagination-item-link {
+  color:rgba(0,0,0,0.25); cursor:not-allowed;
+}
+.antPager .ant-pagination-jump-prev,
+.antPager .ant-pagination-jump-next {
+  width:32px; height:32px; color:rgba(0,0,0,0.25); font-size:13px; letter-spacing:2px;
+  cursor:pointer; user-select:none; transition:color .2s;
+}
+.antPager .ant-pagination-jump-prev:hover,
+.antPager .ant-pagination-jump-next:hover { color:var(--primary); }
+.antPager .ant-pagination-options { margin-left:4px; }
+.antPager .ant-pagination-size-changer {
+  height:32px; border:1px solid #d9d9d9; border-radius:6px; background:#fff;
+  color:rgba(0,0,0,0.88); font-size:14px; font-family:var(--font);
+  padding:0 6px 0 10px; cursor:pointer; outline:none; transition:border-color .2s;
+}
+.antPager .ant-pagination-size-changer:hover,
+.antPager .ant-pagination-size-changer:focus { border-color:var(--primary); }
+
+/* Toast */
+.toast { position:fixed; top:76px; left:50%; transform:translateX(-50%); z-index:300; padding:10px 20px; border-radius:8px; background:#fff; box-shadow:var(--shadow-md); font-size:14px; display:flex; align-items:center; gap:8px; animation:pop .2s ease; }
+@keyframes pop { from { transform:translateX(-50%) scale(.95); opacity:0; } to { transform:translateX(-50%) scale(1); opacity:1; } }
+.toast::before { content:'✓'; color:var(--success); font-weight:700; }
+.toast.toast-info::before { content:'ℹ'; color:var(--primary); }
+.toast.toast-error::before { content:'✕'; color:var(--danger); }
+.toast.toast-warning::before { content:'⚠'; color:var(--warning); }
+
+@media (max-width: 960px) {
+  .sidebar { display:none; }
+  .topbar { left:0; }
+  .main { margin-left:0; }
+}
+</style>
+</head>
+<body>
+
+<!-- 侧边栏 -->
+<aside class="sidebar" id="sidebar-root"></aside>
+
+<!-- 顶栏 -->
+<header class="topbar" id="topbar-root"></header>
+
+<!-- 主内容 -->
+<main class="main">
+  <div class="filter-bar">
+    <div class="search-box">🔍 <input id="kwInput" placeholder="搜索短剧标题 / 模板…" oninput="onKw()"></div>
+    <div class="status-tabs" id="stTabs">
+      <span class="st-tab sel" data-s="all" onclick="pickStatus(this)">全部</span>
+      <span class="st-tab" data-s="running" onclick="pickStatus(this)">进行中</span>
+      <span class="st-tab" data-s="done" onclick="pickStatus(this)">已完成</span>
+      <span class="st-tab" data-s="partfail" onclick="pickStatus(this)">部分失败</span>
+      <span class="st-tab" data-s="cancel" onclick="pickStatus(this)">已取消</span>
+    </div>
+    <span class="filter-meta" id="filterMeta"></span>
+  </div>
+  <div id="taskList"></div>
+  <!-- 分页（ant-design Pagination 组件，同「运营后台-运营企业管理」） -->
+  <div class="pager" id="recPager">
+    <span class="pg-total" id="paginationTotal"></span>
+    <ul class="antPager" id="recAntPager"></ul>
+  </div>
+</main>
+
+<script>
+/* ===== 基础 ===== */
+function showToast(msg, type='success') {
+  const t = document.createElement('div');
+  t.className = 'toast' + (type!=='success' ? ' toast-'+type : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2600);
+}
+function navTip(name){ showToast('原型演示：跳转「'+name+'」页面','info'); }
+const VENDORS = { volc:{name:'火山',color:'#e01e2b'}, ali:{name:'阿里',color:'#ff6a00'}, tencent:{name:'腾讯',color:'#0a87ff'} };
+
+/* ===== Mock 数据：短剧任务树 ===== */
+/* stage 行结构：{stage:'script|board|shot|compose', name, detail, status:'ok|run|fail|skip|wait', cost, refund?, op?} */
+const TASKS = [
+  { id:1, title:'晨光文创 · 品牌故事十周年短剧', tpl:'品牌故事', time:'2026年9月8日 15:20', status:'done', statusTxt:'已完成',
+    cover:'linear-gradient(135deg,#2b4c7e,#5677b8)', shots:6, dur:30, total:1678, open:true,
+    stages:[
+      { stage:'script', name:'剧本', detail:'品牌故事模板 · 4 幕 · 已人工修改 2 处', status:'ok', statusTxt:'已完成', cost:20, op:'下载剧本' },
+      { stage:'board',  name:'分镜图', detail:'6 张 · 万相·标准', status:'ok', statusTxt:'已完成', cost:48, op:'下载图包' },
+      { stage:'shot',   name:'镜头', detail:'6 镜 · 共 30 秒', status:'ok', statusTxt:'6/6 完成', cost:1560, op:'', subs:[
+        { name:'镜 1', detail:'文戏 · 混元·经济 5s', status:'ok', cost:175, vd:'tencent' },
+        { name:'镜 2', detail:'特写 · 万相·标准 5s', status:'ok', cost:300, vd:'ali' },
+        { name:'镜 3', detail:'文戏 · 万相·标准 5s', status:'ok', cost:300, vd:'ali' },
+        { name:'镜 4', detail:'大场面 · Seedance·高清 5s', status:'ok', cost:500, vd:'volc' },
+        { name:'镜 5', detail:'文戏 · 混元·经济 3s', status:'ok', cost:105, vd:'tencent' },
+        { name:'镜 6', detail:'定格 · 万相·标准 3s', status:'ok', cost:180, vd:'ali' },
+      ]},
+      { stage:'compose', name:'合成', detail:'1080P MP4 · 配音轨 + 字幕', status:'ok', statusTxt:'已完成', cost:50, op:'下载成片' },
+    ]},
+  { id:2, title:'「城市记忆」AR 拼图发布会预告', tpl:'产品发布', time:'2026年9月9日 09:41', status:'running', statusTxt:'镜头生成中 3/6',
+    cover:'linear-gradient(135deg,#7e5a2b,#b89456)', shots:6, dur:28, total:1453,
+    stages:[
+      { stage:'script', name:'剧本', detail:'产品发布模板 · 4 镜脚本扩为 6 镜', status:'ok', statusTxt:'已完成', cost:20, op:'下载剧本' },
+      { stage:'board',  name:'分镜图', detail:'6 张 · 万相·标准', status:'ok', statusTxt:'已完成', cost:48, op:'下载图包' },
+      { stage:'shot',   name:'镜头', detail:'6 镜 · 共 28 秒 · 已预扣 1335', status:'run', statusTxt:'进行中 3/6', cost:1335, op:'' },
+      { stage:'compose', name:'合成', detail:'待镜头全部完成后可提交', status:'wait', statusTxt:'未执行', cost:50, op:'' },
+    ]},
+  { id:3, title:'反诈科普短剧 · 冒充客服篇', tpl:'政策解读', time:'2026年9月7日 16:02', status:'partfail', statusTxt:'部分失败',
+    cover:'linear-gradient(135deg,#7e2b3a,#b8566a)', shots:6, dur:30, total:1128, open:false,
+    stages:[
+      { stage:'script', name:'剧本', detail:'政策解读模板 · 李老师出镜讲解', status:'ok', statusTxt:'已完成', cost:20, op:'下载剧本' },
+      { stage:'board',  name:'分镜图', detail:'6 张 · 混元·经济', status:'ok', statusTxt:'已完成', cost:48, op:'下载图包' },
+      { stage:'shot',   name:'镜头', detail:'5/6 完成 · 镜 4 失败已退还', status:'fail', statusTxt:'镜 4 失败', cost:1010, op:'', subs:[
+        { name:'镜 1', detail:'混元·经济 5s', status:'ok', cost:175, vd:'tencent' },
+        { name:'镜 2', detail:'混元·经济 5s', status:'ok', cost:175, vd:'tencent' },
+        { name:'镜 3', detail:'万相·标准 5s', status:'ok', cost:300, vd:'ali' },
+        { name:'镜 4', detail:'万相·标准 5s · 上游内容安全拦截', status:'fail', cost:300, refund:true, vd:'ali' },
+        { name:'镜 5', detail:'混元·经济 5s', status:'ok', cost:175, vd:'tencent' },
+        { name:'镜 6', detail:'混元·经济 5s', status:'ok', cost:175, vd:'tencent' },
+      ]},
+      { stage:'compose', name:'合成', detail:'镜 4 重拍成功后解锁', status:'wait', statusTxt:'未执行 · 未预扣', cost:0, op:'' },
+    ]},
+  { id:4, title:'2026 秋季招聘短剧', tpl:'招聘短剧', time:'2026年9月5日 11:18', status:'done', statusTxt:'已完成',
+    cover:'linear-gradient(135deg,#2b7e5f,#56b892)', shots:4, dur:20, total:968,
+    stages:[
+      { stage:'script', name:'剧本', detail:'招聘短剧模板 · 一次通过', status:'ok', statusTxt:'已完成', cost:20, op:'下载剧本' },
+      { stage:'board',  name:'分镜图', detail:'4 张 · 万相·标准', status:'ok', statusTxt:'已完成', cost:32, op:'下载图包' },
+      { stage:'shot',   name:'镜头', detail:'4 镜 · 共 20 秒', status:'ok', statusTxt:'4/4 完成', cost:866, op:'' },
+      { stage:'compose', name:'合成', detail:'1080P MP4', status:'ok', statusTxt:'已完成', cost:50, op:'下载成片' },
+    ]},
+  { id:5, title:'政策解读 · 居住证线上办理指南', tpl:'政策解读', time:'2026年9月3日 10:05', status:'cancel', statusTxt:'已取消',
+    cover:'linear-gradient(135deg,#6a2b7e,#a056b8)', shots:4, dur:0, total:68, open:false,
+    stages:[
+      { stage:'script', name:'剧本', detail:'政策解读模板', status:'ok', statusTxt:'已完成 · 不退', cost:20, op:'下载剧本' },
+      { stage:'board',  name:'分镜图', detail:'4 张 · 万相·标准', status:'ok', statusTxt:'已完成 · 不退', cost:32, op:'下载图包' },
+      { stage:'shot',   name:'镜头', detail:'未执行 · 预扣 0', status:'skip', statusTxt:'已取消', cost:0, op:'' },
+      { stage:'compose', name:'合成', detail:'未执行', status:'skip', statusTxt:'已取消', cost:0, op:'' },
+    ]},
+];
+
+/* ===== 筛选 ===== */
+let curStatus = 'all', curKw = '';
+let currentPage = 1, pageSize = 5;
+function pickStatus(el){
+  curStatus = el.dataset.s;
+  document.querySelectorAll('.st-tab').forEach(t=>t.classList.toggle('sel', t===el));
+  currentPage = 1;
+  renderTasks();
+}
+let kwTimer;
+function onKw(){ clearTimeout(kwTimer); kwTimer = setTimeout(()=>{ curKw = document.getElementById('kwInput').value.trim(); currentPage = 1; renderTasks(); }, 250); }
+
+/* ===== 渲染 ===== */
+function stageIcon(stage){
+  return { script:'var(--stage-script)', board:'var(--stage-board)', shot:'var(--stage-shot)', compose:'var(--stage-compose)' }[stage];
+}
+function statusCls(s){ return { ok:'ok', run:'run', fail:'fail', skip:'skip', wait:'skip' }[s]; }
+function subStatusTxt(s){ return { ok:'✓ 完成', run:'生成中', fail:'✕ 失败', skip:'—', wait:'未执行' }[s]; }
+
+function filteredTasks(){
+  return TASKS.filter(t =>
+    (curStatus==='all' || t.status===curStatus) &&
+    (!curKw || t.title.includes(curKw) || t.tpl.includes(curKw)));
+}
+
+function renderTasks(){
+  const all = filteredTasks();
+  const total = all.length;
+  const totalPages = Math.max(1, Math.ceil(total/pageSize));
+  if(currentPage > totalPages) currentPage = totalPages;
+  const list = all.slice((currentPage-1)*pageSize, currentPage*pageSize);
+  document.getElementById('filterMeta').textContent = '共 '+total+' 部短剧任务';
+  const box = document.getElementById('taskList');
+  if(!list.length){
+    box.innerHTML = '<div class="empty">没有匹配的短剧任务，换个关键词或状态试试</div>';
+    renderPagination(1, 0);
+    return;
+  }
+  box.innerHTML = list.map(t=>{
+    const rows = t.stages.map(st=>{
+      let subRows = '';
+      if(st.subs){
+        subRows = st.subs.map(sb=>`
+          <div class="stage-row sub">
+            <span class="vd-dot" style="background:${VENDORS[sb.vd].color}"></span>
+            <span class="stg-name">${sb.name}</span>
+            <span class="stg-detail">${sb.detail}</span>
+            <span class="stg-status ${statusCls(sb.status)}">${subStatusTxt(sb.status)}${sb.refund?' <span class="refund-mark">已退 '+sb.cost+'</span>':''}</span>
+            <span class="stg-cost">${sb.refund?'0':sb.cost} 积分</span>
+            <span class="stg-op">${sb.refund?'<span class="lnk" onclick="event.stopPropagation();retryFromRecord('+t.id+')">重拍该镜</span>':''}</span>
+          </div>`).join('');
+      }
+      return `<div class="stage-row">
+        <span class="stg-dot" style="background:${stageIcon(st.stage)}"></span>
+        <span class="stg-name">${st.name}</span>
+        <span class="stg-detail">${st.detail}</span>
+        <span class="stg-status ${statusCls(st.status)}">${st.statusTxt}</span>
+        <span class="stg-cost">${st.cost} 积分</span>
+        <span class="stg-op">${st.op?`<span class="lnk" onclick="event.stopPropagation();showToast('已开始下载：${st.op}')">${st.op}</span>`:''}</span>
+      </div>` + subRows;
+    }).join('');
+
+    let acts = '';
+    if(t.status==='done') acts = `
+      <button class="act-btn" onclick="showToast('已开始下载成片 MP4')">⬇ 下载成片</button>
+      <button class="act-btn" onclick="showToast('已开始打包下载全部阶段产物')">下载阶段产物包</button>
+      <button class="act-btn" onclick="regen(${t.id})">↻ 以相同参数再创作</button>
+      <span class="act-note">实扣合计 ${t.total} 积分（剧本/分镜/镜头/合成逐阶段结算）</span>`;
+    else if(t.status==='running') acts = `
+      <button class="act-btn" onclick="location.href='21AI短剧-prototype.html'">查看生成进度</button>
+      <span class="act-note">提交后可离开，完成后站内信通知 · 已预扣未执行阶段取消即全额退</span>`;
+    else if(t.status==='partfail') acts = `
+      <button class="act-btn" onclick="retryFromRecord(${t.id})">↻ 重拍失败镜头</button>
+      <button class="act-btn" onclick="showToast('已下载：剧本.md + 分镜图 6 张 + 已完成镜头 5 段')">下载已完成产物</button>
+      <span class="act-note">失败镜预扣已全额退还 · 已完成阶段产物长期保留</span>`;
+    else acts = `
+      <button class="act-btn" onclick="regen(${t.id})">↻ 以相同参数再创作</button>
+      <span class="act-note">取消时未执行阶段预扣 0 积分，无退还发生 · 已完成阶段 ${t.total} 积分按规则不退</span>`;
+
+    return `<div class="task ${t.open?'open':''}" id="task-${t.id}">
+      <div class="task-head" onclick="toggleTask(${t.id})">
+        <div class="tk-cover" style="background:${t.cover}">${t.status==='done'?'▶':'🎬'}</div>
+        <div class="tk-info">
+          <div class="tk-title">${t.title}</div>
+          <div class="tk-meta">${t.time} ｜ 模板：${t.tpl} ｜ ${t.shots} 分镜${t.dur?' · '+t.dur+' 秒':''}</div>
+        </div>
+        <span class="tk-status st-${t.status}">${t.statusTxt}</span>
+        <div class="tk-cost"><b>${t.total}</b><span class="u"> 积分</span></div>
+        <span class="tk-caret">▶</span>
+      </div>
+      <div class="stage-tree">${rows}</div>
+      <div class="task-acts">${acts}</div>
+    </div>`;
+  }).join('');
+  renderPagination(totalPages, total);
+}
+
+/* ===== 分页（ant-design Pagination 组件，同「运营后台-运营企业管理」） ===== */
+const PAGE_SIZE_OPTIONS = [5, 10, 20];
+const PAGER_ARROW_L = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 1.5 3 6l4.5 4.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PAGER_ARROW_R = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 1.5 9 6l-4.5 4.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* 生成页码序列：保留首末 2 页与当前页前后 1 页，中间用省略跳转填充 */
+function pagerSeq(cur, pages){
+  if(pages <= 7) return Array.from({length: pages}, (_, i)=>({ t:'n', v:i+1 }));
+  const keep = new Set([1, 2, pages-1, pages, cur-1, cur, cur+1]);
+  const nums = [];
+  for(let i=1; i<=pages; i++){ if(keep.has(i)) nums.push(i); }
+  const out = [];
+  let last = 0;
+  nums.forEach(n=>{
+    if(n - last > 1){
+      if(n - last === 2) out.push({ t:'n', v:n-1 });
+      else out.push({ t:'j', dir: n <= cur ? -5 : 5 });
+    }
+    out.push({ t:'n', v:n });
+    last = n;
+  });
+  return out;
+}
+function renderPagination(totalPages, total){
+  document.getElementById('paginationTotal').textContent = total === 0
+    ? '共 0 条'
+    : '第 '+((currentPage-1)*pageSize+1)+'–'+Math.min(currentPage*pageSize, total)+' 条，共 '+total+' 条';
+  const prevDisabled = currentPage <= 1, nextDisabled = currentPage >= totalPages;
+  let h = '';
+  h += '<li title="上一页" class="ant-pagination-prev'+(prevDisabled?' ant-pagination-disabled':'')+'" data-nav="prev">'
+     + '<button class="ant-pagination-item-link" type="button" tabindex="-1"'+(prevDisabled?' disabled':'')+'>'+PAGER_ARROW_L+'</button></li>';
+  pagerSeq(currentPage, totalPages).forEach(it=>{
+    if(it.t === 'n'){
+      const active = it.v === currentPage ? ' ant-pagination-item-active' : '';
+      h += '<li title="'+it.v+'" class="ant-pagination-item'+active+'" data-pg="'+it.v+'"><a rel="nofollow">'+it.v+'</a></li>';
+    } else {
+      const isPrev = it.dir < 0;
+      h += '<li title="'+(isPrev?'向前 5 页':'向后 5 页')+'" class="'+(isPrev?'ant-pagination-jump-prev':'ant-pagination-jump-next')+'" data-jump="'+it.dir+'"><span class="ant-pagination-item-ellipsis">•••</span></li>';
+    }
+  });
+  h += '<li title="下一页" class="ant-pagination-next'+(nextDisabled?' ant-pagination-disabled':'')+'" data-nav="next">'
+     + '<button class="ant-pagination-item-link" type="button" tabindex="-1"'+(nextDisabled?' disabled':'')+'>'+PAGER_ARROW_R+'</button></li>';
+  const sizeOptions = PAGE_SIZE_OPTIONS.map(s=>'<option value="'+s+'"'+(s===pageSize?' selected':'')+'>'+s+' 条/页</option>').join('');
+  h += '<li class="ant-pagination-options"><select class="ant-pagination-size-changer" id="recPgSizeSel" aria-label="每页条数">'+sizeOptions+'</select></li>';
+  document.getElementById('recAntPager').innerHTML = h;
+}
+function gotoPage(p){
+  const totalPages = Math.max(1, Math.ceil(filteredTasks().length/pageSize));
+  if (p<1 || p>totalPages) return;
+  currentPage = p;
+  renderTasks();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+document.getElementById('recPager').addEventListener('click', function(e){
+  const li = e.target.closest('#recAntPager li');
+  if(!li) return;
+  const totalPages = Math.max(1, Math.ceil(filteredTasks().length/pageSize));
+  if(li.dataset.pg){ gotoPage(+li.dataset.pg); return; }
+  if(li.dataset.jump){ gotoPage(Math.min(totalPages, Math.max(1, currentPage + (+li.dataset.jump)))); return; }
+  if(li.dataset.nav === 'prev' && currentPage > 1){ gotoPage(currentPage-1); }
+  if(li.dataset.nav === 'next' && currentPage < totalPages){ gotoPage(currentPage+1); }
+});
+document.getElementById('recPager').addEventListener('change', function(e){
+  if(e.target && e.target.id === 'recPgSizeSel'){
+    pageSize = +e.target.value;
+    currentPage = 1;
+    renderTasks();
+  }
+});
+function toggleTask(id){
+  const t = TASKS.find(x=>x.id===id);
+  t.open = !t.open;
+  document.getElementById('task-'+id).classList.toggle('open', t.open);
+}
+function retryFromRecord(id){
+  showToast('已跳转生成页并定位到失败镜头，重拍仅预扣该镜积分','info');
+  setTimeout(()=>location.href='21AI短剧-prototype.html', 600);
+}
+function regen(id){
+  const t = TASKS.find(x=>x.id===id);
+  showToast('已回填「'+t.tpl+'」模板与该任务参数，跳转生成页','info');
+  setTimeout(()=>location.href='21AI短剧-prototype.html', 600);
+}
+
+renderTasks();
+</script>
+<script src="topbar.js"></script>
+<script>renderTopbar('drama-record');</script>
+<script src="sidebar.js"></script>
+<script>renderSidebar('drama-record');</script>
+</body>
+</html>

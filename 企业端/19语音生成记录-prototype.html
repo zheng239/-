@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业工作台 · 语音生成记录</title>
+<link rel="stylesheet" href="nav.css">
+<style>
+:root {
+  --primary: #2f6bff;
+  --primary-hover: #5a8bff;
+  --primary-light: #eef3ff;
+  --success: #3fbf5a;
+  --success-light: #edfbef;
+  --warning: #f0a020;
+  --warning-light: #fff8e8;
+  --danger: #f0524f;
+  --danger-light: #fff0ef;
+  --bg-base: #f2f4f8;
+  --bg-card: #ffffff;
+  --text-primary: #1c2434;
+  --text-secondary: #8a93a6;
+  --border: #e7eaf0;
+  --radius: 12px;
+  --shadow-sm: 0 1px 2px rgba(28,42,74,0.05),0 2px 8px rgba(28,42,74,0.05);
+  --shadow-md: 0 8px 24px rgba(28,42,74,0.10);
+  --shadow-card-hover: 0 14px 32px -10px rgba(47,107,255,0.22);
+  --font: -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --sidebar-width: 232px;
+  --header-height: 56px;
+  --tencent: #0a87ff; --ali: #ff6a00; --volc: #e01e2b;
+  --clone: #722ed1; --clone-light: #f6efff;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:var(--font); background:linear-gradient(180deg,#f7f9fc 0%,var(--bg-base) 320px); background-attachment:fixed; color:var(--text-primary); font-size:14px; -webkit-font-smoothing:antialiased; }
+.num { font-variant-numeric:tabular-nums; }
+:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.001ms !important; transition-duration:.001ms !important; } }
+::-webkit-scrollbar { width:8px; height:8px; }
+::-webkit-scrollbar-thumb { background:rgba(120,135,160,0.35); border-radius:4px; }
+::-webkit-scrollbar-thumb:hover { background:rgba(120,135,160,0.55); }
+::-webkit-scrollbar-track { background:transparent; }
+
+/* 侧边栏/顶栏样式见公共 nav.css（全站统一，配合 sidebar.js / topbar.js） */
+
+/* ===== 主区 ===== */
+.main { margin-left:var(--sidebar-width); padding:calc(var(--header-height) + 22px) 24px 32px; }
+.page-head { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:12px; }
+.page-head h1 { font-size:21px; font-weight:700; letter-spacing:.3px; }
+.page-head .sub { font-size:13px; color:var(--text-secondary); margin-top:3px; }
+.page-head .sub b { color:var(--text-primary); }
+.btn { display:inline-flex; align-items:center; gap:6px; padding:8px 18px; border-radius:8px; font-size:14px; cursor:pointer; border:1px solid transparent; transition:all .18s; font-family:var(--font); background:#fff; }
+.btn-primary { background:linear-gradient(135deg,#2f6bff,#5a8bff); color:#fff; box-shadow:0 4px 12px rgba(47,107,255,0.3); }
+.btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 16px rgba(47,107,255,0.38); }
+.btn-outline { border-color:var(--border); color:var(--text-primary); }
+.btn-outline:hover { color:var(--primary); border-color:var(--primary); background:var(--primary-light); }
+.btn-sm { padding:5px 14px; font-size:13px; }
+
+/* ===== 筛选条 ===== */
+.filter-bar { background:var(--bg-card); border:1px solid #eef1f6; border-radius:var(--radius); box-shadow:var(--shadow-sm); padding:12px 16px; margin-bottom:14px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.chip-group { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.chip-group .gk { font-size:12px; color:var(--text-secondary); }
+.fchip { padding:4px 14px; border:1px solid var(--border); border-radius:999px; font-size:13px; cursor:pointer; transition:all .16s; background:#fff; color:var(--text-primary); font-family:var(--font); white-space:nowrap; }
+.fchip:hover { border-color:var(--primary); color:var(--primary); }
+.fchip.sel { border-color:transparent; color:#fff; background:linear-gradient(135deg,#2f6bff,#5a8bff); font-weight:500; box-shadow:0 3px 10px rgba(47,107,255,0.3); }
+.fchip .cnt { font-size:11px; color:var(--text-secondary); margin-left:3px; }
+.fchip.sel .cnt { color:rgba(255,255,255,0.85); }
+.fchip.v-clone.sel { background:linear-gradient(135deg,#722ed1,#9254de); box-shadow:0 3px 10px rgba(114,46,209,0.3); }
+.search-box { display:flex; align-items:center; gap:6px; border:1px solid var(--border); border-radius:8px; padding:6px 12px; background:#fff; }
+.search-box input { border:none; outline:none; font-size:13px; width:180px; font-family:var(--font); }
+.filter-tip { margin-left:auto; font-size:12px; color:var(--text-secondary); }
+
+/* ===== 能力切换（与 18 页一致：顶栏分段控件，窄屏下沉到页头） ===== */
+.cap-seg { display:inline-flex; align-items:center; gap:2px; padding:3px; background:#eef1f7; border:1px solid #e3e8f0; border-radius:9px; font-family:var(--font); }
+.cap-seg button { display:inline-flex; align-items:center; gap:6px; padding:5px 14px; border:none; border-radius:6px; background:transparent; font-size:12.5px; color:#6b7488; cursor:pointer; white-space:nowrap; transition:background .16s,color .16s,box-shadow .16s; font-family:var(--font); }
+.cap-seg button:hover { color:#1b2334; }
+.cap-seg button.sel { background:#fff; color:var(--primary); font-weight:600; box-shadow:0 1px 3px rgba(16,24,40,.12); }
+.cap-seg .cs-ico { display:inline-flex; }
+.cap-seg .cs-ico svg { width:15px; height:15px; display:block; }
+.cap-slot { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); }
+.cap-mobile { display:none; margin-bottom:12px; }
+@media (max-width: 1080px) {
+  .cap-slot { display:none; }
+  .cap-mobile { display:block; }
+  .cap-mobile .cap-seg { width:100%; justify-content:center; }
+}
+
+/* ===== 语音转文字记录卡片 ===== */
+.cr-name { padding:10px 16px 0; font-size:14px; font-weight:600; line-height:1.5; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.asr-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 16px 0; }
+.asr-stats .as { background:#f8fafc; border:1px solid #eef1f6; border-radius:8px; padding:7px 10px; }
+.asr-stats .as .k { font-size:11px; color:var(--text-secondary); }
+.asr-stats .as .v { font-size:13px; font-weight:600; margin-top:2px; font-variant-numeric:tabular-nums; }
+.asr-stats .as .v.ok { color:#2b9c46; }
+.asr-stats .as .v.warn { color:#c76a05; }
+.asr-snip { margin:8px 16px 0; font-size:12px; color:var(--text-secondary); line-height:1.6; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:38px; }
+.cr-bar { width:100%; max-width:220px; height:6px; border-radius:3px; background:#dbe6ff; overflow:hidden; }
+.cr-bar i { display:block; height:100%; border-radius:3px; background:linear-gradient(90deg,#2f6bff,#69b1ff); }
+.ts-row { display:flex; gap:10px; padding:8px 0; border-bottom:1px dashed #eef1f6; font-size:13px; line-height:1.7; }
+.ts-row:last-child { border-bottom:none; }
+.ts-time { font-size:11px; color:var(--text-secondary); font-variant-numeric:tabular-nums; flex-shrink:0; width:42px; padding-top:2px; }
+.ts-spk { font-size:11px; font-weight:600; padding:1px 7px; border-radius:8px; height:19px; flex-shrink:0; white-space:nowrap; }
+.spk-0 { background:#e6f4ff; color:#1677ff; }
+.spk-1 { background:#f9f0ff; color:#722ed1; }
+.spk-2 { background:#f6ffed; color:#389e0d; }
+.spk-3 { background:#fff7e6; color:#d46b08; }
+.ts-text { flex:1; min-width:0; }
+.ts-conf { font-size:11px; color:var(--text-secondary); margin-top:2px; }
+.ts-conf.low { color:var(--warning); }
+.transcript-box { border:1px solid #eef1f6; border-radius:8px; background:#fcfdff; padding:6px 14px; }
+
+/* ===== 记录卡片 ===== */
+.cr-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:16px; }
+.cr-card { background:var(--bg-card); border:1px solid #eef1f6; border-radius:var(--radius); overflow:hidden; cursor:pointer; display:flex; flex-direction:column; transition:all .22s cubic-bezier(.2,.7,.3,1); box-shadow:var(--shadow-sm); }
+.cr-card:hover { box-shadow:var(--shadow-card-hover); border-color:#cfddff; transform:translateY(-3px); }
+.cr-hd { display:flex; align-items:center; justify-content:space-between; padding:12px 16px 0; }
+.tag-model { display:inline-flex; align-items:center; gap:5px; font-size:12px; padding:3px 10px; border-radius:999px; font-weight:500; background:var(--primary-light); color:var(--primary); }
+.tag-model.clone { background:var(--clone-light); color:var(--clone); }
+.tag-model .cdot { width:6px; height:6px; border-radius:2px; }
+.cr-text { padding:10px 16px 0; font-size:13px; color:var(--text-primary); line-height:1.55; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:40px; }
+
+/* 签名元素：波形播放区（成功态） */
+.cr-audio { position:relative; margin:10px 16px 0; border-radius:10px; padding:14px 16px; display:flex; align-items:center; gap:12px; background:linear-gradient(135deg,#f5f8ff,#edf3ff); box-shadow:inset 0 0 0 1px #e3ecff; flex-shrink:0; }
+.cr-audio.clone { background:linear-gradient(135deg,#faf5ff,#f3eaff); box-shadow:inset 0 0 0 1px #e9d7ff; }
+.cr-play { position:relative; width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,#2f6bff,#5a8bff); display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(47,107,255,0.4); transition:transform .18s; flex-shrink:0; }
+.cr-card:hover .cr-play { transform:scale(1.08); }
+.cr-play::after { content:''; border-left:13px solid #fff; border-top:8px solid transparent; border-bottom:8px solid transparent; margin-left:3px; }
+.cr-play.playing::after { border:none; content:'❚❚'; color:#fff; font-size:12px; margin-left:0; }
+.cr-play.clone { background:linear-gradient(135deg,#722ed1,#9254de); box-shadow:0 4px 14px rgba(114,46,209,0.4); }
+.cr-wave { flex:1; min-width:0; display:flex; align-items:center; gap:2px; height:34px; }
+.cr-wave i { flex:1; min-width:2px; border-radius:2px; background:#c9dbff; }
+.cr-wave.playing i { animation:wv .9s ease-in-out infinite alternate; background:var(--primary); }
+.cr-audio.clone .cr-wave.playing i { background:var(--clone); }
+@keyframes wv { from { transform:scaleY(.45); } to { transform:scaleY(1); } }
+.cr-dur { position:absolute; right:12px; bottom:8px; color:#5a6b8c; font-size:11px; font-variant-numeric:tabular-nums; }
+
+/* 状态占位区（生成中 / 失败） */
+.cr-msg { margin:10px 16px 0; border-radius:10px; padding:26px 16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; flex-shrink:0; font-size:13px; }
+.cr-msg .hint { font-size:12px; color:var(--text-secondary); }
+.cr-msg-loading { background:var(--primary-light); color:var(--primary); }
+.cr-msg-failed { background:var(--danger-light); color:var(--danger); }
+.cr-msg-failed p { font-size:12px; }
+.cr-msg-failed .refund { background:#fff; border:1px solid #ffccc7; padding:2px 10px; border-radius:10px; }
+
+/* 卡片底部 */
+.cr-foot { margin-top:auto; display:flex; align-items:center; justify-content:space-between; padding:10px 16px 12px; font-size:12px; color:var(--text-secondary); border-top:1px dashed #eef1f6; }
+.cr-foot .rf-l b { color:var(--primary); font-variant-numeric:tabular-nums; font-weight:700; }
+.cr-foot .rf-r { display:flex; align-items:center; gap:10px; font-variant-numeric:tabular-nums; }
+.cr-foot .down { cursor:pointer; color:var(--primary); font-weight:500; }
+.cr-foot .down:hover { text-decoration:underline; }
+
+/* 状态 tag */
+.tag { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:999px; font-size:12px; white-space:nowrap; font-weight:500; }
+.tag::before { content:''; width:6px; height:6px; border-radius:50%; background:currentColor; }
+.tag-success { background:var(--success-light); color:#2b9c46; }
+.tag-warning { background:var(--warning-light); color:#c76a05; }
+.tag-warning::before { animation:blink 1.2s infinite; }
+.tag-danger { background:var(--danger-light); color:#d93a37; }
+@keyframes blink { 50% { opacity:.3; } }
+.gc-loading { display:flex; align-items:center; gap:5px; }
+.gc-loading i { width:6px; height:6px; border-radius:50%; background:var(--primary); animation:blink 1.2s infinite; }
+
+/* ===== 详情抽屉 ===== */
+.drawer-mask { display:none; position:fixed; inset:0; background:rgba(20,30,55,0.4); z-index:200; }
+.drawer-mask.open { display:block; }
+.drawer { position:fixed; top:0; right:0; bottom:0; width:480px; max-width:94vw; background:#fff; box-shadow:-8px 0 32px rgba(28,42,74,0.18); z-index:201; transform:translateX(100%); transition:transform .28s cubic-bezier(.2,.7,.3,1); display:flex; flex-direction:column; }
+.drawer-mask.open .drawer { transform:translateX(0); }
+.drawer-head { display:flex; align-items:center; justify-content:space-between; padding:18px 22px; border-bottom:1px solid #eef1f6; }
+.drawer-head h3 { font-size:16px; font-weight:600; }
+.dw-close { cursor:pointer; font-size:17px; color:var(--text-secondary); background:none; border:none; padding:4px; }
+.drawer-body { flex:1; overflow-y:auto; padding:20px 22px; }
+.dw-sec { margin-bottom:20px; }
+.dw-label { font-size:12px; color:var(--text-secondary); margin-bottom:6px; }
+.dw-text { font-size:13px; line-height:1.7; background:#f8fafc; border:1px solid #eef1f6; border-radius:8px; padding:12px 14px; }
+.desc-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; }
+.desc-item { font-size:13px; }
+.desc-item .k { font-size:12px; color:var(--text-secondary); margin-bottom:2px; }
+.desc-item .v { font-weight:500; }
+.desc-item .v.num { font-variant-numeric:tabular-nums; }
+.drawer-foot { padding:14px 22px; border-top:1px solid #eef1f6; display:flex; gap:10px; }
+.drawer-foot .btn { flex:1; justify-content:center; }
+
+/* 空态 */
+.empty { text-align:center; padding:80px 20px; color:var(--text-secondary); }
+.empty .eico { font-size:40px; margin-bottom:12px; }
+
+/* ===== 分页（ant-design Pagination 组件样式，同「运营后台-运营企业管理」） ===== */
+.pager { display:flex; justify-content:flex-end; padding-top:16px; }
+.pg-total { color:rgba(0,0,0,0.45); font-size:13px; font-variant-numeric:tabular-nums; margin-right:16px; white-space:nowrap; align-self:center; }
+.antPager { display:flex; align-items:center; margin:0; padding:0; list-style:none; }
+.antPager li { display:inline-flex; align-items:center; justify-content:center; margin-right:8px; }
+.antPager li:last-child { margin-right:0; }
+.antPager .ant-pagination-item {
+  min-width:32px; height:32px; padding:0 6px; border:1px solid #d9d9d9; border-radius:6px;
+  background:#fff; color:rgba(0,0,0,0.88); font-size:14px; cursor:pointer;
+  transition:border-color .2s, color .2s; user-select:none;
+}
+.antPager .ant-pagination-item a { display:block; width:100%; line-height:30px; text-align:center; text-decoration:none; color:inherit; font-family:var(--font); }
+.antPager .ant-pagination-item:not(.ant-pagination-item-active):hover { border-color:var(--primary); color:var(--primary); }
+.antPager .ant-pagination-item-active { background:var(--primary); border-color:var(--primary); }
+.antPager .ant-pagination-item-active a { color:#fff; }
+.antPager .ant-pagination-prev,
+.antPager .ant-pagination-next { width:32px; height:32px; }
+.antPager .ant-pagination-prev .ant-pagination-item-link,
+.antPager .ant-pagination-next .ant-pagination-item-link {
+  display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0;
+  border:1px solid #d9d9d9; border-radius:6px; background:#fff; color:rgba(0,0,0,0.88);
+  cursor:pointer; transition:border-color .2s, color .2s; font-family:var(--font);
+}
+.antPager .ant-pagination-prev:not(.ant-pagination-disabled):hover .ant-pagination-item-link,
+.antPager .ant-pagination-next:not(.ant-pagination-disabled):hover .ant-pagination-item-link { border-color:var(--primary); color:var(--primary); }
+.antPager .ant-pagination-prev.ant-pagination-disabled .ant-pagination-item-link,
+.antPager .ant-pagination-next.ant-pagination-disabled .ant-pagination-item-link {
+  color:rgba(0,0,0,0.25); cursor:not-allowed;
+}
+.antPager .ant-pagination-jump-prev,
+.antPager .ant-pagination-jump-next {
+  width:32px; height:32px; color:rgba(0,0,0,0.25); font-size:13px; letter-spacing:2px;
+  cursor:pointer; user-select:none; transition:color .2s;
+}
+.antPager .ant-pagination-jump-prev:hover,
+.antPager .ant-pagination-jump-next:hover { color:var(--primary); }
+.antPager .ant-pagination-options { margin-left:4px; }
+.antPager .ant-pagination-size-changer {
+  height:32px; border:1px solid #d9d9d9; border-radius:6px; background:#fff;
+  color:rgba(0,0,0,0.88); font-size:14px; font-family:var(--font);
+  padding:0 6px 0 10px; cursor:pointer; outline:none; transition:border-color .2s;
+}
+.antPager .ant-pagination-size-changer:hover,
+.antPager .ant-pagination-size-changer:focus { border-color:var(--primary); }
+
+/* Toast */
+.toast { position:fixed; top:76px; left:50%; transform:translateX(-50%); z-index:300; padding:10px 20px; border-radius:8px; background:#fff; box-shadow:var(--shadow-md); font-size:14px; display:flex; align-items:center; gap:8px; animation:pop .2s ease; }
+@keyframes pop { from { transform:translateX(-50%) scale(.95); opacity:0; } to { transform:translateX(-50%) scale(1); opacity:1; } }
+.toast::before { content:'✓'; color:var(--success); font-weight:700; }
+.toast.toast-info::before { content:'ℹ'; color:var(--primary); }
+.toast.toast-error::before { content:'✕'; color:var(--danger); }
+
+@media (max-width: 900px) {
+  .sidebar { display:none; }
+  .topbar { left:0; }
+  .main { margin-left:0; }
+  .drawer { width:100%; max-width:100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- 侧边栏 -->
+<aside class="sidebar" id="sidebar-root"></aside>
+
+<!-- 顶栏 -->
+<header class="topbar" id="topbar-root"></header>
+
+<!-- 主内容 -->
+<main class="main">
+  <div class="cap-mobile"><div class="cap-seg" id="capSegMobile"></div></div>
+  <div class="page-head">
+    <div>
+      <h1>语音生成记录</h1>
+      <div class="sub" id="pageSub"></div>
+    </div>
+    <button class="btn btn-primary" id="newBtn" onclick="goNew()">＋ 新建语音生成</button>
+  </div>
+
+  <!-- 筛选条 -->
+  <div class="filter-bar">
+    <div class="chip-group" id="statusChips">
+      <span class="gk">状态</span>
+      <button class="fchip sel" data-v="all" onclick="pickFilter(this,'status')">全部</button>
+      <button class="fchip" data-v="running" onclick="pickFilter(this,'status')">生成中</button>
+      <button class="fchip" data-v="done" onclick="pickFilter(this,'status')">已完成</button>
+      <button class="fchip" data-v="failed" onclick="pickFilter(this,'status')">失败</button>
+    </div>
+    <div class="chip-group" id="vendorChips">
+      <span class="gk">模型</span>
+      <button class="fchip sel" data-v="all" onclick="pickFilter(this,'vendor')">全部</button>
+      <button class="fchip" data-v="volc" onclick="pickFilter(this,'vendor')">火山引擎</button>
+      <button class="fchip" data-v="ali" onclick="pickFilter(this,'vendor')">阿里云</button>
+      <button class="fchip" data-v="tencent" onclick="pickFilter(this,'vendor')">腾讯云</button>
+      <button class="fchip v-clone" data-v="clone" onclick="pickFilter(this,'vendor')">克隆音色</button>
+    </div>
+    <div class="chip-group" id="langChips" style="display:none">
+      <span class="gk">识别语种</span>
+      <button class="fchip sel" data-v="all" onclick="pickFilter(this,'lang')">全部</button>
+      <button class="fchip" data-v="中文普通话" onclick="pickFilter(this,'lang')">中文普通话</button>
+      <button class="fchip" data-v="英语" onclick="pickFilter(this,'lang')">英语</button>
+      <button class="fchip" data-v="粤语" onclick="pickFilter(this,'lang')">粤语</button>
+    </div>
+    <div class="search-box">
+      🔍 <input id="kwInput" placeholder="搜索合成文本…" oninput="onKw()">
+    </div>
+    <span class="filter-tip">共 <b id="totalCnt">0</b> 条记录</span>
+  </div>
+
+  <!-- 卡片网格 -->
+  <div class="cr-grid" id="cardGrid"></div>
+  <!-- 分页（ant-design Pagination 组件，同「运营后台-运营企业管理」） -->
+  <div class="pager" id="recPager">
+    <span class="pg-total" id="paginationTotal"></span>
+    <ul class="antPager" id="recAntPager"></ul>
+  </div>
+</main>
+
+<!-- 详情抽屉 -->
+<div class="drawer-mask" id="drawerMask" onclick="if(event.target===this)closeDrawer()">
+  <div class="drawer">
+    <div class="drawer-head">
+      <h3>生成详情</h3>
+      <button class="dw-close" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-foot" id="drawerFoot"></div>
+  </div>
+</div>
+
+<script>
+/* ===== 基础 ===== */
+function showToast(msg, type='success') {
+  const t = document.createElement('div');
+  t.className = 'toast' + (type!=='success' ? ' toast-'+type : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2600);
+}
+function navTip(name){ showToast('原型演示：跳转「'+name+'」页面','info'); }
+
+/* ===== 数据 ===== */
+const VENDORS = { volc:{name:'火山引擎',color:'var(--volc)'}, ali:{name:'阿里云',color:'var(--ali)'}, tencent:{name:'腾讯云',color:'var(--tencent)'} };
+const TIER_NAME = { standard:'标准音色', natural:'超自然音色', clone:'克隆音色' };
+const DATA = [
+  { id:1, time:'2026-09-08 14:32', status:'done', voice:'豆包·心悦', vendor:'volc', tier:'natural', clone:false,
+    text:'各位同事下午好，三季度经营分析会将于本周五下午两点在 3 号会议室召开，请各部门负责人准时参加并准备汇报材料。',
+    chars:58, dur:21, fmt:'MP3', speed:'1.0x', emotion:'中性', cost:4, by:'周雨桐' },
+  { id:2, time:'2026-09-08 11:05', status:'done', voice:'品牌官音色·李总', vendor:'volc', tier:'clone', clone:true,
+    text:'热烈祝贺我司智慧园区项目顺利交付！感谢每一位伙伴的辛勤付出，让我们继续携手，共创数字化未来。',
+    chars:47, dur:18, fmt:'WAV', speed:'1.0x', emotion:'喜悦', cost:4, by:'李经理' },
+  { id:3, time:'2026-09-07 17:40', status:'failed', voice:'知薇', vendor:'ali', tier:'standard', clone:false,
+    text:'本段文本包含云厂商内容安全拦截的违规表述，合成请求被上游拒绝。',
+    chars:32, dur:0, fmt:'MP3', speed:'1.0x', emotion:'中性', cost:2, by:'周雨桐', failReason:'上游内容安全拦截：文本含违规表述' },
+  { id:4, time:'2026-09-07 15:12', status:'done', voice:'晓逸', vendor:'tencent', tier:'standard', clone:false,
+    text:'尊敬的业主朋友：您好！您本月物业费账单已生成，可登录物业服务平台或前往服务中心查询缴纳，感谢您的支持与配合。',
+    chars:52, dur:20, fmt:'MP3', speed:'0.9x', emotion:'温暖', cost:2, by:'王工' },
+  { id:5, time:'2026-09-06 10:58', status:'done', voice:'客服音色·小周', vendor:'ali', tier:'clone', clone:true,
+    text:'您好，欢迎致电蔚蓝云创客户服务中心。人工服务请按 1，业务咨询请按 2，故障报修请按 3。',
+    chars:44, dur:17, fmt:'WAV', speed:'1.0x', emotion:'中性', cost:4, by:'李经理' },
+  { id:6, time:'2026-09-05 16:22', status:'done', voice:'超自然·婉清', vendor:'tencent', tier:'natural', clone:false,
+    text:'夜幕降临，城市的灯火次第亮起。这条推文配音用于官方公众号「晚安城市」栏目的每周更新，陪伴每一位夜归人。',
+    chars:49, dur:22, fmt:'MP3', speed:'0.8x', emotion:'温暖', cost:4, by:'陈默' },
+  { id:7, time:'2026-09-05 09:14', status:'running', voice:'擎苍', vendor:'volc', tier:'standard', clone:false,
+    text:'正在为企业宣传片第三部分「未来展望」生成旁白配音，全文约 320 字，预计一分钟内完成。',
+    chars:320, dur:0, fmt:'MP3', speed:'1.0x', emotion:'严肃', cost:7, by:'周雨桐' },
+  { id:8, time:'2026-09-04 18:03', status:'failed', voice:'灿灿', vendor:'volc', tier:'standard', clone:false,
+    text:'火山引擎接口超时未返回结果，平台核实上游未产生实际合成。',
+    chars:25, dur:0, fmt:'MP3', speed:'1.2x', emotion:'中性', cost:1, by:'王工', failReason:'上游接口超时，核实未产生合成' },
+];
+
+/* ===== 语音转文字记录（与 18 页识别记录同源，计费 180 积分/小时） ===== */
+const ASR_DATA = [
+  { id:'A20260908-0142', time:'2026-09-08 16:20', status:'done', name:'产品需求评审会录音.mp3', dur:1832, size:28.4, lang:'中文普通话', spk:3, cost:92, conf:96.4, by:'周雨桐',
+    segments:[
+      { t:'00:00', spk:0, text:'好，人到齐了，我们开始今天的需求评审。先请产品同学过一下这一版的功能范围。', conf:97 },
+      { t:'00:12', spk:1, text:'这一版主要两块：语音合成和语音转文字。语音合成这边新增了多云音色比价，同一个档位可以按单价挑云厂商。', conf:95 },
+      { t:'00:38', spk:0, text:'嗯，比价这个点挺好，客户之前一直问为什么不同音色价格差这么多。转文字那边呢？', conf:98 },
+      { t:'00:52', spk:1, text:'转文字支持上传音频文件和直接录音，输出带时间戳，还能区分说话人，最多十个人。', conf:93 },
+      { t:'01:14', spk:2, text:'技术上没问题，我们用的是已备案的国产模型，音频只在对象存储里放七天，不做训练。', conf:96 },
+      { t:'01:30', spk:0, text:'行，那就按这个范围排期，下周出交互稿。散会。', conf:99 },
+    ] },
+  { id:'A20260907-0118', time:'2026-09-07 10:05', status:'done', name:'客户访谈-智慧园区.m4a', dur:1465, size:6.2, lang:'中文普通话', spk:2, cost:74, conf:94.1, by:'李经理',
+    segments:[
+      { t:'00:00', spk:0, text:'王总您好，今天主要想了解一下园区现在的数字化系统用得怎么样。', conf:96 },
+      { t:'00:09', spk:1, text:'整体还行，就是几套系统之间数据没打通，每个月报表还得人工导一遍。', conf:92 },
+      { t:'00:24', spk:0, text:'如果有一个统一平台把这些能力整合起来，您最看重哪一块？', conf:97 },
+      { t:'00:33', spk:1, text:'第一是数据不出境、合规；第二是能不能按部门算清楚用量，方便我们内部结算。', conf:95 },
+    ] },
+  { id:'A20260906-0093', time:'2026-09-06 19:12', status:'failed', name:'展会现场采访.m4a', dur:0, size:42.8, lang:'中文普通话', spk:0, cost:215, by:'王工',
+    failReason:'音频质量不合格：现场噪声过高，有效语音占比不足 20%', segments:[] },
+  { id:'A20260905-0077', time:'2026-09-05 11:30', status:'running', name:'周例会录音-0905.mp3', dur:2640, size:40.3, lang:'中文普通话', spk:0, cost:132, by:'陈默', progress:62, segments:[] },
+  { id:'A20260904-0061', time:'2026-09-04 15:48', status:'done', name:'英文客户电话会议.mp3', dur:905, size:12.1, lang:'英语', spk:2, cost:46, conf:93.2, by:'王工',
+    segments:[
+      { t:'00:00', spk:0, text:'Thanks for joining. Today we would like to walk you through the pricing model of the voice services.', conf:95 },
+      { t:'00:15', spk:1, text:'Sure. Could you clarify how failed tasks are billed, and whether credits are refunded automatically?', conf:92 },
+      { t:'00:34', spk:0, text:'Failed tasks are fully refunded to your enterprise credit pool, no manual request is needed.', conf:93 },
+    ] },
+  { id:'A20260903-0044', time:'2026-09-03 09:26', status:'done', name:'粤语客服质检录音.wav', dur:612, size:9.8, lang:'粤语', spk:2, cost:31, conf:91.5, by:'周雨桐',
+    segments:[
+      { t:'00:00', spk:0, text:'你好，呢度系蔚蓝云创客户服务中心，请问有咩可以帮到你？', conf:92 },
+      { t:'00:08', spk:1, text:'我想查一下今个月嘅账单，点解多咗两百几蚊嘅？', conf:90 },
+    ] },
+  { id:'A20260902-0029', time:'2026-09-02 14:05', status:'done', name:'培训课程-数据安全.mp4', dur:3510, size:96.7, lang:'中文普通话', spk:1, cost:176, conf:97.2, by:'陈默',
+    segments:[
+      { t:'00:00', spk:0, text:'各位同事好，今天的培训主题是企业数据安全与合规，分为三个部分。', conf:98 },
+      { t:'00:21', spk:0, text:'第一部分是数据分级分类，第二部分是传输与存储加密，第三部分是应急响应流程。', conf:97 },
+      { t:'00:47', spk:0, text:'我们先从数据分级说起：公开、内部、敏感、机密四个等级。', conf:96 },
+    ] },
+];
+function fmtDur(sec){
+  sec = Math.round(sec);
+  const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+  const p = n => String(n).padStart(2,'0');
+  return h ? h+':'+p(m)+':'+p(s) : m+':'+p(s);
+}
+function fmtSize(mb){ return mb >= 1 ? mb.toFixed(1)+' MB' : Math.round(mb*1024)+' KB'; }
+
+let PAGE_SIZE = 6;
+let page = 1;
+let playingId = null;
+let cap = 'tts';
+const filter = { status:'all', vendor:'all', lang:'all', kw:'' };
+
+/* ===== 能力切换 ===== */
+const CAP_SEG_HTML = `
+  <button data-cap="tts" onclick="switchCap('tts')"><span class="cs-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4.5v15"/><path d="M16 7v10"/><path d="M20 10v4"/></svg></span>语音合成</button>
+  <button data-cap="asr" onclick="switchCap('asr')"><span class="cs-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9v6"/><path d="M6.5 6.5v11"/><path d="M9.5 9v6"/><path d="M13.5 5.5v13"/><path d="M17 12h4"/><path d="M17 16h4"/></svg></span>语音转文字</button>`;
+function mountCap(){
+  const top = document.getElementById('topbar-root');
+  if(top && !document.getElementById('topbar-cap-slot')){
+    const slot = document.createElement('div');
+    slot.className = 'cap-slot';
+    slot.id = 'topbar-cap-slot';
+    slot.innerHTML = '<div class="cap-seg">'+CAP_SEG_HTML+'</div>';
+    top.appendChild(slot);
+  }
+  document.getElementById('capSegMobile').innerHTML = CAP_SEG_HTML;
+  syncCapUI();
+}
+function syncCapUI(){
+  document.querySelectorAll('.cap-seg button').forEach(b=>b.classList.toggle('sel', b.dataset.cap===cap));
+  const isTts = cap==='tts';
+  document.getElementById('vendorChips').style.display = isTts ? '' : 'none';
+  document.getElementById('langChips').style.display = isTts ? 'none' : '';
+  document.getElementById('kwInput').placeholder = isTts ? '搜索合成文本…' : '搜索文件名…';
+  document.getElementById('pageSub').textContent = isTts
+    ? '按任务查看历史语音生成：生成参数、结果音频、下载与重新生成 · 长期保留，不设容量上限'
+    : '按任务查看历史语音转文字：识别结果、时间戳与说话人、文本下载与重新识别 · 音频文件 7 天后自动清理，识别文字长期保留';
+  document.getElementById('newBtn').textContent = isTts ? '＋ 新建语音生成' : '＋ 新建语音转文字';
+}
+function switchCap(c){
+  cap = c; page = 1;
+  filter.status = 'all'; filter.vendor = 'all'; filter.lang = 'all'; filter.kw = '';
+  document.getElementById('kwInput').value = '';
+  document.querySelectorAll('.filter-bar .chip-group').forEach(g=>{
+    g.querySelectorAll('.fchip').forEach((c,i)=>c.classList.toggle('sel', i===0));
+  });
+  syncCapUI();
+  render();
+}
+function goNew(){
+  location.href = '18AI语音生成-prototype.html' + (cap==='asr' ? '?cap=asr' : '');
+}
+
+function pickFilter(el, key){
+  filter[key] = el.dataset.v;
+  el.parentElement.querySelectorAll('.fchip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  page = 1;
+  render();
+}
+let kwTimer = null;
+function onKw(){
+  clearTimeout(kwTimer);
+  kwTimer = setTimeout(()=>{ filter.kw = document.getElementById('kwInput').value.trim(); page = 1; render(); }, 250);
+}
+
+function waveBars(seed){
+  let html = '';
+  for(let i=0;i<38;i++){
+    const h = 16 + Math.abs(Math.sin(i*0.7+seed))*0.7*30 + (i%5)*2;
+    html += `<i style="height:${Math.min(34,h)}px;animation-delay:${(i*0.04).toFixed(2)}s"></i>`;
+  }
+  return html;
+}
+
+function filteredList(){
+  if(cap==='asr'){
+    return ASR_DATA.filter(r =>
+      (filter.status==='all' || r.status===filter.status) &&
+      (filter.lang==='all' || r.lang===filter.lang) &&
+      (!filter.kw || r.name.includes(filter.kw))
+    );
+  }
+  return DATA.filter(r =>
+    (filter.status==='all' || r.status===filter.status) &&
+    (filter.vendor==='all' || (filter.vendor==='clone' ? r.clone : r.vendor===filter.vendor)) &&
+    (!filter.kw || r.text.includes(filter.kw) || r.voice.includes(filter.kw))
+  );
+}
+
+function statusTagHtml(s, runningText){
+  return s==='done' ? '<span class="tag tag-success">已完成</span>'
+    : s==='running' ? '<span class="tag tag-warning"><span class="gc-loading"><i></i><i></i><i></i></span>'+runningText+'</span>'
+    : '<span class="tag tag-danger">失败</span>';
+}
+
+function ttsCard(r){
+  let body = '';
+  if(r.status==='done'){
+    body = `<div class="cr-audio ${r.clone?'clone':''}">
+      <div class="cr-play ${r.clone?'clone':''} ${playingId===r.id?'playing':''}" onclick="event.stopPropagation();togglePlay(${r.id})"></div>
+      <div class="cr-wave ${playingId===r.id?'playing':''}">${waveBars(r.id)}</div>
+      <span class="cr-dur">${r.dur}s · ${r.fmt}</span>
+    </div>`;
+  } else if(r.status==='running'){
+    body = `<div class="cr-msg cr-msg-loading"><b>语音合成中…</b><span class="hint">已预扣 ${r.cost} 积分 · 完成后站内信通知</span></div>`;
+  } else {
+    body = `<div class="cr-msg cr-msg-failed"><b>✕ 合成失败</b><p>${r.failReason}</p><span class="refund">预扣 ${r.cost} 积分已全额退还</span></div>`;
+  }
+  return `<div class="cr-card" onclick="openDetail(${r.id})">
+    <div class="cr-hd">
+      <span class="tag-model ${r.clone?'clone':''}"><span class="cdot" style="background:${r.clone?'var(--clone)':VENDORS[r.vendor].color}"></span>${r.voice}</span>
+      ${statusTagHtml(r.status,'生成中')}
+    </div>
+    <div class="cr-text">${r.text}</div>
+    ${body}
+    <div class="cr-foot">
+      <span class="rf-l">消耗 <b>${r.cost}</b> 积分 · ${r.chars} 字符</span>
+      <span class="rf-r">
+        <span>${r.time}</span>
+        ${r.status==='done' ? `<span class="down" onclick="event.stopPropagation();showToast('已开始下载 ${r.fmt} 音频')">下载</span>` : ''}
+      </span>
+    </div>
+  </div>`;
+}
+
+function asrCard(r){
+  let body = '';
+  if(r.status==='done'){
+    const confCls = r.conf >= 95 ? 'ok' : 'warn';
+    const snip = r.segments.map(s=>s.text).join('');
+    body = `<div class="asr-stats">
+        <div class="as"><div class="k">音频时长</div><div class="v">${fmtDur(r.dur)}</div></div>
+        <div class="as"><div class="k">说话人</div><div class="v">${r.spk} 人</div></div>
+        <div class="as"><div class="k">平均置信度</div><div class="v ${confCls}">${r.conf}%</div></div>
+      </div>
+      <div class="asr-snip">${snip}</div>`;
+  } else if(r.status==='running'){
+    body = `<div class="cr-msg cr-msg-loading"><b>识别中… ${r.progress}%</b><div class="cr-bar"><i style="width:${r.progress}%"></i></div><span class="hint">已预扣 ${r.cost} 积分 · 完成后站内信通知</span></div>`;
+  } else {
+    body = `<div class="cr-msg cr-msg-failed"><b>✕ 识别失败</b><p>${r.failReason}</p><span class="refund">预扣 ${r.cost} 积分已全额退还</span></div>`;
+  }
+  return `<div class="cr-card" onclick="openAsrDetail('${r.id}')">
+    <div class="cr-hd">
+      <span class="tag-model"><span class="cdot" style="background:var(--primary)"></span>${r.lang}</span>
+      ${statusTagHtml(r.status,'识别中')}
+    </div>
+    <div class="cr-name" title="${r.name}">${r.name}</div>
+    ${body}
+    <div class="cr-foot">
+      <span class="rf-l">消耗 <b>${r.cost}</b> 积分 · ${fmtSize(r.size)}</span>
+      <span class="rf-r">
+        <span>${r.time}</span>
+        ${r.status==='done' ? `<span class="down" onclick="event.stopPropagation();showToast('已开始下载 ${r.name.replace(/\.[^.]+$/,'')}.txt')">下载文本</span>` : ''}
+      </span>
+    </div>
+  </div>`;
+}
+
+function render(){
+  let list = filteredList();
+  document.getElementById('totalCnt').textContent = list.length;
+  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  if(page > pages) page = pages;
+  const pageList = list.slice((page-1)*PAGE_SIZE, page*PAGE_SIZE);
+
+  const grid = document.getElementById('cardGrid');
+  if(!pageList.length){
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="eico">${cap==='asr'?'📝':'🔊'}</div>${cap==='asr'?'没有符合条件的语音转文字记录':'没有符合条件的语音记录'}</div>`;
+  } else {
+    grid.innerHTML = pageList.map(r=> cap==='asr' ? asrCard(r) : ttsCard(r)).join('');
+  }
+
+  renderPagination(pages, list.length);
+}
+
+/* ===== 分页（ant-design Pagination 组件，同「运营后台-运营企业管理」） ===== */
+const PAGE_SIZE_OPTIONS = [6, 12, 24, 48];
+const PAGER_ARROW_L = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 1.5 3 6l4.5 4.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PAGER_ARROW_R = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 1.5 9 6l-4.5 4.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* 生成页码序列：保留首末 2 页与当前页前后 1 页，中间用省略跳转填充 */
+function pagerSeq(cur, pages){
+  if(pages <= 7) return Array.from({length: pages}, (_, i)=>({ t:'n', v:i+1 }));
+  const keep = new Set([1, 2, pages-1, pages, cur-1, cur, cur+1]);
+  const nums = [];
+  for(let i=1; i<=pages; i++){ if(keep.has(i)) nums.push(i); }
+  const out = [];
+  let last = 0;
+  nums.forEach(n=>{
+    if(n - last > 1){
+      if(n - last === 2) out.push({ t:'n', v:n-1 });
+      else out.push({ t:'j', dir: n <= cur ? -5 : 5 });
+    }
+    out.push({ t:'n', v:n });
+    last = n;
+  });
+  return out;
+}
+function renderPagination(totalPages, total){
+  document.getElementById('paginationTotal').textContent = total === 0
+    ? '共 0 条'
+    : '第 '+((page-1)*PAGE_SIZE+1)+'–'+Math.min(page*PAGE_SIZE, total)+' 条，共 '+total+' 条';
+  const prevDisabled = page <= 1, nextDisabled = page >= totalPages;
+  let h = '';
+  h += '<li title="上一页" class="ant-pagination-prev'+(prevDisabled?' ant-pagination-disabled':'')+'" data-nav="prev">'
+     + '<button class="ant-pagination-item-link" type="button" tabindex="-1"'+(prevDisabled?' disabled':'')+'>'+PAGER_ARROW_L+'</button></li>';
+  pagerSeq(page, totalPages).forEach(it=>{
+    if(it.t === 'n'){
+      const active = it.v === page ? ' ant-pagination-item-active' : '';
+      h += '<li title="'+it.v+'" class="ant-pagination-item'+active+'" data-pg="'+it.v+'"><a rel="nofollow">'+it.v+'</a></li>';
+    } else {
+      const isPrev = it.dir < 0;
+      h += '<li title="'+(isPrev?'向前 5 页':'向后 5 页')+'" class="'+(isPrev?'ant-pagination-jump-prev':'ant-pagination-jump-next')+'" data-jump="'+it.dir+'"><span class="ant-pagination-item-ellipsis">•••</span></li>';
+    }
+  });
+  h += '<li title="下一页" class="ant-pagination-next'+(nextDisabled?' ant-pagination-disabled':'')+'" data-nav="next">'
+     + '<button class="ant-pagination-item-link" type="button" tabindex="-1"'+(nextDisabled?' disabled':'')+'>'+PAGER_ARROW_R+'</button></li>';
+  const sizeOptions = PAGE_SIZE_OPTIONS.map(s=>'<option value="'+s+'"'+(s===PAGE_SIZE?' selected':'')+'>'+s+' 条/页</option>').join('');
+  h += '<li class="ant-pagination-options"><select class="ant-pagination-size-changer" id="recPgSizeSel" aria-label="每页条数">'+sizeOptions+'</select></li>';
+  document.getElementById('recAntPager').innerHTML = h;
+}
+function gotoPage(p){
+  const totalPages = Math.max(1, Math.ceil(filteredList().length/PAGE_SIZE));
+  if(p<1 || p>totalPages) return;
+  page = p;
+  render();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+document.getElementById('recPager').addEventListener('click', function(e){
+  const li = e.target.closest('#recAntPager li');
+  if(!li) return;
+  const totalPages = Math.max(1, Math.ceil(filteredList().length/PAGE_SIZE));
+  if(li.dataset.pg){ gotoPage(+li.dataset.pg); return; }
+  if(li.dataset.jump){ gotoPage(Math.min(totalPages, Math.max(1, page + (+li.dataset.jump)))); return; }
+  if(li.dataset.nav === 'prev' && page > 1){ gotoPage(page-1); }
+  if(li.dataset.nav === 'next' && page < totalPages){ gotoPage(page+1); }
+});
+document.getElementById('recPager').addEventListener('change', function(e){
+  if(e.target && e.target.id === 'recPgSizeSel'){
+    PAGE_SIZE = +e.target.value;
+    page = 1;
+    render();
+  }
+});
+
+function togglePlay(id){
+  playingId = playingId===id ? null : id;
+  render();
+  if(playingId){
+    const r = DATA.find(x=>x.id===id);
+    setTimeout(()=>{ if(playingId===id){ playingId=null; render(); } }, Math.min(5000,(r.dur||4)*1000));
+  }
+}
+
+/* ===== 详情抽屉 ===== */
+function openDetail(id){
+  const r = DATA.find(x=>x.id===id);
+  const statusText = r.status==='done'?'已完成':r.status==='running'?'生成中':'失败';
+  document.getElementById('drawerBody').innerHTML = `
+    <div class="dw-sec">
+      <div class="dw-label">合成文本（${r.chars} 字符）</div>
+      <div class="dw-text">${r.text}</div>
+    </div>
+    <div class="dw-sec">
+      <div class="dw-label">生成参数</div>
+      <div class="desc-grid">
+        <div class="desc-item"><div class="k">音色</div><div class="v">${r.voice}${r.clone?' <span style="color:var(--clone)">（克隆）</span>':''}</div></div>
+        <div class="desc-item"><div class="k">模型 / 档位</div><div class="v">${VENDORS[r.vendor].name} · ${TIER_NAME[r.tier]}</div></div>
+        <div class="desc-item"><div class="k">语速 / 情感</div><div class="v">${r.speed} · ${r.emotion}</div></div>
+        <div class="desc-item"><div class="k">输出格式 / 时长</div><div class="v">${r.fmt}${r.dur?' · '+r.dur+'s':''}</div></div>
+        <div class="desc-item"><div class="k">操作人</div><div class="v">${r.by}</div></div>
+        <div class="desc-item"><div class="k">提交时间</div><div class="v num">${r.time}</div></div>
+        <div class="desc-item"><div class="k">状态</div><div class="v">${statusText}</div></div>
+        <div class="desc-item"><div class="k">消耗积分</div><div class="v num" style="color:var(--primary)">${r.status==='failed'? r.cost+'（已退还）' : r.cost}</div></div>
+      </div>
+    </div>
+    ${r.status==='failed' ? `<div class="dw-sec"><div class="dw-label">失败原因</div><div class="dw-text" style="background:var(--danger-light);border-color:#ffccc7;color:var(--danger)">${r.failReason}</div></div>` : ''}
+    <div class="dw-sec" style="font-size:12px;color:var(--text-secondary);line-height:1.7">
+      计费说明：按合成字符数 × 音色档位单价实扣（提交时字符数确定，预扣=实扣）；任务失败预扣积分全额退还企业总积分池。
+    </div>`;
+  document.getElementById('drawerFoot').innerHTML = `
+    ${r.status==='done' ? `<button class="btn btn-outline" onclick="showToast('已开始下载 ${r.fmt} 音频')">⬇ 下载 ${r.fmt}</button>` : ''}
+    <button class="btn ${r.status==='done'?'btn-primary':'btn-primary'}" onclick="regen(${r.id})">↻ 同参数重新生成</button>`;
+  document.getElementById('drawerMask').classList.add('open');
+}
+function openAsrDetail(id){
+  const r = ASR_DATA.find(x=>x.id===id);
+  const statusText = r.status==='done'?'已完成':r.status==='running'?'识别中':'失败';
+  const baseName = r.name.replace(/\.[^.]+$/,'');
+  let resultSec = '';
+  if(r.status==='done'){
+    resultSec = `<div class="dw-sec">
+      <div class="dw-label">识别结果（${r.segments.length} 段）</div>
+      <div class="transcript-box">
+        ${r.segments.map(s=>`
+          <div class="ts-row">
+            <span class="ts-time">${s.t}</span>
+            <span class="ts-spk spk-${s.spk%4}">说话人 ${s.spk+1}</span>
+            <div class="ts-text">
+              <div>${s.text}</div>
+              <div class="ts-conf ${s.conf<95?'low':''}">置信度 ${s.conf}%${s.conf<95?' · 建议人工复核':''}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  } else if(r.status==='failed'){
+    resultSec = `<div class="dw-sec"><div class="dw-label">失败原因</div><div class="dw-text" style="background:var(--danger-light);border-color:#ffccc7;color:var(--danger)">${r.failReason}</div></div>`;
+  } else {
+    resultSec = `<div class="dw-sec"><div class="dw-label">识别进度</div><div class="dw-text"><div class="cr-bar" style="max-width:none"><i style="width:${r.progress}%"></i></div><div style="margin-top:8px;color:var(--text-secondary);font-size:12px">已完成 ${r.progress}% · 预计数分钟内完成，完成后站内信通知</div></div></div>`;
+  }
+  document.getElementById('drawerBody').innerHTML = `
+    <div class="dw-sec">
+      <div class="dw-label">音频文件</div>
+      <div class="dw-text" style="font-weight:600">${r.name}</div>
+    </div>
+    <div class="dw-sec">
+      <div class="dw-label">识别参数</div>
+      <div class="desc-grid">
+        <div class="desc-item"><div class="k">识别语种</div><div class="v">${r.lang}</div></div>
+        <div class="desc-item"><div class="k">文件大小 / 时长</div><div class="v num">${fmtSize(r.size)}${r.dur?' · '+fmtDur(r.dur):''}</div></div>
+        <div class="desc-item"><div class="k">说话人数</div><div class="v">${r.status==='done' ? r.spk+' 人' : '—'}</div></div>
+        <div class="desc-item"><div class="k">平均置信度</div><div class="v num">${r.status==='done' ? r.conf+'%' : '—'}</div></div>
+        <div class="desc-item"><div class="k">操作人</div><div class="v">${r.by}</div></div>
+        <div class="desc-item"><div class="k">提交时间</div><div class="v num">${r.time}</div></div>
+        <div class="desc-item"><div class="k">状态</div><div class="v">${statusText}</div></div>
+        <div class="desc-item"><div class="k">消耗积分</div><div class="v num" style="color:var(--primary)">${r.status==='failed'? r.cost+'（已退还）' : r.cost}</div></div>
+      </div>
+    </div>
+    ${resultSec}
+    <div class="dw-sec" style="font-size:12px;color:var(--text-secondary);line-height:1.7">
+      计费说明：按音频时长 × 180 积分/小时实扣；任务失败预扣积分全额退还企业总积分池。音频文件 7 天后自动清理，不用于模型训练。
+    </div>`;
+  document.getElementById('drawerFoot').innerHTML = `
+    ${r.status==='done' ? `<button class="btn btn-outline" onclick="copyAsr('${r.id}')">复制全文</button>
+    <button class="btn btn-outline" onclick="showToast('已开始下载 ${baseName}.txt')">⬇ 下载 .txt</button>` : ''}
+    ${r.status!=='running' ? `<button class="btn btn-primary" onclick="regen('${r.id}')">↻ 重新识别</button>` : ''}`;
+  document.getElementById('drawerMask').classList.add('open');
+}
+function copyAsr(id){
+  const r = ASR_DATA.find(x=>x.id===id);
+  const text = r.segments.map(s=>s.text).join('');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>showToast('识别文本已复制到剪贴板'), ()=>showToast('识别文本已复制到剪贴板（演示）'));
+  } else { showToast('识别文本已复制到剪贴板（演示）'); }
+}
+function closeDrawer(){ document.getElementById('drawerMask').classList.remove('open'); }
+function regen(){
+  closeDrawer();
+  goNew();
+}
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeDrawer(); });
+
+if(new URLSearchParams(location.search).get('cap') === 'asr'){ cap = 'asr'; }
+syncCapUI();
+render();
+</script>
+<script src="topbar.js"></script>
+<script>renderTopbar('voice-record'); mountCap();</script>
+<script src="sidebar.js"></script>
+<script>renderSidebar('voice-record');</script>
+</body>
+</html>

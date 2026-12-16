@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">AI 文本生成</title>
+  <desc id="desc">青绿色渐变圆角文本图标，包含文档、文字行和生成星光</desc>
+  <defs>
+    <linearGradient id="textTile" x1="8" y1="5" x2="59" y2="59" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9BE9D8"/>
+      <stop offset="0.48" stop-color="#52CDB5"/>
+      <stop offset="1" stop-color="#21A892"/>
+    </linearGradient>
+    <linearGradient id="textShine" x1="14" y1="8" x2="49" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="0.58" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="textGlow" x="-30%" y="-30%" width="160%" height="180%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.2" flood-color="#32B8A2" flood-opacity="0.25"/>
+    </filter>
+    <clipPath id="textClip"><rect x="4" y="3" width="56" height="56" rx="10"/></clipPath>
+  </defs>
+  <g filter="url(#textGlow)">
+    <rect x="4" y="3" width="56" height="56" rx="10" fill="url(#textTile)"/>
+    <g clip-path="url(#textClip)">
+      <rect x="4" y="3" width="56" height="56" rx="10" fill="url(#textShine)"/>
+      <path d="M18 13h20l9 9v27a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V17a4 4 0 0 1 4-4Z" fill="#E7FFF9" fill-opacity="0.9"/>
+      <path d="M38 13v9h9" fill="#B8F3E6" fill-opacity="0.9"/>
+      <path d="M21 29h18M21 35h18M21 41h12" stroke="#35B79F" stroke-width="2.4" stroke-linecap="round" stroke-opacity="0.68"/>
+      <path d="M46 35v7M42.5 38.5h7" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.92"/>
+    </g>
+    <rect x="4.5" y="3.5" width="55" height="55" rx="9.5" stroke="#FFFFFF" stroke-opacity="0.28"/>
+  </g>
+</svg>

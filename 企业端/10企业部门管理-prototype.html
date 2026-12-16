@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业工作台 · 部门管理</title>
+<link rel="stylesheet" href="nav.css">
+<style>
+:root {
+  --primary: #1677ff;
+  --primary-hover: #4096ff;
+  --primary-light: #e6f4ff;
+  --success: #52c41a;
+  --success-light: #f6ffed;
+  --warning: #faad14;
+  --warning-light: #fff7e6;
+  --danger: #ff4d4f;
+  --danger-light: #fff1f0;
+  --purple: #722ed1;
+  --purple-light: #f9f0ff;
+  --bg-base: #f5f7fa;
+  --bg-card: #ffffff;
+  --text-primary: rgba(0,0,0,0.88);
+  --text-secondary: rgba(0,0,0,0.45);
+  --border: #e8e8e8;
+  --radius: 8px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.06),0 1px 3px rgba(0,0,0,0.1);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --font: -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --sidebar-width: 232px;
+  --header-height: 56px;
+  --d1:#1677ff; --d2:#13c2c2; --d3:#fa8c16; --d4:#722ed1; --d5:#52c41a;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:var(--font); background:var(--bg-base); color:var(--text-primary); font-size:14px; }
+
+/* ===== 主区 ===== */
+.main { margin-left:var(--sidebar-width); padding:calc(var(--header-height) + 20px) 24px 32px; }
+.page-head { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:12px; }
+.page-head h1 { font-size:20px; font-weight:600; }
+.page-head .sub { font-size:13px; color:var(--text-secondary); margin-top:2px; }
+.page-head-ops { display:flex; align-items:center; gap:10px; }
+.btn { display:inline-flex; align-items:center; gap:6px; padding:8px 18px; border-radius:6px; font-size:14px; cursor:pointer; border:1px solid transparent; transition:all .2s; font-family:var(--font); background:#fff; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-hover); }
+.btn-outline { border-color:var(--border); color:var(--text-primary); }
+.btn-outline:hover { color:var(--primary); border-color:var(--primary); }
+.btn-danger-outline { border-color:var(--border); color:var(--danger); }
+.btn-danger-outline:hover { border-color:var(--danger); background:var(--danger-light); }
+.btn-sm { padding:5px 12px; font-size:13px; }
+.btn:disabled { opacity:.45; cursor:not-allowed; }
+
+/* ===== 左树右详情分栏布局 ===== */
+.dept-layout { display:grid; grid-template-columns:330px 1fr; gap:16px; align-items:start; }
+
+/* 左侧部门树面板 */
+.tree-panel { background:var(--bg-card); border-radius:var(--radius); box-shadow:var(--shadow-sm); display:flex; flex-direction:column; max-height:calc(100vh - 160px); min-height:540px; }
+.tree-head { padding:14px 16px 12px; border-bottom:1px solid var(--border); }
+.tree-head-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.tree-head-top h3 { font-size:15px; font-weight:600; display:flex; align-items:center; gap:6px; }
+.tree-head-top .lvl-tip { font-size:11px; font-weight:400; color:var(--text-secondary); background:var(--bg-base); padding:2px 7px; border-radius:4px; }
+.tree-tools { display:flex; gap:8px; }
+.tree-search { flex:1; padding:6px 10px; border:1px solid var(--border); border-radius:6px; font-size:13px; font-family:var(--font); outline:none; }
+.tree-search:focus { border-color:var(--primary); }
+.tree-action-bar { display:flex; align-items:center; justify-content:space-between; padding:8px 16px; background:#fafbfc; border-bottom:1px solid #f0f0f0; font-size:12px; color:var(--text-secondary); }
+.tree-action-bar .t-links { display:flex; gap:10px; }
+.tree-action-bar .t-lnk { color:var(--primary); cursor:pointer; }
+.tree-action-bar .t-lnk:hover { text-decoration:underline; }
+
+.tree-body { flex:1; overflow-y:auto; padding:8px 8px 14px; }
+.tree-node { display:flex; align-items:center; padding:7px 8px; border-radius:6px; cursor:pointer; transition:all .15s; user-select:none; position:relative; margin-bottom:2px; }
+.tree-node:hover { background:#f5f7fa; }
+.tree-node.active { background:var(--primary-light); color:var(--primary); font-weight:500; }
+.tree-toggle { width:18px; height:18px; display:inline-flex; align-items:center; justify-content:center; font-size:10px; color:var(--text-secondary); border-radius:4px; flex-shrink:0; transition:transform .15s; margin-right:2px; }
+.tree-toggle:hover { background:rgba(0,0,0,0.06); color:var(--text-primary); }
+.tree-toggle.open { transform:rotate(90deg); }
+.tree-toggle.leaf { visibility:hidden; }
+.tree-dot { width:8px; height:8px; border-radius:2px; flex-shrink:0; margin-right:7px; }
+.tree-label { flex:1; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:6px; }
+.tree-lvl-tag { font-size:10px; padding:0 4px; border-radius:3px; background:rgba(0,0,0,0.05); color:var(--text-secondary); font-weight:400; line-height:16px; flex-shrink:0; }
+.tree-node.active .tree-lvl-tag { background:rgba(22,119,255,0.14); color:var(--primary); }
+.tree-cnt { font-size:12px; color:var(--text-secondary); font-variant-numeric:tabular-nums; margin-left:6px; flex-shrink:0; }
+.tree-node.active .tree-cnt { color:var(--primary); }
+.tree-quick-add { opacity:0; width:20px; height:20px; border-radius:4px; display:inline-flex; align-items:center; justify-content:center; font-size:14px; color:var(--primary); margin-left:4px; flex-shrink:0; transition:opacity .15s; }
+.tree-node:hover .tree-quick-add { opacity:1; }
+.tree-quick-add:hover { background:rgba(22,119,255,0.12); }
+
+/* 右侧详情区 */
+.detail-panel { display:flex; flex-direction:column; gap:16px; min-width:0; }
+
+/* 1. 部门头部信息卡 */
+.dept-info-card { background:var(--bg-card); border-radius:var(--radius); box-shadow:var(--shadow-sm); padding:20px 24px; }
+.breadcrumb { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:12px; color:var(--text-secondary); margin-bottom:10px; }
+.breadcrumb .bc-item { cursor:pointer; transition:color .15s; }
+.breadcrumb .bc-item:hover { color:var(--primary); }
+.breadcrumb .bc-item.cur { color:var(--text-primary); font-weight:500; cursor:default; }
+.breadcrumb .bc-sep { color:#ccc; }
+
+.di-top { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
+.di-title-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.di-title-row h2 { font-size:19px; font-weight:600; display:flex; align-items:center; gap:8px; }
+.di-title-row .sw { width:12px; height:12px; border-radius:3px; flex-shrink:0; }
+.lvl-badge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:4px; font-size:12px; background:#f0f5ff; color:#2f54eb; font-weight:500; }
+.lead-badge { display:inline-flex; align-items:center; gap:5px; padding:2px 9px; border-radius:4px; font-size:12px; background:var(--purple-light); color:var(--purple); }
+.lead-badge.none { background:#fafafa; color:var(--text-secondary); border:1px dashed #d9d9d9; }
+.di-meta { font-size:12px; color:var(--text-secondary); margin-top:6px; }
+.di-meta a { color:var(--primary); cursor:pointer; }
+.di-meta a:hover { text-decoration:underline; }
+.di-ops { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+.di-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
+.stat-box { background:var(--bg-base); border-radius:8px; padding:12px 16px; }
+.stat-box .k { font-size:12px; color:var(--text-secondary); display:flex; align-items:center; justify-content:space-between; }
+.stat-box .v { font-size:20px; font-weight:700; margin-top:4px; font-variant-numeric:tabular-nums; }
+.stat-box .v .u { font-size:12px; font-weight:400; color:var(--text-secondary); margin-left:3px; }
+.stat-box .s { font-size:11px; color:var(--text-secondary); margin-top:3px; }
+
+/* 2. 详情区通用卡片（部门成员列表使用） */
+.section-card { background:var(--bg-card); border-radius:var(--radius); box-shadow:var(--shadow-sm); padding:18px 24px; }
+.sec-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:10px; }
+.sec-head h3 { font-size:15px; font-weight:600; display:flex; align-items:center; gap:8px; }
+.sec-head .sub-cnt { font-size:12px; font-weight:400; color:var(--text-secondary); }
+.subdept-empty { padding:20px; text-align:center; color:var(--text-secondary); font-size:13px; background:var(--bg-base); border-radius:6px; }
+
+/* 3. 部门成员列表 */
+.emp-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.scope-switch { display:inline-flex; align-items:center; background:var(--bg-base); padding:3px; border-radius:6px; font-size:12px; }
+.scope-btn { padding:4px 10px; border-radius:4px; cursor:pointer; color:var(--text-secondary); border:none; background:none; font-family:var(--font); transition:all .15s; }
+.scope-btn.active { background:#fff; color:var(--primary); font-weight:500; box-shadow:0 1px 2px rgba(0,0,0,0.06); }
+.emp-search { padding:6px 12px; border:1px solid var(--border); border-radius:6px; font-size:13px; font-family:var(--font); outline:none; width:190px; }
+.emp-search:focus { border-color:var(--primary); }
+
+table.tbl { width:100%; border-collapse:collapse; font-size:13px; }
+.tbl th { text-align:left; padding:10px 12px; background:#fafafa; font-weight:500; color:var(--text-secondary); border-bottom:1px solid var(--border); white-space:nowrap; }
+.tbl td { padding:11px 12px; border-bottom:1px solid #f0f0f0; vertical-align:middle; }
+.tbl tbody tr:last-child td { border-bottom:none; }
+.tbl tbody tr:hover { background:#fafafa; }
+.emp-cell { display:flex; align-items:center; gap:9px; }
+.emp-av { width:28px; height:28px; border-radius:50%; color:#fff; font-size:12px; font-weight:600; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.role-tag { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:4px; font-size:12px; }
+.role-tag.mgr { background:var(--purple-light); color:var(--purple); }
+.role-tag.staff { background:var(--primary-light); color:var(--primary); }
+.dept-path-tag { font-size:12px; color:var(--text-secondary); background:var(--bg-base); padding:2px 8px; border-radius:4px; }
+.num-cell { text-align:left; font-variant-numeric:tabular-nums; white-space:nowrap; }
+
+/* ===== 弹窗 ===== */
+.modal-mask { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:220; align-items:center; justify-content:center; }
+.modal-mask.open { display:flex; }
+.modal { background:#fff; border-radius:12px; width:460px; max-width:94vw; max-height:88vh; overflow:auto; box-shadow:0 12px 48px rgba(0,0,0,0.2); animation:pop .2s ease; }
+@keyframes pop { from { transform:scale(.95); opacity:0; } to { transform:scale(1); opacity:1; } }
+.modal-head { display:flex; align-items:center; justify-content:space-between; padding:20px 24px 0; }
+.modal-head h3 { font-size:17px; }
+.modal-close { cursor:pointer; font-size:18px; color:var(--text-secondary); background:none; border:none; padding:4px; }
+.modal-body { padding:18px 24px 24px; }
+.form-item { margin-bottom:16px; }
+.form-item label { display:block; font-size:13px; margin-bottom:6px; font-weight:500; }
+.form-item label .req { color:var(--danger); font-style:normal; margin-left:2px; }
+.form-item input, .form-item select { width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:6px; font-size:14px; font-family:var(--font); outline:none; transition:border .2s; background:#fff; }
+.form-item input:focus, .form-item select:focus { border-color:var(--primary); }
+.form-item .err { display:none; font-size:12px; color:var(--danger); margin-top:4px; }
+.form-item.invalid input, .form-item.invalid select { border-color:var(--danger); }
+.form-item.invalid .err { display:block; }
+.form-hint { font-size:12px; color:var(--text-secondary); margin-top:4px; line-height:1.6; }
+.modal-footer { display:flex; gap:12px; margin-top:6px; }
+.modal-footer .btn { flex:1; justify-content:center; }
+
+.rule-box { border-radius:8px; padding:12px 14px; font-size:13px; line-height:1.7; margin-bottom:14px; }
+.rule-box.warn { background:var(--warning-light); border:1px solid #ffd591; color:#ad4e00; }
+.rule-box.danger { background:var(--danger-light); border:1px solid #ffccc7; color:#cf1322; }
+.rule-box.ok { background:var(--success-light); border:1px solid #b7eb8f; color:#237804; }
+.rule-box ul { margin:4px 0 0; padding-left:18px; }
+
+/* Toast */
+.toast { position:fixed; top:76px; left:50%; transform:translateX(-50%); z-index:300; padding:10px 20px; border-radius:8px; background:#fff; box-shadow:var(--shadow-md); font-size:14px; display:flex; align-items:center; gap:8px; animation:pop .2s ease; }
+.toast::before { content:'✓'; color:var(--success); font-weight:700; }
+.toast.toast-info::before { content:'ℹ'; color:var(--primary); }
+.toast.toast-error::before { content:'✕'; color:var(--danger); }
+
+@media (max-width: 1024px) {
+  .dept-layout { grid-template-columns:1fr; }
+  .tree-panel { max-height:360px; min-height:auto; }
+  .di-stats { grid-template-columns:repeat(2,1fr); }
+}
+@media (max-width: 900px) {
+  .main { margin-left:0; }
+}
+</style>
+</head>
+<body>
+
+<!-- 统一多级部门数据层（全站唯一部门来源，5 个页面共享） -->
+<script src="departments.js"></script>
+
+<!-- 侧边栏 -->
+<aside class="sidebar" id="sidebar-root"></aside>
+
+<!-- 顶栏 -->
+<header class="topbar" id="topbar-root"></header>
+
+<!-- 主内容 -->
+<main class="main">
+  <div class="page-head">
+    <div>
+      <h1>部门管理</h1>
+      <div class="sub">构建企业多层级组织架构树（层级不限，可逐层无限创建子部门），管理各层级部门主管与成员归属</div>
+    </div>
+    <div class="page-head-ops">
+      <button class="btn btn-outline btn-sm" onclick="resetDeptDemo()" title="恢复演示初始部门数据，同时重置其余 4 个模块的联动数据">↺ 恢复演示数据</button>
+      <!-- 单一新建入口：层级由弹窗内「上级部门」下拉决定，默认预填当前选中的部门 -->
+      <button class="btn btn-primary" id="btnAddDeptTop" onclick="openCreateDept()">+ 新建部门</button>
+    </div>
+  </div>
+
+  <div class="dept-layout">
+    <!-- 左侧：多层级部门树 -->
+    <aside class="tree-panel">
+      <div class="tree-head">
+        <div class="tree-head-top">
+          <h3>组织架构树 <span class="lvl-tip">层级不限</span></h3>
+          <span style="font-size:12px;color:var(--text-secondary)" id="treeTotalStat">共 0 个部门</span>
+        </div>
+        <div class="tree-tools">
+          <input type="text" class="tree-search" id="treeSearchInput" placeholder="搜索部门名称..." oninput="renderTree()">
+        </div>
+      </div>
+      <div class="tree-action-bar">
+        <span>晨光文创科技有限公司</span>
+        <div class="t-links">
+          <span class="t-lnk" onclick="expandAll(true)">全部展开</span>
+          <span class="t-lnk" onclick="expandAll(false)">全部收起</span>
+        </div>
+      </div>
+      <div class="tree-body" id="treeBody"></div>
+    </aside>
+
+    <!-- 右侧：选中部门详情与下属列表 -->
+    <section class="detail-panel" id="detailPanel"></section>
+  </div>
+</main>
+
+<!-- 新建 / 编辑部门弹窗 -->
+<div class="modal-mask" id="deptFormModal" onclick="maskClose(event,'deptFormModal')">
+  <div class="modal">
+    <div class="modal-head"><h3 id="deptFormTitle">新建部门</h3><button class="modal-close" onclick="closeModal('deptFormModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-item" id="f-parentDept">
+        <label>上级部门</label>
+        <select id="deptParentInput" onchange="onParentChange()" data-dept-picker data-dp-mode="id" data-dp-placeholder="无（作为 1 级顶级部门）" data-dp-root="无（作为 1 级顶级部门）" data-dp-width="380"></select>
+        <div class="err" id="deptParentErr">不能将部门挂到自身或其子部门下</div>
+        <div class="form-hint" id="deptLevelHint">当前将创建为 1 级部门（层级不限，可逐层向下创建）</div>
+        <div class="form-hint" style="color:var(--primary)">选择「无（作为 1 级顶级部门）」即建一级部门；选择任一部门即建为它的下级子部门。层级由这里决定，无需区分新建按钮。</div>
+      </div>
+      <div class="form-item" id="f-deptName">
+        <label>部门名称<i class="req">*</i></label>
+        <input type="text" id="deptNameInput" placeholder="如：AI 平台研发组">
+        <div class="err" id="deptNameErr">请输入部门名称</div>
+      </div>
+      <div class="form-item">
+        <label>部门主管（可选）</label>
+        <select id="deptLeadInput"></select>
+        <div class="form-hint">主管可查看本部门及下属员工、设置本部门员工个人额度</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('deptFormModal')">取消</button>
+        <button class="btn btn-primary" onclick="saveDeptForm()">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- 该功能暂缓：确认弹窗已移除；恢复时补回 deleteModal 弹窗（含 deleteTitle / deleteBody / btnConfirmDelete） -->
+
+<script>
+/* ===== 基础工具 ===== */
+function showToast(msg, type='success') {
+  const t = document.createElement('div');
+  t.className = 'toast' + (type!=='success' ? ' toast-'+type : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2600);
+}
+function navTip(name){ showToast('原型演示：跳转「'+name+'」页面','info'); }
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function maskClose(e,id){ if(e.target===e.currentTarget) e.currentTarget.classList.remove('open'); }
+const fmt = n => n.toLocaleString();
+/* 层级不限：缩进按层级递增但封顶，避免深层部门把名称挤出可视区 */
+const indentPx = lvl => Math.min(160, (lvl - 1) * 16);
+
+/* 层级不限：保留 MAX_LEVEL 仅为兼容下方既有引用，设为无穷大即不再拦截任何深度。
+ * 唯一保留的约束是「不能把部门挂到自己或其子树下」（防循环引用）。 */
+const MAX_LEVEL = Infinity;
+const deptColors = ['var(--d1)','var(--d2)','var(--d3)','var(--d4)','var(--d5)','#eb2f96','#2f54eb'];
+const empColors = [
+  'linear-gradient(135deg,#1677ff,#69b1ff)',
+  'linear-gradient(135deg,#13c2c2,#5cdbd3)',
+  'linear-gradient(135deg,#fa8c16,#ffc069)',
+  'linear-gradient(135deg,#722ed1,#b37feb)',
+  'linear-gradient(135deg,#eb2f96,#ff85c0)'
+];
+const empColor = name => empColors[[...name].reduce((a,c)=>a+c.charCodeAt(0),0) % empColors.length];
+
+/* ===== 多层级部门树数据 =====
+ * 统一读取自 departments.js（全站唯一部门来源）。本页对部门的
+ * 新建 / 编辑 / 调整上级，均通过 Dept.save() 写回，
+ * 模型范围控制、额度管理、成员管理、用量分析 4 个页面自动同步。 */
+let depts = Dept.read();
+
+let curDeptId = 'd1';
+/* 层级不限：默认展开所有含子部门的节点，打开即可看到完整树（含 6/7 级深层部门） */
+let expandedIds = new Set(depts.filter(d => getChildren(d.id).length > 0).map(d => d.id));
+let empScopeMode = 'all'; // 'all' (含子部门) | 'direct' (仅直属)
+
+/* ===== 树形辅助计算函数 ===== */
+function getDept(id){ return depts.find(d => d.id === id) || null; }
+function getChildren(parentId){ return depts.filter(d => d.parentId === parentId); }
+
+// 获取部门层级（1 ~ 5）
+function getLevel(id){
+  let lvl = 1;
+  let cur = getDept(id);
+  while(cur && cur.parentId){
+    lvl++;
+    cur = getDept(cur.parentId);
+  }
+  return lvl;
+}
+
+// 获取从根到当前部门的路径数组 [root, ..., current]
+function getPathDepts(id){
+  const res = [];
+  let cur = getDept(id);
+  while(cur){
+    res.unshift(cur);
+    cur = cur.parentId ? getDept(cur.parentId) : null;
+  }
+  return res;
+}
+
+// 获取当前部门及所有后代部门数组 [current, ...descendants]
+function getSubtreeDepts(id){
+  const cur = getDept(id);
+  if(!cur) return [];
+  let res = [cur];
+  getChildren(id).forEach(ch => {
+    res = res.concat(getSubtreeDepts(ch.id));
+  });
+  return res;
+}
+
+// 计算某节点子树的最大深度（自身算 1）
+function getSubtreeHeight(id){
+  const children = getChildren(id);
+  if(!children.length) return 1;
+  return 1 + Math.max(...children.map(c => getSubtreeHeight(c.id)));
+}
+
+// 获取一级根部门颜色索引
+function getDeptColor(id){
+  const path = getPathDepts(id);
+  if(!path.length) return deptColors[0];
+  const rootId = path[0].id;
+  const roots = getChildren(null);
+  const idx = Math.max(0, roots.findIndex(r => r.id === rootId));
+  return deptColors[idx % deptColors.length];
+}
+
+// 统计：直属人数 vs 含子部门总人数
+function getDirectEmpCount(id){
+  const d = getDept(id);
+  return d ? d.emps.length : 0;
+}
+function getTotalEmpCount(id){
+  return getSubtreeDepts(id).reduce((sum, d) => sum + d.emps.length, 0);
+}
+
+// 统计：直属已用积分 vs 含子部门已用积分
+function getDirectUsed(id){
+  const d = getDept(id);
+  return d ? d.emps.reduce((s,e)=>s+e.used, 0) : 0;
+}
+function getTotalUsed(id){
+  return getSubtreeDepts(id).reduce((sum, d) => sum + d.emps.reduce((s,e)=>s+e.used,0), 0);
+}
+
+/* ===== 渲染左侧部门树 ===== */
+function renderTree(){
+  const kw = (document.getElementById('treeSearchInput').value || '').trim().toLowerCase();
+  document.getElementById('treeTotalStat').textContent = `共 ${depts.length} 个部门`;
+
+  // 若搜索关键字非空，找出匹配的节点及其祖先链
+  let visibleSet = null;
+  if(kw){
+    visibleSet = new Set();
+    depts.forEach(d => {
+      if(d.name.toLowerCase().includes(kw) || (d.lead && d.lead.toLowerCase().includes(kw))){
+        getPathDepts(d.id).forEach(p => visibleSet.add(p.id));
+      }
+    });
+  }
+
+  const html = [];
+  function walk(parentId){
+    const list = getChildren(parentId);
+    list.forEach(d => {
+      if(visibleSet && !visibleSet.has(d.id)) return;
+      const lvl = getLevel(d.id);
+      const children = getChildren(d.id);
+      const hasChildren = children.length > 0;
+      const isOpen = kw ? true : expandedIds.has(d.id);
+      const isActive = d.id === curDeptId;
+      const indent = indentPx(lvl);
+      const totalCnt = getTotalEmpCount(d.id);
+      const canAddSub = true;   // 层级不限，任意层级均可新建子部门
+
+      html.push(`
+        <div class="tree-node ${isActive ? 'active' : ''}" style="padding-left:${8 + indent}px" onclick="selectDept('${d.id}')">
+          <span class="tree-toggle ${hasChildren ? (isOpen ? 'open' : '') : 'leaf'}" onclick="event.stopPropagation();toggleExpand('${d.id}')">▶</span>
+          <span class="tree-dot" style="background:${getDeptColor(d.id)}"></span>
+          <span class="tree-label" title="${getPathDepts(d.id).map(x=>x.name).join(' / ')}">
+            <span>${d.name}</span>
+            <span class="tree-lvl-tag">${lvl}级</span>
+          </span>
+          <span class="tree-cnt" title="含下级共 ${totalCnt} 人">${totalCnt}人</span>
+          ${canAddSub ? `<span class="tree-quick-add" title="在此部门下新建子部门（上级已预填）" onclick="event.stopPropagation();openCreateDept('${d.id}')">＋</span>` : ''}
+        </div>
+      `);
+      if(hasChildren && isOpen){
+        walk(d.id);
+      }
+    });
+  }
+  walk(null);
+
+  document.getElementById('treeBody').innerHTML = html.length
+    ? html.join('')
+    : `<div style="text-align:center;padding:32px 12px;color:var(--text-secondary);font-size:13px">未找到匹配的部门</div>`;
+
+  // 单一新建按钮：始终可用；有选中部门时预填为其上级，未选中时创建一级部门
+  const topAddBtn = document.getElementById('btnAddDeptTop');
+  if(topAddBtn){
+    topAddBtn.disabled = false;
+    topAddBtn.title = curDeptId
+      ? `当前选中「${getDept(curDeptId)?.name || ''}」，新建时默认预填为它的上级`
+      : '当前未选中部门，新建时将创建为一级部门';
+  }
+}
+
+function toggleExpand(id){
+  if(expandedIds.has(id)) expandedIds.delete(id);
+  else expandedIds.add(id);
+  renderTree();
+}
+
+function expandAll(open){
+  if(open){
+    depts.forEach(d => {
+      if(getChildren(d.id).length > 0) expandedIds.add(d.id);
+    });
+  } else {
+    expandedIds.clear();
+  }
+  renderTree();
+}
+
+function selectDept(id){
+  curDeptId = id;
+  // 自动展开其祖先
+  getPathDepts(id).forEach(p => {
+    if(p.id !== id) expandedIds.add(p.id);
+  });
+  renderTree();
+  renderDetail();
+}
+
+/* ===== 渲染右侧选中部门详情 ===== */
+function renderDetail(){
+  const panel = document.getElementById('detailPanel');
+  const d = getDept(curDeptId);
+  if(!d){
+    panel.innerHTML = `<div class="dept-info-card" style="text-align:center;padding:48px;color:var(--text-secondary)">请在左侧选择一个部门</div>`;
+    return;
+  }
+
+  const lvl = getLevel(d.id);
+  const path = getPathDepts(d.id);
+  const children = getChildren(d.id);
+  const subtree = getSubtreeDepts(d.id);
+  const directCnt = getDirectEmpCount(d.id);
+  const totalCnt = getTotalEmpCount(d.id);
+  const directUsed = getDirectUsed(d.id);
+  const totalUsed = getTotalUsed(d.id);
+  const canAddChild = true;   // 层级不限，任意层级均可新建子部门
+  /* 层级收敛：生效额度（全站唯一口径，来自统一数据层） */
+  const effLimit = Dept.getEffectiveLimit(depts, d.id);
+  const limitCeil = Dept.getLimitCeiling(depts, d.id);
+  const limitCapped = d.limit != null && effLimit != null && effLimit < d.limit;
+
+  // 面包屑
+  const bcHtml = `<div class="breadcrumb">
+    <span>晨光文创科技</span>
+    ${path.map((p, idx) => `
+      <span class="bc-sep">/</span>
+      <span class="bc-item ${idx===path.length-1?'cur':''}" onclick="${idx===path.length-1?'':`selectDept('${p.id}')`}">${p.name}</span>
+    `).join('')}
+  </div>`;
+
+  // 成员列表数据（按 empScopeMode 过滤）
+  const empkw = (document.getElementById('empSearchInput')?.value || '').trim().toLowerCase();
+  const sourceDepts = empScopeMode === 'all' ? subtree : [d];
+  let rows = [];
+  sourceDepts.forEach(sd => {
+    const relPath = getPathDepts(sd.id).slice(path.length - 1).map(x=>x.name).join(' / ');
+    sd.emps.forEach((e, ej) => {
+      if(empkw && !e.name.toLowerCase().includes(empkw) && !(e.phone && e.phone.includes(empkw))) return;
+      rows.push({ dept: sd, relPath, emp: e, ej });
+    });
+  });
+
+  panel.innerHTML = `
+    <!-- 1. 顶部部门概览卡 -->
+    <div class="dept-info-card">
+      ${bcHtml}
+      <div class="di-top">
+        <div>
+          <div class="di-title-row">
+            <h2><span class="sw" style="background:${getDeptColor(d.id)}"></span>${d.name}</h2>
+            <span class="lvl-badge">${lvl} 级部门</span>
+            <span class="lead-badge ${d.lead?'':'none'}">${d.lead ? '👤 主管：'+d.lead : '未设部门主管'}</span>
+          </div>
+          <div class="di-meta">
+            上级部门：<b>${d.parentId ? getDept(d.parentId).name : '无（顶级部门）'}</b> · 
+            部门额度请前往 <a onclick="location.href='12企业额度管理-prototype.html'">额度管理</a> 配置
+          </div>
+        </div>
+        <div class="di-ops">
+          <button class="btn btn-outline btn-sm" onclick="openEditDept('${d.id}')">编辑 / 调整上级</button>
+          <!-- 该功能暂缓，入口已移除；恢复时在此补回按钮（onclick 调 confirmDeleteDept） -->
+        </div>
+      </div>
+
+      <div class="di-stats">
+        <div class="stat-box">
+          <div class="k"><span>直属子部门</span><span style="font-size:11px">全部下级 ${subtree.length - 1} 个</span></div>
+          <div class="v">${children.length}<span class="u">个</span></div>
+          <div class="s">层级不限，可继续向下创建子部门</div>
+        </div>
+        <div class="stat-box">
+          <div class="k"><span>部门总人数（含下级）</span></div>
+          <div class="v">${totalCnt}<span class="u">人</span></div>
+          <div class="s">本级直属 ${directCnt} 人 · 下级部门 ${totalCnt - directCnt} 人</div>
+        </div>
+        <div class="stat-box">
+          <div class="k"><span>本部门月额度（生效）</span></div>
+          <div class="v">${effLimit != null ? fmt(effLimit) : '不限'}<span class="u">${effLimit!=null?'积分':''}</span></div>
+          <div class="s">${limitCapped ? `配置 ${fmt(d.limit)}，受上级封顶` : (limitCeil != null ? `上级上限 ${fmt(limitCeil)} 积分` : '顶级部门，无上级限制')}</div>
+        </div>
+        <div class="stat-box">
+          <div class="k"><span>本月已消耗（含下级）</span></div>
+          <div class="v" style="color:var(--primary)">${fmt(totalUsed)}<span class="u">积分</span></div>
+          <div class="s">本级直属消耗 ${fmt(directUsed)} 积分</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 部门成员列表（下级子部门已在左侧组织架构树中查看，右侧不再重复展示） -->
+    <div class="section-card">
+      <div class="sec-head">
+        <h3>部门成员 <span class="sub-cnt">（当前展示 ${rows.length} 人）</span></h3>
+        <div class="emp-toolbar">
+          <div class="scope-switch">
+            <button class="scope-btn ${empScopeMode==='all'?'active':''}" onclick="setEmpScope('all')">包含子部门成员 (${totalCnt})</button>
+            <button class="scope-btn ${empScopeMode==='direct'?'active':''}" onclick="setEmpScope('direct')">仅本级直属 (${directCnt})</button>
+          </div>
+          <input type="text" class="emp-search" id="empSearchInput" value="${empkw}" placeholder="搜索成员姓名..." oninput="renderDetail()">
+        </div>
+      </div>
+      ${rows.length ? `
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>姓名</th>
+            <th>所属部门层级</th>
+            <th>角色</th>
+            <th class="num-cell">本月已消耗</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(r => `
+            <tr>
+              <td>
+                <div class="emp-cell">
+                  <div class="emp-av" style="background:${empColor(r.emp.name)}">${r.emp.name[0]}</div>
+                  <div>
+                    <div style="font-weight:500">${r.emp.name}</div>
+                    <div style="font-size:11px;color:var(--text-secondary)">${r.emp.phone || '138****0000'}</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="dept-path-tag">${r.relPath}</span></td>
+              <td><span class="role-tag ${r.emp.role==='部门主管'?'mgr':'staff'}">${r.emp.role}</span></td>
+              <td class="num-cell">${fmt(r.emp.used)} 积分</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>` : `
+      <div class="subdept-empty">
+        ${empScopeMode==='direct' && totalCnt > 0
+          ? `本级部门暂无直属成员（下属子部门共有 ${totalCnt} 名成员，可切换至「<a style="color:var(--primary);cursor:pointer" onclick="setEmpScope('all')">包含子部门成员</a>」查看）`
+          : `当前部门暂无成员，请前往「<a style="color:var(--primary);cursor:pointer" onclick="location.href='9成员管理-prototype.html'">成员管理</a>」添加或分配员工`}
+      </div>`}
+    </div>
+  `;
+}
+
+function setEmpScope(mode){
+  empScopeMode = mode;
+  renderDetail();
+}
+
+/* ===== 新建 / 编辑部门弹窗（层级不限；仅保留「不能挂到自身子树下」的防循环校验） ===== */
+let deptFormMode = 'create';
+let editingDeptId = null;
+
+function allLeadCandidates(){
+  const list = [];
+  depts.forEach(d => d.emps.forEach(e => list.push(e.name)));
+  return [...new Set(list)];
+}
+
+// 生成带层级缩进的上级部门下拉选项（按树形深度优先顺序，父子挨着逐层展开）
+function buildParentOptions(excludeSubtreeOfId, selectedParentId){
+  const excluded = excludeSubtreeOfId ? new Set(getSubtreeDepts(excludeSubtreeOfId).map(d=>d.id)) : new Set();
+
+  const opts = [`<option value="" ${!selectedParentId?'selected':''}>无（作为 1 级顶级部门）</option>`];
+  function walk(parentId){
+    getChildren(parentId).forEach(d => {
+      if(excluded.has(d.id)) return;   // 编辑时排除自身及子树，防止循环引用
+      const lvl = getLevel(d.id);
+      const prefix = '　'.repeat(Math.min(6, lvl - 1)) + (lvl > 1 ? '├─ ' : '');
+      const sel = d.id === selectedParentId ? 'selected' : '';
+      opts.push(`<option value="${d.id}" ${sel}>${prefix}${d.name}（${lvl}级）</option>`);
+      walk(d.id);
+    });
+  }
+  walk(null);
+  return opts.join('');
+}
+
+/* 单一新建入口：
+ *   无参调用（页头「+ 新建部门」）→ 默认预填当前左侧选中的部门作为上级，未选中则建一级部门；
+ *   传入部门 id（左树悬浮＋、详情区快捷）→ 预填该部门为上级。
+ * 建一级还是子部门，完全由弹窗内「上级部门」下拉决定，不再需要两个按钮。 */
+function openCreateDept(defaultParentId){
+  const pid = (defaultParentId === undefined || defaultParentId === null)
+    ? (curDeptId || null)
+    : defaultParentId;
+  deptFormMode = 'create';
+  editingDeptId = null;
+  document.getElementById('deptFormTitle').textContent = '新建部门';
+  const parentSel = document.getElementById('deptParentInput');
+  parentSel.innerHTML = buildParentOptions(null, pid);
+  /* 显式同步 value，保证「上级部门」预填稳定（不依赖浏览器对 selected 的解析） */
+  parentSel.value = pid || '';
+  /* 新建时清空「排除自身子树」限制 */
+  const pkr = Dept.getPicker && Dept.getPicker(parentSel);
+  if(pkr && pkr.setExclude) pkr.setExclude(null);
+  document.getElementById('deptNameInput').value = '';
+  document.getElementById('f-deptName').classList.remove('invalid');
+  document.getElementById('f-parentDept').classList.remove('invalid');
+  document.getElementById('deptLeadInput').innerHTML = '<option value="">暂不指定</option>' +
+    allLeadCandidates().map(n=>`<option value="${n}">${n}</option>`).join('');
+  onParentChange();
+  openModal('deptFormModal');
+}
+
+function openEditDept(id){
+  deptFormMode = 'edit';
+  editingDeptId = id;
+  const d = getDept(id);
+  document.getElementById('deptFormTitle').textContent = '编辑部门 · ' + d.name;
+  const parentSel = document.getElementById('deptParentInput');
+  parentSel.innerHTML = buildParentOptions(id, d.parentId);
+  parentSel.value = d.parentId || '';
+  /* 编辑时排除自身及自身子树，防止循环引用（树面板同步隐藏这些节点） */
+  const pkr = Dept.getPicker && Dept.getPicker(parentSel);
+  if(pkr && pkr.setExclude) pkr.setExclude(id);
+  document.getElementById('deptNameInput').value = d.name;
+  document.getElementById('f-deptName').classList.remove('invalid');
+  document.getElementById('f-parentDept').classList.remove('invalid');
+
+  // 主管候选人：优先本部门及下级成员 + 全企业成员
+  const candidates = allLeadCandidates();
+  if(d.lead && !candidates.includes(d.lead)) candidates.unshift(d.lead);
+  document.getElementById('deptLeadInput').innerHTML = '<option value="">暂不指定</option>' +
+    candidates.map(n=>`<option value="${n}" ${n===d.lead?'selected':''}>${n}</option>`).join('');
+  onParentChange();
+  openModal('deptFormModal');
+}
+
+function onParentChange(){
+  const pid = document.getElementById('deptParentInput').value || null;
+  const targetLvl = pid ? getLevel(pid) + 1 : 1;
+  const hint = document.getElementById('deptLevelHint');
+  if(deptFormMode === 'edit' && editingDeptId){
+    const h = getSubtreeHeight(editingDeptId);
+    const maxAfter = targetLvl + h - 1;
+    hint.textContent = `调整后本部门为第 ${targetLvl} 级，下属最深子部门为第 ${maxAfter} 级（层级不限，可继续向下创建）`;
+  } else {
+    hint.textContent = `当前将创建为第 ${targetLvl} 级部门（层级不限，可逐层向下创建）`;
+  }
+}
+
+function saveDeptForm(){
+  const pid = document.getElementById('deptParentInput').value || null;
+  const name = document.getElementById('deptNameInput').value.trim();
+  const lead = document.getElementById('deptLeadInput').value;
+  const nameItem = document.getElementById('f-deptName');
+  const parentItem = document.getElementById('f-parentDept');
+
+  if(!name){
+    document.getElementById('deptNameErr').textContent = '请输入部门名称';
+    nameItem.classList.add('invalid');
+    return;
+  }
+  // 同级重名校验
+  const siblings = getChildren(pid).filter(x => x.id !== editingDeptId);
+  if(siblings.some(x => x.name === name)){
+    document.getElementById('deptNameErr').textContent = '同一上级部门下已存在同名部门';
+    nameItem.classList.add('invalid');
+    return;
+  }
+  nameItem.classList.remove('invalid');
+
+  /* 层级不限：不再做深度上限校验。
+   * 唯一保留：编辑时若把上级选成自身子树中的部门，下拉已被排除；
+   * 这里再做一次兜底，防止极端情况下出现循环引用。 */
+  if(deptFormMode === 'edit' && editingDeptId && pid){
+    const illegal = getSubtreeDepts(editingDeptId).some(x => x.id === pid);
+    if(illegal){
+      document.getElementById('deptParentErr').textContent = '不能把部门挂到自身或其子部门下';
+      parentItem.classList.add('invalid');
+      return;
+    }
+  }
+  parentItem.classList.remove('invalid');
+  const targetLvl = pid ? getLevel(pid) + 1 : 1;
+
+  if(deptFormMode === 'create'){
+    const newId = 'd_' + Date.now();
+    const emps = [];
+    /* 层级收敛：新建子部门默认继承「父级生效模型」（已按祖先链/企业启用收敛），
+     * 顶级部门默认开通全部企业启用模型；额度默认「不限」，仍受父级封顶。 */
+    const models = pid
+      ? Dept.getEffectiveModels(depts, pid)
+      : Dept.getEnabledModelNames();
+    depts.push({ id: newId, name, parentId: pid, lead, limit: null, models, emps });
+    if(pid) expandedIds.add(pid);
+    curDeptId = newId;
+    showToast(`已创建 ${targetLvl} 级部门「${name}」，默认继承上级 ${models.length} 个生效模型，其余模块已同步`);
+  } else {
+    const d = getDept(editingDeptId);
+    const oldParent = d.parentId;
+    d.name = name;
+    d.lead = lead;
+    // 同步直属员工角色标记
+    d.emps.forEach(e => {
+      if(e.name === lead) e.role = '部门主管';
+      else if(e.role === '部门主管' && lead && e.name !== lead) e.role = '员工';
+    });
+    /* 调整上级：走 Dept.moveDept 自动收敛该子树的模型与额度，并提示影响面 */
+    if((oldParent || null) !== (pid || null)){
+      Dept.save(depts);                       // 先保存名称/主管变更
+      const mv = Dept.moveDept(editingDeptId, pid);
+      if(!mv.ok){ showToast(mv.error,'error'); return; }
+      depts = Dept.read();
+      const affected = (mv.changes || []).length;
+      if(pid) expandedIds.add(pid);
+      Dept.save(depts);
+      closeModal('deptFormModal');
+      renderTree(); renderDetail();
+      showToast(`已调整「${name}」的上级，自动收敛 ${affected} 项越权配置（模型/额度），其余模块已同步`);
+      return;
+    }
+    if(pid) expandedIds.add(pid);
+    showToast(`已更新部门「${name}」信息，其余模块已同步`);
+  }
+  /* 写回统一部门数据层：模型范围控制 / 额度管理 / 成员管理 / 用量分析 同步生效
+   * Dept.save 内含 normalize 兜底，保证子级模型/额度恒不越权 */
+  Dept.save(depts);
+  closeModal('deptFormModal');
+  renderTree();
+  renderDetail();
+}
+
+/* ===== 解散部门（强校验：需同时清空子部门与直属成员） ===== */
+let deletingDeptId = null;
+function confirmDeleteDept(id){
+  /* 解散功能暂缓：弹窗与入口已移除，任何调用直接返回 */
+  if(!document.getElementById('deleteBody')) return;
+  deletingDeptId = id;
+  const d = getDept(id);
+  const children = getChildren(id);
+  const directEmps = d.emps;
+  const body = document.getElementById('deleteBody');
+  const btn = document.getElementById('btnConfirmDelete');
+
+  document.getElementById('deleteTitle').textContent = '解散部门 · ' + d.name;
+
+  if(children.length > 0 || directEmps.length > 0){
+    btn.disabled = true;
+    body.innerHTML = `
+      <div class="rule-box danger">
+        <b>无法直接解散部门「${d.name}」</b><br>
+        解散部门前，必须先清空该部门下的<b>所有下级子部门</b>与<b>直属成员</b>：
+        <ul>
+          ${children.length > 0 ? `<li>当前仍存在 <b>${children.length} 个直属子部门</b>（${children.map(c=>c.name).join('、')}），请先解散或将它们调整到其他上级部门下；</li>` : ''}
+          ${directEmps.length > 0 ? `<li>当前仍存在 <b>${directEmps.length} 名直属成员</b>（${directEmps.map(e=>e.name).join('、')}），请先前往「成员管理」调整这些成员，再回来解散部门。</li>` : ''}
+        </ul>
+      </div>
+      <div style="font-size:12px;color:var(--text-secondary)">提示：清空子部门与成员后，即可重新点击「解散部门」完成删除。</div>
+    `;
+  } else {
+    btn.disabled = false;
+    body.innerHTML = `
+      <div class="rule-box ok">
+        ✓ 校验通过：部门「<b>${d.name}</b>」下已无子部门及直属成员。
+      </div>
+      <p style="font-size:13px;color:var(--text-primary);line-height:1.7">
+        确认解散 ${getLevel(d.id)} 级部门「<b>${d.name}</b>」？解散后不可恢复，该部门原有的部门额度与模型范围配置将一并清除。
+      </p>
+    `;
+  }
+  openModal('deleteModal');
+}
+
+function doDeleteDept(){
+  /* 解散功能暂缓：弹窗与入口已移除，任何调用直接返回 */
+  if(!document.getElementById('deleteBody')) return;
+  const d = getDept(deletingDeptId);
+  if(!d) return;
+  if(getChildren(d.id).length > 0 || d.emps.length > 0){
+    showToast('请先清空子部门与成员后再解散','error');
+    return;
+  }
+  const fallbackId = d.parentId || (depts.find(x => x.id !== d.id)?.id || null);
+  depts = depts.filter(x => x.id !== d.id);
+  curDeptId = fallbackId;
+  /* 删除部门写回统一数据层，其余模块同步移除该部门 */
+  Dept.save(depts);
+  closeModal('deleteModal');
+  showToast(`已解散部门「${d.name}」，其余模块已同步`);
+  renderTree();
+  renderDetail();
+}
+
+/* ===== 恢复演示数据（重置全站统一部门数据，其余模块同步） ===== */
+function resetDeptDemo(){
+  if(!confirm('确定恢复演示初始部门数据吗？\n\n当前在部门管理中所做的部门新建 / 编辑将被清除，模型范围控制、额度管理、成员管理、用量分析 4 个页面也会同步恢复为初始数据。')) return;
+  Dept.reset();
+  depts = Dept.read();
+  curDeptId = 'd1';
+  expandedIds = new Set(depts.filter(d => getChildren(d.id).length > 0).map(d => d.id));
+  renderTree();
+  renderDetail();
+  showToast('已恢复演示初始部门数据');
+}
+
+/* 其他页面若写入了统一部门数据，本页同步刷新（storage 事件，跨标签页） */
+window.addEventListener('storage', function(e){
+  if(e.key === Dept.STORAGE_KEY){
+    depts = Dept.read();
+    if(!getDept(curDeptId)) curDeptId = depts[0]?.id || null;
+    renderTree();
+    renderDetail();
+  }
+});
+
+/* 初始化 */
+renderTree();
+renderDetail();
+</script>
+<script src="topbar.js"></script>
+<script>renderTopbar('dept');</script>
+<script src="sidebar.js"></script>
+<script>renderSidebar('dept');</script>
+
+<!-- ===== 原型说明（yxj-原型标注注入：仅原型评审/开发对接用，非产品功能） ===== -->
+<style>
+.proto-note-btn { position:fixed; right:24px; bottom:24px; z-index:9000; display:inline-flex; align-items:center; gap:6px; padding:10px 18px; border:none; border-radius:24px; background:var(--primary, #1677ff); color:#fff; font-size:14px; font-weight:600; font-family:inherit; cursor:pointer; box-shadow:0 4px 14px rgba(22,119,255,0.35); transition:all .15s; }
+.proto-note-btn:hover { filter:brightness(0.92); transform:translateY(-1px); }
+.drawer-mask-note { position:fixed; inset:0; z-index:9010; background:rgba(0,0,0,0.35); opacity:0; pointer-events:none; transition:opacity .25s; }
+.drawer-mask-note.open { opacity:1; pointer-events:auto; }
+.proto-drawer { position:fixed; top:0; right:0; bottom:0; z-index:9020; width:420px; max-width:90vw; background:#fff; box-shadow:-4px 0 16px rgba(0,0,0,0.1); transform:translateX(100%); transition:transform .25s ease; display:flex; flex-direction:column; font-family:inherit; }
+.proto-drawer.open { transform:translateX(0); }
+.pd-head { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid #f0f0f0; flex-shrink:0; }
+.pd-title { font-size:15px; font-weight:600; color:rgba(0,0,0,0.88); }
+.pd-close { border:none; background:none; font-size:16px; color:rgba(0,0,0,0.45); cursor:pointer; padding:4px 8px; border-radius:6px; }
+.pd-close:hover { background:#f5f5f5; color:rgba(0,0,0,0.88); }
+.pd-body { flex:1; overflow-y:auto; padding:16px 20px; }
+.pd-note { border:1px dashed var(--primary, #1677ff); background:var(--primary-light, #e6f4ff); border-radius:6px; padding:10px 12px; font-size:12px; line-height:1.7; color:rgba(0,0,0,0.88); margin-bottom:12px; }
+.pd-note .at { display:flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--primary, #1677ff); margin-bottom:6px; }
+.pd-note .at::before { content:'💬'; }
+.pd-note .m { font-weight:600; margin:4px 0 2px; }
+.pd-note ul { margin:0; padding-left:16px; }
+.pd-note.warn { border-color:var(--danger, #ff4d4f); background:#fff1f0; }
+.pd-note.warn .at { color:var(--danger, #ff4d4f); }
+.pd-note.rule { border-color:var(--warning, #faad14); background:#fffbe6; }
+.pd-note.rule .at { color:#d46b08; }
+</style>
+<button class="proto-note-btn" onclick="protoNoteOpen()">📖 原型说明</button>
+<div class="drawer-mask-note" id="protoNoteMask" onclick="protoNoteClose()"></div>
+<aside class="proto-drawer" id="protoNoteDrawer">
+  <div class="pd-head">
+    <span class="pd-title">原型说明 · 部门管理（企业端）</span>
+    <button class="pd-close" onclick="protoNoteClose()">✕</button>
+  </div>
+  <div class="pd-body">
+    <div class="pd-note">
+      <div class="at">一、页面定位与结构</div>
+      <ul>
+        <li>本页面向<b>企业管理员</b>，用于创建多级部门、调整上下级关系、指定各层级部门主管。</li>
+        <li>页面采用<b>左树右详情/列表分栏</b>结构：左侧为组织架构树，右侧为部门概览与部门成员列表。</li>
+        <li>部门<b>层级不限</b>，可在任意深度逐层创建子部门，支持「中心 → 部门 → 科室/组 → 专项小组」等多层级组织形态；演示数据已含 1~7 级部门。</li>
+      </ul>
+    </div>
+    <div class="pd-note rule">
+      <div class="at">层级权限收敛（子级永远不越权）</div>
+      <ul>
+        <li><b>模型</b>：子部门生效模型 = 本级配置 ∩ 父级生效 ∩ 企业启用。新建子部门<b>默认继承父级生效模型</b>（非父级原始配置），不会凭空多出上级没有的模型。</li>
+        <li><b>额度</b>：子部门生效额度 = min(本级配置, 父级生效额度)；新建部门默认「不限」，仍受父级封顶。个人额度受所属部门生效额度封顶（见成员管理）。</li>
+        <li><b>调整上级自动收敛</b>：把部门挂到更严格的新父级时，<code>Dept.moveDept()</code> 自动裁剪该子树中越权的模型与额度，并提示收敛项数量；无需管理员逐个手动改。</li>
+        <li><b>详情按生效值展示</b>：指标卡显示「生效额度」，配置中被上级封顶的部分会标注「受上级封顶」。</li>
+        <li>数据层 <code>Dept.save()</code> 内含 normalize 兜底，任何写入路径都不会产生子级越权配置。</li>
+      </ul>
+    </div>
+    <div class="pd-note">
+      <div class="at">二、页面功能介绍（从上到下）</div>
+      <ul>
+        <li>2.1 页头与左侧组织架构树 → 2.2 右侧部门概览 → 2.3 右侧部门成员列表 → 2.4 新建/编辑部门（弹窗）</li>
+      </ul>
+    </div>
+    <div class="pd-note">
+      <div class="at">2.0 单一新建入口</div>
+      <ul>
+        <li><b>页头提供「+ 新建部门」主按钮</b>。层级由新建弹窗内的「上级部门」下拉唯一决定：选「无（作为 1 级顶级部门）」即一级部门，选任一部门即建为它的下级子部门。</li>
+        <li><b>智能预填</b>：从页头点击时，默认预填当前左侧选中的部门作为上级（未选中则默认一级）；从左树节点悬浮「＋」点击时，预填对应部门。用户仍可在下拉里改。</li>
+        <li><b>全页只有一个显式「+ 新建部门」按钮</b>（页头）：左树节点悬浮「＋」是上下文快捷入口（hover 才出现、不占视觉空间）。两处入口都只是「预填上级」的便捷方式，不改变弹窗形态。</li>
+      </ul>
+    </div>
+    <div class="pd-note">
+      <div class="at">2.1 页头与左侧组织架构树</div>
+      <ul>
+        <li><b>层级不限</b>：可创建任意深度的子部门（1级顶级部门 → 2级 → 3级 → … 无限向下）。新建 / 编辑弹窗中的「上级部门」按树形深度优先排列，父部门紧跟其子部门、逐层展开；编辑时自动排除自身及自身子树，防止循环引用。</li>
+        <li><b>树节点展示</b>：显示展开/收起箭头、颜色标识（同根部门同色系）、部门名称、<code>N级</code> 标签、含下级总人数；<b>任意层级</b>节点悬浮右侧均出现「＋」快捷新建部门。</li>
+        <li><b>搜索与展开</b>：支持按部门名称或主管姓名实时过滤树节点，匹配时自动展开父级链路；支持一键「全部展开 / 全部收起」。</li>
+      </ul>
+    </div>
+    <div class="pd-note">
+      <div class="at">2.2 右侧部门概览</div>
+      <ul>
+        <li><b>面包屑路径</b>：顶部展示从企业根节点到当前选中部门的完整层级路径，点击任意上级可快速跳转。</li>
+        <li><b>指标卡</b>：共 4 项，分别统计「直属子部门数（及全部下级总数）」「部门总人数（含下级 vs 本级直属）」「本部门月额度（生效）」「本月已消耗（含下级 vs 本级直属）」。指标卡只呈现额度与用量，不展示可用模型数量。</li>
+        <li><b>下级子部门不在右侧展示</b>：多层级父子关系由左侧「组织架构树」承载，通过展开/收起与点击下钻查看；右侧详情区只保留概览指标与部门成员列表。</li>
+        <li><b>部门额度的配置入口</b>：面包屑下方的说明行提供「额度管理」跳转链接，部门额度在该页设置；本页不提供额度调整控件。</li>
+      </ul>
+    </div>
+    <div class="pd-note">
+      <div class="at">2.3 右侧部门成员列表</div>
+      <ul>
+        <li><b>展示范围切换</b>：默认选中「<b>包含子部门成员</b>」（汇总当前部门及所有下级子部门的成员，并在「所属部门层级」列标明相对路径），可切换为「<b>仅本级直属</b>」。</li>
+        <li><b>成员列表共 4 列</b>：姓名、所属部门层级、角色、本月已消耗，不设「操作」列，本页不提供成员部门调整入口；成员归属的调整统一在「成员管理」中进行。</li>
+      </ul>
+    </div>
+    <div class="pd-note">
+      <div class="at">部门树选择器（全站共用组件）</div>
+      <ul>
+        <li>筛选栏与弹窗中的部门下拉统一读取 <code>departments.js</code>，按树形深度优先排列，父部门紧跟其子部门逐层展开，层级不限。</li>
+        <li>每个可展开节点左侧提供带边框的展开/收起按钮，点击切换下级部门的显示与隐藏；无下级的节点不显示该按钮。</li>
+      </ul>
+    </div>
+    <div class="pd-note">
+      <div class="at">2.4 新建/编辑部门（弹窗）</div>
+      <ul>
+        <li><b>上级部门（决定层级）</b>：支持选择「无（作为 1 级顶级部门）」或树中<b>任意层级</b>的部门（层级不限、不设上限）；新建时默认预填当前选中部门。编辑部门调整上级时，自动排除自身及自身下属子部门（防止循环引用），除此之外不做任何深度限制。</li>
+        <li><b>部门名称</b>：必填，同一上级部门下名称唯一（不同上级下允许同名）。</li>
+        <li><b>部门主管</b>：选填，可指定企业内员工担任该层级部门主管。</li>
+      </ul>
+    </div>
+    <!-- 2.5 说明段暂缓，已移除；功能恢复时补回 -->
+  </div>
+</aside>
+<script>
+function protoNoteOpen(){
+  document.getElementById('protoNoteDrawer').classList.add('open');
+  document.getElementById('protoNoteMask').classList.add('open');
+}
+function protoNoteClose(){
+  document.getElementById('protoNoteDrawer').classList.remove('open');
+  document.getElementById('protoNoteMask').classList.remove('open');
+}
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') protoNoteClose(); });
+</script>
+<!-- ===== 原型说明 END ===== -->
+</body>
+</html>

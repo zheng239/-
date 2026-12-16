@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业工作台 · AI 教育</title>
+<link rel="stylesheet" href="nav.css">
+<style>
+:root {
+  --primary:#1677ff; --primary-hover:#4096ff; --primary-light:#e6f4ff;
+  --success:#52c41a; --success-light:#f6ffed; --warning:#faad14; --warning-light:#fff7e6;
+  --danger:#ff4d4f; --danger-light:#fff1f0;
+  --bg-base:#f5f7fa; --bg-card:#ffffff; --text-primary:rgba(0,0,0,.88); --text-secondary:rgba(0,0,0,.45);
+  --border:#e8e8e8; --radius:8px; --shadow-sm:0 1px 2px rgba(0,0,0,.06),0 1px 3px rgba(0,0,0,.1);
+  --shadow-md:0 4px 12px rgba(0,0,0,.08); --font:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --sidebar-width:232px; --header-height:56px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);background:var(--bg-base);color:var(--text-primary);font-size:14px}
+button,select,input,textarea{font-family:var(--font)}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.main{margin-left:var(--sidebar-width);padding:calc(var(--header-height) + 20px) 24px 20px;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.edu-layout{flex:1;min-height:0;display:flex;gap:16px;align-items:stretch}
+.edu-panel{width:420px;flex-shrink:0;background:var(--bg-card);border-radius:var(--radius);box-shadow:var(--shadow-sm);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.edu-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.edu-result{flex:1;min-width:0;min-height:0;background:var(--bg-card);border-radius:var(--radius);box-shadow:var(--shadow-sm);display:flex;flex-direction:column;overflow:hidden}
+.panel-sec{padding:14px 18px;border-bottom:1px solid #f0f0f0}
+.panel-sec:last-child{border-bottom:none}
+.panel-sec + .panel-sec{border-top:6px solid #f5f7fa}
+.sec-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sec-label{font-size:13px;font-weight:600;color:var(--text-primary)}
+.lnk{font-size:12px;color:var(--primary);cursor:pointer}
+.lnk:hover{text-decoration:underline}
+.tip{font-size:11.5px;color:var(--text-secondary);line-height:1.6;margin:0 0 8px}
+
+/* 产出类型：横向可滑动 chips，避免挤压 */
+.type-grid{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
+.type-grid::-webkit-scrollbar{height:5px}
+.type-grid::-webkit-scrollbar-thumb{background:#d9d9d9;border-radius:3px}
+.type-card{flex:0 0 auto;text-align:left;background:#fff;border:1px solid var(--border);border-radius:7px;padding:8px 11px;cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:.15s;min-width:104px}
+.type-card:hover{border-color:var(--primary);box-shadow:0 2px 8px rgba(22,119,255,.09)}
+.type-card.on{border-color:var(--primary);background:var(--primary-light)}
+.type-card .tc-top{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.type-card .tc-ic{font-size:14px}
+.type-card b{font-size:11.5px;color:var(--text-primary);font-weight:600;white-space:nowrap}
+.type-card small{font-size:10px;color:var(--text-secondary);line-height:1.4;white-space:nowrap}
+.type-card .tc-tag{font-size:9.5px;color:var(--primary);background:#edf4ff;border-radius:4px;padding:1px 5px;align-self:flex-start}
+.type-desc{margin-top:8px;font-size:11.5px;color:var(--text-secondary);line-height:1.6;background:#fafbfc;border-radius:6px;padding:7px 9px}
+.type-desc b{color:var(--text-primary)}
+
+/* 模型选择 */
+.model-select{width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-size:12.5px;outline:none;background:#fff;cursor:pointer;color:var(--text-primary)}
+.model-select:focus{border-color:var(--primary)}
+.model-hint{font-size:11px;color:var(--text-secondary);margin-top:6px;line-height:1.6}
+.model-hint b{color:var(--primary);font-weight:600}
+.model-info{display:none;margin-top:8px;border:1px dashed var(--border);border-radius:6px;background:#fafbfc;padding:8px 10px;font-size:11px;line-height:1.7;color:var(--text-secondary)}
+.model-info.show{display:block}
+.model-info .mi-t{font-size:11.5px;font-weight:600;color:var(--text-primary);margin-bottom:4px}
+
+/* 表单 */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fi{display:flex;flex-direction:column;gap:4px}
+.fi.full{grid-column:1/-1}
+.fi label{font-size:11.5px;color:var(--text-secondary)}
+.fi label .req{color:var(--danger);font-style:normal;margin-left:2px}
+.fi input,.fi select,.fi textarea{width:100%;padding:6px 9px;border:1px solid var(--border);border-radius:6px;font-size:12.5px;outline:none;background:#fff;color:var(--text-primary)}
+.fi textarea{resize:vertical;min-height:62px;line-height:1.6}
+.fi input:focus,.fi select:focus,.fi textarea:focus{border-color:var(--primary)}
+.fi .hint{font-size:10.5px;color:#96a2b4}
+.upload-box{border:1px dashed var(--border);border-radius:6px;background:#fafbfc;padding:12px;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.upload-box:hover{border-color:var(--primary);background:var(--primary-light)}
+.upload-box .up-ic{font-size:20px}
+.upload-box .up-t{font-size:11.5px;color:var(--text-primary)}
+.upload-box .up-h{font-size:10px;color:var(--text-secondary);line-height:1.5}
+.chk-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.chk{font-size:11px;padding:4px 9px;border:1px solid var(--border);border-radius:14px;background:#fff;color:var(--text-secondary);cursor:pointer;user-select:none}
+.chk:hover{border-color:var(--primary);color:var(--primary)}
+.chk.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.edu-footer{flex-shrink:0;background:#fff;padding:12px 18px;border-top:1px solid var(--border);box-shadow:0 -2px 8px rgba(0,0,0,.03)}
+.gen-btn{width:100%;padding:10px;border:none;border-radius:6px;background:var(--primary);color:#fff;font-size:13.5px;font-weight:600;cursor:pointer}
+.gen-btn:hover{background:var(--primary-hover)}
+.gen-btn:disabled{opacity:.6;cursor:not-allowed}
+.cost-line{font-size:11px;color:var(--text-secondary);text-align:center;margin-top:6px}
+
+/* 结果区 */
+.res-head{padding:12px 18px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.res-head h3{font-size:14px;font-weight:600}
+.res-head .cnt{font-size:11px;color:var(--text-secondary)}
+.res-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#b0b8c4;gap:8px;font-size:12.5px}
+.empty .em-ic{font-size:34px;opacity:.55}
+.rec{border:1px solid var(--border);border-radius:8px;overflow:hidden;flex-shrink:0}
+.rec-top{padding:10px 12px;background:#fafbfc;display:flex;align-items:center;gap:8px;border-bottom:1px solid #f0f0f0}
+.rec-top .rt-ic{font-size:15px}
+.rec-top b{font-size:12.5px;flex:1}
+.rec-top .rt-time{font-size:10.5px;color:var(--text-secondary)}
+.rec-meta{padding:8px 12px;display:flex;flex-wrap:wrap;gap:5px;border-bottom:1px solid #f5f5f5}
+.meta-chip{font-size:10.5px;padding:2px 7px;border-radius:10px;background:var(--primary-light);color:var(--primary)}
+.rec-detail{border-top:1px solid #f5f5f5}
+.rec-detail summary{padding:8px 12px;font-size:11px;color:var(--text-secondary);cursor:pointer;user-select:none;list-style:none}
+.rec-detail summary:before{content:'▸ ';color:var(--primary)}
+.rec-detail[open] summary:before{content:'▾ '}
+.rec-detail summary:hover{color:var(--primary)}
+.rec-body{padding:10px 12px}
+.rec-sec{margin-bottom:10px}
+.rec-sec:last-child{margin-bottom:0}
+.rec-sec .rs-t{font-size:11.5px;font-weight:600;color:var(--primary);margin-bottom:5px}
+.rec-sec .rs-c{font-size:12px;line-height:1.75;color:var(--text-primary);white-space:pre-wrap;word-break:break-word}
+.rec-sec .rs-c.dim{color:var(--text-secondary)}
+.rec-acts{padding:8px 12px;border-top:1px solid #f5f5f5;display:flex;gap:6px;flex-wrap:wrap}
+.act{font-size:11px;padding:4px 9px;border:1px solid var(--border);border-radius:5px;background:#fff;color:var(--text-secondary);cursor:pointer}
+.act:hover{border-color:var(--primary);color:var(--primary)}
+.act-dl{border-color:var(--primary);color:var(--primary);font-weight:600}
+.act-dl:hover{background:var(--primary);color:#fff}
+.rec-loading{padding:26px;text-align:center;color:var(--text-secondary);font-size:12px}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;top:70px;right:24px;z-index:9999;padding:9px 14px;border-radius:6px;font-size:12.5px;box-shadow:var(--shadow-md);background:#fff;border:1px solid var(--border)}
+.toast.ok{background:var(--success-light);border-color:#b7eb8f;color:#389e0d}
+.toast.err{background:var(--danger-light);border-color:#ffccc7;color:#cf1322}
+/* ===== 真实产出物预览 ===== */
+.artifact{margin:10px 12px 12px;border:1px solid #d6e4ff;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 1px 6px rgba(22,119,255,.06)}
+.art-bar{display:flex;align-items:center;gap:6px;padding:7px 10px;background:#fafbfc;border-bottom:1px solid #f0f0f0}
+.art-bar .ab-t{font-size:11.5px;font-weight:600;color:var(--text-primary);flex:1}
+.art-bar .ab-btn{font-size:11px;padding:3px 8px;border:1px solid var(--border);border-radius:5px;background:#fff;color:var(--text-secondary);cursor:pointer}
+.art-bar .ab-btn:hover{border-color:var(--primary);color:var(--primary)}
+.art-bar .ab-btn:disabled{opacity:.4;cursor:not-allowed}
+.art-stage{background:#eef2f7;padding:18px;display:flex;align-items:center;justify-content:center;min-height:220px;position:relative}
+.art-stage:before{content:'产物预览';position:absolute;left:8px;top:6px;font-size:9px;color:#8fa3bf;letter-spacing:.06em}
+/* 幻灯片 */
+.slide{width:100%;max-width:420px;aspect-ratio:16/9;background:#fff;border-radius:4px;box-shadow:0 4px 16px rgba(0,0,0,.12);padding:20px 24px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.slide:before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--primary)}
+.slide .sl-tag{font-size:9px;color:var(--primary);letter-spacing:.08em;text-transform:uppercase}
+.slide h4{font-size:17px;margin:6px 0 12px;color:#1a2b45;line-height:1.35}
+.slide ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+.slide li{font-size:11px;color:#43536b;line-height:1.55;padding-left:12px;position:relative}
+.slide li:before{content:'';position:absolute;left:0;top:6px;width:5px;height:5px;border-radius:50%;background:var(--primary)}
+.slide .sl-no{position:absolute;right:14px;bottom:10px;font-size:9.5px;color:#b0b8c4}
+/* 动画 / 视频播放器 */
+.player{width:100%;max-width:420px;aspect-ratio:16/9;border-radius:4px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.12);position:relative;background:linear-gradient(135deg,#1b2a4a,#2d4a7c)}
+.player .pl-scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;text-align:center;padding:20px;transition:opacity .3s}
+.player .pl-scene .pl-ic{font-size:30px}
+.player .pl-scene .pl-tt{font-size:14px;font-weight:600}
+.player .pl-scene .pl-sub{font-size:10.5px;opacity:.8;line-height:1.6}
+.player .pl-badge{position:absolute;left:10px;top:10px;font-size:9.5px;background:rgba(0,0,0,.35);color:#fff;padding:2px 7px;border-radius:10px}
+.player .pl-time{position:absolute;right:10px;bottom:10px;font-size:9.5px;color:rgba(255,255,255,.85)}
+.player .pl-progress{position:absolute;left:0;bottom:0;height:3px;background:var(--primary);transition:width .3s}
+/* 海报 / 主视觉 */
+.poster{width:210px;aspect-ratio:3/4;background:#fff;border-radius:3px;box-shadow:0 4px 16px rgba(0,0,0,.14);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.poster .po-top{flex:1;background:linear-gradient(150deg,#1677ff 0%,#69b1ff 55%,#e6f4ff 100%);position:relative;display:flex;align-items:center;justify-content:center}
+.poster .po-top .po-shape{width:76px;height:76px;border:3px solid rgba(255,255,255,.85);border-radius:18px;transform:rotate(18deg)}
+.poster .po-top .po-shape:after{content:'';position:absolute;width:40px;height:40px;border:3px solid rgba(255,255,255,.6);border-radius:50%}
+.poster .po-body{padding:10px 12px;background:#fff}
+.poster .po-title{font-size:13px;font-weight:700;color:#1a2b45;line-height:1.3}
+.poster .po-sub{font-size:9px;color:#8390a2;margin-top:4px;line-height:1.5}
+.poster .po-info{margin-top:7px;font-size:8.5px;color:#60718b;border-top:1px dashed #e0e7f1;padding-top:6px;line-height:1.6}
+.poster.wide{width:300px;aspect-ratio:16/9}
+.poster.wide .po-top{flex:1}
+/* 批阅标注 */
+.review{width:100%;max-width:420px;background:#fff;border-radius:4px;box-shadow:0 4px 16px rgba(0,0,0,.1);padding:16px 18px;font-size:11.5px;line-height:2.1;color:#334}
+.review .rv-line{margin-bottom:8px}
+.review .rv-err{background:#fff1f0;border-bottom:2px solid #ff4d4f;padding:1px 2px;cursor:help}
+.review .rv-ok{background:#f6ffed;border-bottom:2px solid #52c41a;padding:1px 2px}
+.review .rv-up{background:#e6f4ff;border-radius:3px;padding:1px 4px;color:#1677ff}
+.review .rv-h{font-size:11px;font-weight:600;color:var(--primary);margin:10px 0 4px}
+.review .rv-list{font-size:10.5px;color:var(--text-secondary);line-height:1.8}
+/* 学情画像 */
+.diag{width:100%;max-width:420px;background:#fff;border-radius:4px;box-shadow:0 4px 16px rgba(0,0,0,.1);padding:14px 16px}
+.diag .dg-h{font-size:11.5px;font-weight:600;color:var(--text-primary);margin-bottom:8px}
+.diag .dg-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.diag .dg-lb{font-size:10px;color:var(--text-secondary);width:74px;flex-shrink:0}
+.diag .dg-track{flex:1;height:7px;background:#f0f2f5;border-radius:4px;overflow:hidden}
+.diag .dg-fill{height:100%;border-radius:4px;background:var(--primary)}
+.diag .dg-fill.low{background:#ff4d4f}
+.diag .dg-fill.mid{background:#faad14}
+.diag .dg-v{font-size:10px;color:var(--text-primary);width:34px;text-align:right}
+.diag .dg-weak{margin-top:9px;font-size:10.5px;color:#cf1322;background:#fff1f0;border-radius:5px;padding:6px 8px;line-height:1.6}
+/* 题目 / 教案 / 口播稿 / 通知 / 备课包 */
+.qpaper{width:100%;max-width:420px;background:#fff;border-radius:4px;box-shadow:0 4px 16px rgba(0,0,0,.1);padding:14px 18px;max-height:250px;overflow-y:auto}
+.qpaper .qp-h{font-size:12px;font-weight:700;color:#1a2b45;margin-bottom:4px}
+.qpaper .qp-sub{font-size:9.5px;color:#8390a2;margin-bottom:9px}
+.qpaper .qp-q{font-size:10.5px;color:#334;line-height:1.7;margin-bottom:7px;padding-bottom:7px;border-bottom:1px dashed #eef0f3}
+.qpaper .qp-q b{color:var(--primary)}
+.qpaper .qp-opt{font-size:10px;color:#60718b;line-height:1.7;padding-left:10px}
+.qpaper .qp-ans{font-size:9.5px;color:#389e0d;background:#f6ffed;border-radius:3px;padding:1px 5px;margin-left:4px}
+.lesson-tbl{width:100%;max-width:420px;background:#fff;border-radius:4px;box-shadow:0 4px 16px rgba(0,0,0,.1);overflow:hidden;font-size:10px}
+.lesson-tbl table{width:100%;border-collapse:collapse}
+.lesson-tbl th{background:#eef4ff;color:#1d60c9;font-size:9.5px;padding:6px 7px;text-align:left;font-weight:600}
+.lesson-tbl td{padding:6px 7px;border-top:1px solid #f0f2f5;color:#43536b;line-height:1.5;vertical-align:top}
+.lesson-tbl td:first-child{color:var(--primary);white-space:nowrap}
+.scriptcard{width:100%;max-width:420px;background:#fff;border-radius:4px;box-shadow:0 4px 16px rgba(0,0,0,.1);padding:12px 16px;max-height:250px;overflow-y:auto}
+.scriptcard .sc-h{font-size:12px;font-weight:700;color:#1a2b45;margin-bottom:9px}
+.scriptcard .sc-seg{display:flex;gap:8px;margin-bottom:9px}
+.scriptcard .sc-time{font-size:9.5px;color:var(--primary);background:#edf4ff;border-radius:4px;padding:3px 6px;height:fit-content;white-space:nowrap}
+.scriptcard .sc-txt{font-size:10.5px;color:#43536b;line-height:1.7}
+.notice-paper{width:100%;max-width:420px;background:#fff;border-radius:4px;box-shadow:0 4px 16px rgba(0,0,0,.1);padding:18px 22px}
+.notice-paper .np-h{font-size:14px;font-weight:700;color:#1a2b45;text-align:center;margin-bottom:12px}
+.notice-paper .np-p{font-size:10.5px;color:#43536b;line-height:1.9;margin-bottom:7px}
+.notice-paper .np-sign{font-size:10px;color:#8390a2;text-align:right;margin-top:12px}
+.preppack{width:100%;max-width:420px;background:#fff;border-radius:4px;box-shadow:0 4px 16px rgba(0,0,0,.1);padding:12px 16px;max-height:250px;overflow-y:auto}
+.preppack .pp-h{font-size:11.5px;font-weight:700;color:#1a2b45;margin-bottom:8px}
+.preppack .pp-sec{font-size:10px;font-weight:600;color:var(--primary);margin:8px 0 4px}
+.preppack .pp-words{display:flex;flex-wrap:wrap;gap:4px}
+.preppack .pp-w{font-size:10px;background:#f0f5ff;color:#1d60c9;border-radius:4px;padding:2px 7px}
+.preppack .pp-cards{display:flex;gap:6px}
+.preppack .pp-c{flex:1;background:#fafbfc;border:1px solid #eef0f3;border-radius:5px;padding:7px;font-size:9.5px;color:#60718b;line-height:1.5;text-align:center}
+.preppack .pp-c .pc-ic{font-size:16px;display:block;margin-bottom:3px}
+/* 结构化文档 */
+.docview{width:100%;max-width:420px;background:#fff;border-radius:4px;box-shadow:0 4px 16px rgba(0,0,0,.1);padding:14px 18px;max-height:230px;overflow-y:auto}
+.docview .dv-h{font-size:13px;font-weight:700;color:#1a2b45;margin-bottom:8px}
+.docview .dv-s{font-size:11px;font-weight:600;color:var(--primary);margin:9px 0 4px}
+.docview .dv-p{font-size:10.5px;color:#43536b;line-height:1.75;white-space:pre-wrap}
+@media(max-width:960px){.main{margin-left:0}.edu-layout{flex-direction:column}.edu-panel{width:100%;flex-shrink:0;max-height:52%}}
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar-root"></aside>
+<header class="topbar" id="topbar-root"></header>
+<main class="main">
+  <div class="edu-layout">
+    <!-- 左侧配置 -->
+    <div class="edu-panel">
+      <div class="edu-scroll">
+      <div class="panel-sec">
+        <div class="sec-row"><span class="sec-label">产出类型</span><span class="cnt" style="font-size:11px;color:var(--text-secondary)" id="typeCnt">12 类教育场景 · 左右滑动</span></div>
+        <p class="tip">先选要产出什么，表单与模型会随类型切换；生成后可下载产物文件。</p>
+        <div class="type-grid" id="typeGrid"></div>
+        <div class="type-desc" id="typeDesc"></div>
+      </div>
+      <div class="panel-sec">
+        <div class="sec-row"><span class="sec-label">选择模型</span><span class="lnk" onclick="toggleModelInfo()" id="modelInfoLnk">模型说明 ▾</span></div>
+        <select class="model-select" id="modelSel" onchange="pickModel(this.value)"></select>
+        <div class="model-hint" id="modelHint"></div>
+        <div class="model-info" id="modelInfo"></div>
+      </div>
+      <div class="panel-sec">
+        <div class="sec-row"><span class="sec-label" id="formTitle">配置</span><span class="lnk" onclick="resetForm()">重置</span></div>
+        <div class="form-grid" id="formGrid"></div>
+      </div>
+      </div><!-- /edu-scroll -->
+      <div class="edu-footer">
+        <button class="gen-btn" id="genBtn" onclick="generate()">生成 · <span id="costVal">30</span> 积分</button>
+        <div class="cost-line">生成后可下载产物文件</div>
+      </div>
+    </div>
+    <!-- 右侧结果 -->
+    <div class="edu-result">
+      <div class="res-head"><h3>生成记录</h3><span class="cnt" id="resCnt">0 条</span></div>
+      <div class="res-list" id="resList"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+/* ===== 教育场景产出类型 ===== */
+const EDU_TYPES = [
+  {key:'grading',  ic:'🔍', name:'智能批阅',         tag:'测评',     desc:'作文拍照上传，逐层标注 + 升级参考',  cost:30},
+  {key:'visual',   ic:'🎨', name:'教研活动视觉物料', tag:'教研',     desc:'活动主视觉 / KV 描述与配色',        cost:30},
+  {key:'poster',   ic:'🖼', name:'公开课海报',       tag:'招生宣传', desc:'海报文案 + 视觉描述 + 尺寸',        cost:30},
+  {key:'lesson',   ic:'📝', name:'教学设计与教案',   tag:'备课',     desc:'目标 / 重难点 / 环节 / 评价',       cost:25},
+  {key:'script',   ic:'🎙', name:'微课口播脚本',     tag:'数字内容', desc:'分段讲解脚本 + 时长',               cost:25},
+  {key:'exercise', ic:'✏️', name:'练习与测评题',     tag:'测评',     desc:'题目 + 答案 + 解析',                cost:25},
+  {key:'notice',   ic:'📣', name:'招生与家校通知',   tag:'沟通',     desc:'通知 / 宣传 / 家校沟通文案',        cost:20},
+  {key:'animation',ic:'🎬', name:'知识点动画',       tag:'数字内容', desc:'镜头脚本 + 时长 / 比例',            cost:35},
+  {key:'prep',     ic:'📚', name:'智能备课',         tag:'备课',     desc:'限定教材 / 单元 / 词汇难度，融本土文化', cost:30},
+  {key:'ppt',      ic:'📑', name:'课件 PPT',        tag:'课堂交付', desc:'页纲 + 每页要点，可直接照着做课件', cost:30},
+  {key:'diagnosis',ic:'📊', name:'学情诊断',         tag:'测评',     desc:'单元检测后自动出班级与个人画像',    cost:30},
+  {key:'coursevid',ic:'🎞', name:'关联视频生成',     tag:'数字内容', desc:'由小教案直接生成课程视频',          cost:40}
+];
+/* ===== 模型池：与 AI 视频生成一致，模型为主配置项，切换联动价格 / 能力 / 可用参数 =====
+ * types 声明该模型适配的产出类型；caps 为模型能力上限，用于收敛专属字段与生成结果。 */
+const EDU_MODELS = [
+  {key:'edu-doc',   name:'Edu-Doc 教育文档大模型', color:'var(--primary)', price:25, billing:'次',
+   types:['ppt','lesson','script','exercise','notice','prep','grading','diagnosis'], strength:'教学结构与文字表达，长文档稳定',
+   caps:{maxPages:30,maxQuestions:20,maxMinutes:10}, desc:'面向备课与教研文本优化，输出结构清晰、口径克制；适合课件页纲、教案、测评题与通知文案。'},
+  {key:'qwen-edu',  name:'Qwen3.8-Flash 教育版',   color:'#6236ff', price:15, billing:'次',
+   types:['ppt','lesson','script','exercise','notice','prep','grading','diagnosis'], strength:'响应快，适合轻量 drafts',
+   caps:{maxPages:15,maxQuestions:10,maxMinutes:8}, desc:'轻量快速，适合草稿与短文案；长课件与大题量建议换 Edu-Doc。'},
+  {key:'edu-vision',name:'Edu-Vision 教育视觉模型', color:'var(--tencent)', price:30, billing:'次',
+   types:['visual','poster'], strength:'教育场景视觉构图与版式',
+   caps:{sizes:['16:9 横版','A3 竖版','A2 竖版','1:1 方形','9:16 竖版']}, desc:'针对教研物料与公开课海报训练，构图留白与信息层级稳定，不生成真实人物与校徽。'},
+  {key:'seedream',  name:'Seedream 5.0 Pro',       color:'#1677ff', price:25, billing:'次',
+   types:['visual','poster'], strength:'画质精细，风格还原度高',
+   caps:{sizes:['16:9 横版','1:1 方形','9:16 竖版']}, desc:'通用高精度图像模型，适合风格化主视觉；教育信息层级需在设计建议中额外说明。'},
+  {key:'edu-motion',name:'Edu-Motion 知识点动画',   color:'#fa8c16', price:35, billing:'次',
+   types:['animation','coursevid'], strength:'教学示意动画与分步演示',
+   caps:{seconds:['15 秒','30 秒','60 秒','90 秒']}, desc:'面向知识点分步演示，镜头平稳、每步停留充分；不出现真实人物与文字水印。'},
+  {key:'viduq3',    name:'Vidu-Video-q3.0-pro',     color:'var(--primary)', price:20, billing:'次',
+   types:['animation','coursevid'], strength:'通用视频生成，音画同出',
+   caps:{seconds:['15 秒','30 秒','60 秒']}, desc:'通用视频模型，适合动态演示与课程短片；教学节奏与标注需在脚本中额外说明。'},
+  {key:'edu-analyze',name:'Edu-Analyze 学情分析',   color:'#13c2c2', price:30, billing:'次',
+   types:['grading','diagnosis'], strength:'作文逐层批阅与学情画像',
+   caps:{dims:['拼写','时态','从句','衔接词','篇章逻辑']}, desc:'面向作文批阅与单元学情分析：逐层标注错误、给出词汇句式升级参考，并按题型定位薄弱点。'},
+  {key:'edu-course', name:'Edu-Course 课程视频',     color:'#eb2f96', price:40, billing:'次',
+   types:['coursevid'], strength:'教案转课程视频，分镜自动编排',
+   caps:{seconds:['3 分钟','5 分钟','8 分钟','10 分钟']}, desc:'读取小教案自动编排分镜与讲解节奏，生成可直接用于课堂或预习的课程视频。'}
+];
+const STAGES=['学前','小学','初中','高中','职教','高教','培训'];
+const SUBJECTS=['语文','数学','英语','物理','化学','生物','历史','地理','政治','信息技术','通用技术','艺术','体育','专业课'];
+const STYLES=['清新活泼','稳重学术','极简现代','国风雅致','科技感','手绘温暖'];
+
+/* 每类专属字段（除公共字段外） */
+const TYPE_FIELDS = {
+  ppt:[{k:'pages',l:'页数',t:'select',o:['8—10 页','12—15 页','18—22 页','25—30 页']},
+       {k:'focus',l:'内容侧重',t:'checks',o:['概念讲解','例题演示','课堂互动','小结与作业','图示与案例']}],
+  visual:[{k:'usage',l:'物料用途',t:'select',o:['教研活动主 KV','会场背景板','PPT 封面','公众号头图','证书 / 铭牌']},
+          {k:'size',l:'尺寸',t:'select',o:['16:9 横版','A3 竖版','1:1 方形','9:16 竖版']}],
+  poster:[{k:'course',l:'公开课主题',t:'text',ph:'如：函数的单调性'},
+          {k:'size',l:'海报尺寸',t:'select',o:['A3 竖版','A2 竖版','9:16 竖版','1:1 方形']},
+          {k:'include',l:'必含信息',t:'checks',o:['时间地点','主讲教师','适合年级','报名方式','主办单位']}],
+  lesson:[{k:'minutes',l:'课时长度',t:'select',o:['40 分钟','45 分钟','90 分钟（连堂）']},
+          {k:'model',l:'教学模式',t:'select',o:['讲授式','探究式','项目式','翻转课堂','混合式']}],
+  script:[{k:'minutes',l:'视频时长',t:'select',o:['3 分钟','5 分钟','8 分钟','10 分钟']},
+          {k:'tone',l:'讲述语气',t:'select',o:['亲切口语','严谨清晰','活泼引导','竞赛冲刺']}],
+  exercise:[{k:'qcount',l:'题目数量',t:'select',o:['5 题','10 题','15 题','20 题']},
+            {k:'qtype',l:'题型',t:'checks',o:['选择题','填空题','判断题','简答题','综合应用题']},
+            {k:'diff',l:'难度',t:'select',o:['基础','中等','较难','梯度混合']}],
+  notice:[{k:'audience',l:'受众',t:'select',o:['家长','学生','社会考生','校内教师','合作单位']},
+          {k:'channel',l:'发布渠道',t:'select',o:['公众号','家校群','校园公告','短信','招生简章']}],
+  animation:[{k:'seconds',l:'动画时长',t:'select',o:['15 秒','30 秒','60 秒','90 秒']},
+             {k:'ratio',l:'画面比例',t:'select',o:['16:9 横版','9:16 竖版','1:1 方形']}],
+  grading:[{k:'upload',l:'作文照片',t:'upload',ph:'点击上传作文照片（演示可不传，用示例文本）'},
+           {k:'dims',l:'批阅维度',t:'checks',o:['拼写','时态','从句','衔接词','篇章逻辑']},
+           {k:'level',l:'学段水平',t:'select',o:['小学高段','初中','高中','大学']}],
+  prep:[{k:'edition',l:'教材版本',t:'select',o:['人教版','北师大版','外研版','苏教版','部编版','校本教材']},
+        {k:'unit',l:'单元主题',t:'text',ph:'如：Unit 3 Travel Journal'},
+        {k:'wordlevel',l:'词汇难度',t:'select',o:['课标基础','课标进阶','拓展拔高']},
+        {k:'culture',l:'本土文化素材',t:'checks',o:['地域风物','传统节庆','非遗工艺','乡土故事','地方史迹']}],
+  diagnosis:[{k:'exam',l:'单元检测',t:'select',o:['第一单元测试','第二单元测试','期中检测','期末检测','随堂小测']},
+             {k:'scope',l:'诊断范围',t:'checks',o:['班级画像','个人画像','薄弱题型点名','趋势对比']}],
+  coursevid:[{k:'lesson',l:'关联小教案',t:'select',o:['最近生成的教案','本课教案草稿','自定义教案']},
+             {k:'minutes',l:'视频时长',t:'select',o:['3 分钟','5 分钟','8 分钟','10 分钟']},
+             {k:'style',l:'讲解风格',t:'select',o:['板书讲授','图文演示','情境动画','真人出镜（示意）']}]
+};
+
+let curType='grading';
+let curModel='edu-analyze';
+let formValues={};
+let kitMine=[];
+let RECORDS=[];
+let myQuota = Infinity; /* 测试账号：额度不限 */
+let recSeq=0;
+let generating=false;
+const KIT_STORE='enterprise-edu-kits-v1';
+const REC_STORE='enterprise-edu-records-v1';
+
+function showToast(msg,type){
+  const t=document.createElement('div');t.className='toast '+(type||'ok');t.textContent=msg;
+  document.body.appendChild(t);setTimeout(()=>t.remove(),2600);
+}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function nowText(){const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
+function curTypeDef(){return EDU_TYPES.find(t=>t.key===curType)}
+function curModelDef(){return EDU_MODELS.find(m=>m.key===curModel)||EDU_MODELS[0]}
+function modelsFor(type){return EDU_MODELS.filter(m=>m.types.includes(type))}
+function renderModelSel(){
+  const list=modelsFor(curType);
+  if(!list.some(m=>m.key===curModel))curModel=list[0].key;
+  const sel=document.getElementById('modelSel');
+  if(sel)sel.innerHTML=list.map(m=>`<option value="${m.key}" ${m.key===curModel?'selected':''}>${m.name}</option>`).join('');
+  renderModelHint();
+}
+function renderModelHint(){
+  const m=curModelDef();
+  const hint=document.getElementById('modelHint');
+  if(hint)hint.innerHTML=m.strength;
+  const box=document.getElementById('modelInfo');
+  if(box)box.innerHTML='<div class="mi-t">'+m.name+'</div>'+m.desc+
+    (m.caps.maxPages?'<br>能力上限：最长 '+m.caps.maxPages+' 页课件 / '+m.caps.maxQuestions+' 题 / '+m.caps.maxMinutes+' 分钟脚本':'')+
+    (m.caps.sizes?'<br>支持尺寸：'+m.caps.sizes.join('、'):'')+
+    (m.caps.seconds?'<br>支持时长：'+m.caps.seconds.join('、'):'');
+}
+function toggleModelInfo(){const b=document.getElementById('modelInfo');if(b){b.classList.toggle('show');document.getElementById('modelInfoLnk').textContent=b.classList.contains('show')?'收起说明 ▴':'模型说明 ▾'}}
+function pickModel(k){
+  if(generating){showToast('请先等待当前生成完成','err');renderModelSel();return}
+  curModel=k;
+  /* 切换模型后按能力上限收敛已选值，避免超出模型能力 */
+  clampFormToModel();
+  renderModelSel();renderForm();renderCost();
+}
+function clampFormToModel(){
+  const caps=curModelDef().caps;
+  if(caps.maxPages&&formValues.pages&&parseInt(formValues.pages)>caps.maxPages)formValues.pages='8—10 页';
+  if(caps.maxQuestions&&formValues.qcount&&parseInt(formValues.qcount)>caps.maxQuestions)formValues.qcount='5 题';
+  if(caps.maxMinutes&&formValues.minutes&&parseInt(formValues.minutes)>caps.maxMinutes)formValues.minutes='3 分钟';
+  if(caps.sizes&&formValues.size&&!caps.sizes.includes(formValues.size))formValues.size=caps.sizes[0];
+  if(caps.seconds&&formValues.seconds&&!caps.seconds.includes(formValues.seconds))formValues.seconds=caps.seconds[0];
+}
+function costOf(){return curModelDef().price}
+
+/* ===== 渲染产出类型 ===== */
+function renderTypes(){
+  document.getElementById('typeGrid').innerHTML=EDU_TYPES.map(t=>`
+    <button class="type-card ${curType===t.key?'on':''}" onclick="pickType('${t.key}')">
+      <span class="tc-top"><span class="tc-ic">${t.ic}</span><b>${t.name}</b></span>
+      <small>${t.desc}</small><span class="tc-tag">${t.tag}</span>
+    </button>`).join('');
+  const td=curTypeDef();
+  document.getElementById('typeCnt').textContent=EDU_TYPES.length+' 类教育场景 · 左右滑动';
+  document.getElementById('typeDesc').innerHTML='<b>'+td.ic+' '+td.name+'</b>：'+td.desc+'　·　适配 '+modelsFor(curType).length+' 个模型';
+  const on=document.querySelector('.type-card.on');if(on&&on.scrollIntoView)try{on.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}
+}
+function pickType(k){
+  if(generating){showToast('请先等待当前生成完成','err');return}
+  curType=k;formValues={};renderTypes();renderModelSel();renderForm();renderCost();
+}
+
+/* ===== 渲染表单（公共 + 专属） ===== */
+function commonFields(){
+  return [
+    {k:'stage',l:'学段',t:'select',o:STAGES,def:'小学'},
+    {k:'subject',l:'学科',t:'select',o:SUBJECTS,def:'数学'},
+    {k:'topic',l:'主题 / 课题',t:'text',ph:'如：分数的初步认识',req:true},
+    {k:'style',l:'整体风格',t:'select',o:STYLES,def:'清新活泼'}
+  ];
+}
+function renderForm(){
+  const td=curTypeDef();
+  document.getElementById('formTitle').textContent=td.name+' · 配置';
+  const caps=curModelDef().caps;
+  clampFormToModel();
+  const fs=[...commonFields(),...(TYPE_FIELDS[curType]||[])].map(f=>{
+    /* 模型能力上限收敛候选值：与 AI 视频生成「切换模型联动参数」一致 */
+    if(f.k==='pages'&&caps.maxPages)return {...f,o:f.o.filter(o=>parseInt(o)<=caps.maxPages)};
+    if(f.k==='qcount'&&caps.maxQuestions)return {...f,o:f.o.filter(o=>parseInt(o)<=caps.maxQuestions)};
+    if(f.k==='minutes'&&caps.maxMinutes&&f.o[0].includes('分钟'))return {...f,o:f.o.filter(o=>parseInt(o)<=caps.maxMinutes)};
+    if((f.k==='size')&&caps.sizes)return {...f,o:f.o.filter(o=>caps.sizes.includes(o))};
+    if((f.k==='seconds')&&caps.seconds)return {...f,o:f.o.filter(o=>caps.seconds.includes(o))};
+    return f;
+  });
+  document.getElementById('formGrid').innerHTML=fs.map(f=>{
+    let body='';
+    if(f.t==='select'){
+      const v=formValues[f.k]||f.def||f.o[0];
+      body=`<select onchange="setVal('${f.k}',this.value)">${f.o.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
+      if(!(f.k in formValues))formValues[f.k]=v;
+    }else if(f.t==='text'){
+      body=`<textarea placeholder="${f.ph||''}" oninput="setVal('${f.k}',this.value)">${esc(formValues[f.k]||'')}</textarea>`;
+    }else if(f.t==='upload'){
+      const v=formValues[f.k]||'';
+      body=`<div class="upload-box" onclick="mockUpload('${f.k}')"><span class="up-ic">📷</span><span class="up-t">${v?esc(v):'点击上传作文照片'}</span><span class="up-h">${f.ph||''}</span></div>`;
+    }else if(f.t==='checks'){
+      const arr=formValues[f.k]||[f.o[0]];
+      if(!(f.k in formValues))formValues[f.k]=arr;
+      body=`<div class="chk-row">${f.o.map(o=>`<span class="chk ${arr.includes(o)?'on':''}" onclick="toggleChk('${f.k}','${o}')">${o}</span>`).join('')}</div>`;
+    }
+    return `<div class="fi ${f.t==='text'||f.t==='checks'?'full':''}"><label>${f.l}${f.req?'<i class="req">*</i>':''}</label>${body}</div>`;
+  }).join('');
+}
+function setVal(k,v){formValues[k]=v}
+function mockUpload(k){formValues[k]='已上传：作文照片_01.jpg（示例）';renderForm();showToast('已上传作文照片（演示）')}
+function toggleChk(k,v){
+  const a=formValues[k]||[];const i=a.indexOf(v);
+  i>=0?a.splice(i,1):a.push(v);formValues[k]=a;renderForm();
+}
+function resetForm(){formValues={};renderForm();showToast('已重置配置')}
+function renderCost(){
+  const c=costOf();
+  const btn=document.getElementById('genBtn');
+  if(btn)btn.innerHTML='生成 · <span id="costVal">'+c+'</span> 积分';
+}
+
+/* ===== 我的套件（功能暂缓，入口已隐藏；代码保留便于后续恢复） ===== */
+function renderMine(){
+  const box=document.getElementById('kitMine'); if(!box)return; /* 入口隐藏时直接返回 */
+  try{kitMine=JSON.parse(localStorage.getItem(KIT_STORE)||'[]')}catch(e){kitMine=[]}
+  box.innerHTML=kitMine.length
+    ? kitMine.map((k,i)=>`<span class="chk on" onclick="loadKit(${i})" title="载入">★ ${esc(k.name)}</span>`).join('')
+    : '<span style="font-size:11px;color:#b0b8c4">暂无，配置好后点「存为套件」</span>';
+}
+function saveKit(){
+  const name=prompt('给这套配置起个名字：',curTypeDef().name+' · '+(formValues.stage||''));
+  if(!name)return;
+  kitMine.push({name:String(name).slice(0,20),type:curType,model:curModel,values:JSON.parse(JSON.stringify(formValues))});
+  localStorage.setItem(KIT_STORE,JSON.stringify(kitMine));
+  renderMine();showToast('已存为我的套件');
+}
+function loadKit(i){
+  const k=kitMine[i];if(!k)return;
+  curType=k.type;formValues=JSON.parse(JSON.stringify(k.values));
+  if(k.model&&modelsFor(curType).some(m=>m.key===k.model))curModel=k.model;
+  renderTypes();renderModelSel();renderForm();renderCost();showToast('已载入「'+k.name+'」');
+}
+
+/* ===== 生成 ===== */
+function validate(){
+  const topic=(formValues.topic||'').trim();
+  if(!topic){showToast('请填写主题 / 课题','err');return false}
+  if(myQuota<costOf()){showToast('额度不足','err');return false}
+  return true;
+}
+function generate(){
+  if(generating)return;
+  if(!validate())return;
+  const td=curTypeDef();
+  generating=true;
+  const btn=document.getElementById('genBtn');btn.disabled=true;
+  const model=curModelDef();
+  const rec={id:++recSeq,time:nowText(),status:'running',type:curType,typeName:td.name,ic:td.ic,
+             topic:(formValues.topic||'').trim(),model:model.key,modelName:model.name,
+             values:JSON.parse(JSON.stringify(formValues)),cost:costOf(),sections:[]};
+  RECORDS.unshift(rec);renderRecords();
+  setTimeout(()=>{
+    rec.sections=[{title:'生成模型',content:model.name+' · '+model.strength,dim:true}].concat(buildResult(rec));
+    rec.status='done';
+    myQuota-=rec.cost;
+    persist();
+    generating=false;btn.disabled=false;
+    renderRecords();renderCost();
+    showToast('「'+td.name+'」已生成');
+  },1400);
+}
+function buildResult(r){
+  const v=r.values,t=v.topic,s=v.stage||'小学',sub=v.subject||'数学';
+  const caps=(EDU_MODELS.find(m=>m.key===r.model)||EDU_MODELS[0]).caps;
+  const A=(title,content,dim)=>({title,content,dim:!!dim});
+  switch(r.type){
+    case 'ppt':{
+      const n=Math.min(parseInt(v.pages)||12,caps.maxPages||30),focus=(v.focus||[]).join('、')||'概念讲解';
+      const outline=[];
+      outline.push('第 1 页 · 封面：'+t+'（'+s+sub+'），'+v.style+'版式，含课题与课时信息');
+      outline.push('第 2 页 · 学习目标：3 条可观察的行为目标，对应本课重难点');
+      outline.push('第 3 页 · 情境导入：用一个贴近'+s+'学生经验的问题引出 '+t);
+      const mid=n-6;
+      for(let i=1;i<=Math.max(3,mid);i++) outline.push('第 '+(i+3)+' 页 · 知识点 '+i+'：围绕 '+t+' 的一个分点，配 1 个示例与 1 处图示位');
+      outline.push('第 '+(n-2)+' 页 · 课堂互动：'+focus+'，给出活动指令与预计用时');
+      outline.push('第 '+(n-1)+' 页 · 小结：以结构化清单回顾本课要点');
+      outline.push('第 '+n+' 页 · 作业与延伸：分层作业（基础 / 拓展各 1 项）');
+      return [A('课件页纲（'+n+' 页）',outline.join('\n')),A('制作建议','每页文字控制在 3—5 行，图示位留给示意图或实物照片；配色沿用「'+v.style+'」，标题字号统一。',true)];
+    }
+    case 'visual':{
+      const usage=v.usage||'教研活动主 KV',size=v.size||'16:9 横版';
+      return [A('主视觉描述',usage+'：以「'+t+'」为主题，'+v.style+'风格。画面用书本、图形与光线构成学习意象，中心留出活动名称与主办单位位置；避免具体校徽、人名与未经授权的字体。'),
+              A('配色与版式',size+'；主色取'+v.style+'对应的低饱和色系，辅以 1 个强调色；标题区占画面上三分之一，下方预留时间地点信息条。',true),
+              A('适配物料','同一主视觉可延展为会场背景板、PPT 封面、公众号头图与证书底纹，延展时只改尺寸不改核心图形。',true)];
+    }
+    case 'poster':{
+      const inc=(v.include||[]).join('、')||'时间地点、主讲教师';
+      return [A('海报文案','主标题：'+t+'｜'+s+sub+' 公开课\n副标题：把难点讲清楚的一节课\n落款信息：'+inc),
+              A('视觉描述',v.style+'风格，'+(v.size||'A3 竖版')+'。主体为一幅与 '+t+' 相关的示意图形，上方大标题、下方信息条，留出二维码位；不使用真实人物照片。',true),
+              A('文案核对','发布前需确认：'+inc+'；未定信息统一标注「待确认」，不写「名师」「唯一」等表述。',true)];
+    }
+    case 'lesson':{
+      return [A('教学目标','1. 能说出 '+t+' 的核心概念与适用条件。\n2. 能在给定情境中完成一次规范应用。\n3. 能用自己的话解释易错点。'),
+              A('重难点','重点：'+t+' 的基本原理；难点：从具体情境抽象到一般方法。'),
+              A('教学环节（'+(v.minutes||'45 分钟')+' · '+(v.model||'讲授式')+'）','导入 5 分钟 → 新知 15 分钟 → '+(v.model||'讲授式')+'活动 15 分钟 → 练习 7 分钟 → 小结与作业 3 分钟；每环节注明教师活动与学生活动。'),
+              A('评价方式','课堂观察 + 1 份当堂小测 + 课后作业，三者与目标逐条对应；不写空泛的「提升素养」。',true)];
+    }
+    case 'script':{
+      const m=v.minutes||'5 分钟';
+      return [A('口播脚本（'+m+' · '+(v.tone||'亲切口语')+'）',
+        '【开场 0:00—0:30】用一个问题引出 '+t+'，说明本节要解决的 1 个疑问。\n'+
+        '【讲解 1 0:30—2:00】先给定义，再举 1 个'+s+'熟悉的例子，明确适用条件。\n'+
+        '【讲解 2 2:00—'+m+'】用一道典型题走一遍完整思路，边讲边标注易错点。\n'+
+        '【收尾】一句话小结，并给出 1 道自测题（答案放在下一期）。'),
+        A('录制提示','每段配 1 张板书或示意图；语速按 '+m+' 总长控制，术语首次出现时用一句话解释；不出现具体教材页码与未经确认的数据。',true)];
+    }
+    case 'exercise':{
+      const n=Math.min(parseInt(v.qcount)||10,caps.maxQuestions||20),qt=(v.qtype||['选择题']).join('、'),d=v.diff||'梯度混合';
+      const lines=[];
+      for(let i=1;i<=Math.min(n,6);i++)lines.push(i+'. 【'+qt.split('、')[0]+'】围绕 '+t+' 的第 '+i+' 个考查点，给出 4 个选项 / 或填空位，'+d+'。');
+      if(n>6)lines.push('…（共 '+n+' 题，题型：'+qt+'，难度：'+d+'）');
+      return [A('题目（'+n+' 题 · '+d+'）',lines.join('\n')),
+              A('答案与解析','每题给出答案 + 1—2 句解析，写清考查点；解析只依据题设，不引入超出'+s+sub+'范围的知识。',true),
+              A('使用建议','可按「基础 / 提高」拆成两份；建议标注建议完成时间，不在题面出现分数或排名。',true)];
+    }
+    case 'notice':{
+      const aud=v.audience||'家长',ch=v.channel||'公众号';
+      return [A(academicTitle(t)+' · '+aud+'版（'+ch+'）',
+        '标题：关于「'+t+'」的通知\n'+
+        '正文：面向'+aud+'说明本次安排的背景、时间与需要配合的事项，分 3 点列出；结尾给出咨询方式与落款位。'),
+        A('发布核对','语气平实、信息完整；未定的时间地点与报名方式标注「待确认」；不写升学承诺、效果保证与绝对化用语。',true)];
+    }
+    case 'animation':{
+      return [A('动画脚本（'+(v.seconds||'30 秒')+' · '+(v.ratio||'16:9 横版')+'）',
+        '0—5 秒：出现课题 '+t+'，几何元素淡入构建问题情境。\n'+
+        '5—'+Math.round(parseInt(v.seconds||'30')*.7)+' 秒：分步演示 '+t+' 的关键过程，每一步配一句短标注。\n'+
+        '末段：图形合并为结论式画面，定格 3 秒，留出片尾位。'),
+        A('制作提示','扁平矢量风，'+v.style+'配色；镜头平稳、节奏温和，每步停留不少于 3 秒；不出现真实人物、校徽与文字水印。',true)];
+    }
+    case 'grading':{
+      const dims=(v.dims||['拼写','时态','从句','衔接词','篇章逻辑']).join('、');
+      return [A('逐层批阅维度',dims+'，从局部错误一路看到篇章逻辑。'),
+              A('出错标注','原文中标注：拼写 2 处、时态 3 处、从句结构 1 处、衔接词 2 处、篇章逻辑 1 处；每处给出错误类型与修改理由。'),
+              A('词汇句式升级参考','按 '+v.level+' 水平给出可替换的高级词汇与句式，标注适用语境；不改写原意、不替换超出该学段的表达。',true)];
+    }
+    case 'prep':{
+      const cult=(v.culture||['地域风物']).join('、');
+      return [A('备课限定条件',(v.edition||'人教版')+' · '+(v.unit||'本单元')+' · 词汇难度 '+(v.wordlevel||'课标基础')),
+              A('本土文化融入','选取 '+cult+' 作为素材，与 '+t+' 的知识点建立对应关系，给出 2 个课堂活动设计；素材描述只依据常识性介绍，不编造史料与数据。'),
+              A('教学资源清单','目标词汇表、文化素材图文包、课堂任务单、分层作业，共 4 项；难度与 '+v.wordlevel+' 对齐。',true)];
+    }
+    case 'diagnosis':{
+      const scope=(v.scope||['班级画像','个人画像','薄弱题型点名']).join('、');
+      return [A('诊断范围',(v.exam||'单元检测')+' · '+scope),
+              A('班级学情画像','按题型统计得分率，标出低于班级目标线的题型；给出整体优势与共性问题各 2 条。'),
+              A('个人学情画像','为每位学生生成个人画像：优势题型、薄弱题型、与班级均值的差值；不排名次、不给出公开比较。',true),
+              A('薄弱题型点名','点名需要重点讲评的题型，并关联到对应知识点与建议练习量。',true)];
+    }
+    case 'coursevid':{
+      const m=v.minutes||'5 分钟';
+      return [A('关联教案',(v.lesson||'最近生成的教案')+' · '+t),
+              A('分镜编排（'+m+' · '+(v.style||'板书讲授')+'）','导入 20% → 新知讲解 45% → 例题演示 25% → 小结 10%；每镜标注画面、讲解要点与停留时长。'),
+              A('视频产出说明','已按分镜生成课程视频文件（演示占位），可预览画面、查看时间轴，并下载产物文件。',true)];
+    }
+  }
+  return [A('内容','已按配置生成。',true)];
+}
+function academicTitle(t){return t.length>12?t.slice(0,12)+'…':t}
+
+/* ===== 真实产出物：按类型生成可预览 / 可交互的成品 ===== */
+function artSlides(r){
+  const v=r.values,t=v.topic||'',n=Math.min(parseInt(v.pages)||10,(EDU_MODELS.find(m=>m.key===r.model)||{}).caps?.maxPages||30);
+  const arr=[];
+  for(let i=1;i<=n;i++){
+    let h='',items=[];
+    if(i===1){h=t;items=[(v.stage||'小学')+(v.subject||'数学'),'课时：1 课时','整体风格：'+(v.style||'清新活泼')]}
+    else if(i===2){h='学习目标';items=['能说出 '+t+' 的核心概念与适用条件','能在给定情境中完成一次规范应用','能用自己的话解释常见易错点']}
+    else if(i===3){h='情境导入';items=['用一个贴近学生经验的问题引出 '+t,'给学生 1 分钟思考并写下猜想','不急于给结论，先收集不同想法']}
+    else if(i===n-2){h='课堂互动';items=[(v.focus||['概念讲解']).join(' / '),'活动指令与预计用时：5 分钟','巡视时记录 2 个典型回答']}
+    else if(i===n-1){h='本课小结';items=['用结构化清单回顾 '+t+' 的要点','对照目标逐条自评','留 1 个开放问题供课后思考']}
+    else if(i===n){h='作业与延伸';items=['基础题 2 项，巩固本课概念','拓展题 1 项，联系真实情境','下节课预告']}
+    else {h='知识点 '+(i-3);items=['围绕 '+t+' 的第 '+(i-3)+' 个分点展开','配 1 个示例与 1 处图示位','小结本页的一句话结论']}
+    arr.push({h,items});
+  }
+  return arr;
+}
+function artScenes(r){
+  const v=r.values,t=v.topic||'';
+  if(r.type==='coursevid')return [
+    {ic:'📖',tt:'课程导入',sub:'出示课题「'+t+'」，说明本节要解决的问题',dur:20},
+    {ic:'✏️',tt:'新知讲解',sub:'分步讲解 '+t+' 的核心概念与适用条件',dur:45},
+    {ic:'🧩',tt:'例题演示',sub:'用一道典型题走一遍完整思路',dur:25},
+    {ic:'✅',tt:'小结',sub:'一句话结论 + 1 道自测题',dur:10}
+  ];
+  return [
+    {ic:'🔷',tt:t,sub:'几何元素淡入，构建问题情境',dur:18},
+    {ic:'🔄',tt:'分步演示',sub:'拆解 '+t+' 的关键过程，每步配短标注',dur:52},
+    {ic:'💡',tt:'结论呈现',sub:'图形合并为结论式画面，定格 3 秒',dur:30}
+  ];
+}
+function artDoc(r){return r.sections.filter(s=>s.title!=='生成模型')}
+function renderArtifact(r){
+  const kind=r.type;
+  if(kind==='ppt'){
+    const slides=artSlides(r);const state=window['__slide_'+r.id]||0;
+    const s=slides[Math.min(state,slides.length-1)];
+    return '<div class="artifact"><div class="art-bar"><span class="ab-t">📑 课件成品 · '+slides.length+' 页</span>'
+      +'<button class="ab-btn" '+(state<=0?'disabled':'')+' onclick="slideGo('+r.id+',-1)">‹ 上一页</button>'
+      +'<span style="font-size:10.5px;color:var(--text-secondary)">'+(state+1)+' / '+slides.length+'</span>'
+      +'<button class="ab-btn" '+(state>=slides.length-1?'disabled':'')+' onclick="slideGo('+r.id+',1)">下一页 ›</button></div>'
+      +'<div class="art-stage"><div class="slide"><span class="sl-tag">'+esc(r.values.stage||'小学')+' · '+esc(r.values.subject||'数学')+'</span>'
+      +'<h4>'+esc(s.h)+'</h4><ul>'+s.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
+      +'<span class="sl-no">'+(state+1)+' / '+slides.length+'</span></div></div></div>';
+  }
+  if(kind==='animation'||kind==='coursevid'){
+    const scenes=artScenes(r);const st=window['__play_'+r.id]||{i:0,on:false};
+    const sc=scenes[Math.min(st.i,scenes.length-1)];
+    const total=scenes.reduce((a,x)=>a+x.dur,0);
+    let acc=0;for(let i=0;i<st.i;i++)acc+=scenes[i].dur;
+    return '<div class="artifact"><div class="art-bar"><span class="ab-t">🎬 '+(kind==='coursevid'?'课程视频':'动画 / 讲解视频')+'成品</span>'
+      +'<button class="ab-btn" onclick="playToggle('+r.id+')">'+(st.on?'⏸ 暂停':'▶ 播放')+'</button>'
+      +'<button class="ab-btn" onclick="playStep('+r.id+',-1)">‹</button><button class="ab-btn" onclick="playStep('+r.id+',1)">›</button></div>'
+      +'<div class="art-stage"><div class="player"><div class="pl-scene"><span class="pl-ic">'+sc.ic+'</span>'
+      +'<div class="pl-tt">'+esc(sc.tt)+'</div><div class="pl-sub">'+esc(sc.sub)+'</div></div>'
+      +'<span class="pl-badge">'+(kind==='coursevid'?'课程视频':'知识点动画')+'</span>'
+      +'<span class="pl-time">'+(st.i+1)+' / '+scenes.length+' 镜</span>'
+      +'<div class="pl-progress" style="width:'+Math.round((acc+sc.dur)/total*100)+'%"></div></div></div>'
+      +'<div style="padding:7px 10px;font-size:10.5px;color:var(--text-secondary);border-top:1px solid #f5f5f5">分镜时间轴：'+scenes.map((x,i)=>'<span style="display:inline-block;margin-right:8px;'+(i===st.i?'color:var(--primary);font-weight:600':'')+'">'+(i+1)+'.'+x.tt+' '+x.dur+'%</span>').join('')+'</div></div>';
+  }
+  if(kind==='poster'||kind==='visual'){
+    const v=r.values,wide=kind==='visual'||(v.size||'').includes('横版');
+    return '<div class="artifact"><div class="art-bar"><span class="ab-t">🖼 '+(kind==='poster'?'海报成品':'主视觉成品')+' · '+esc(v.size||'A3 竖版')+'</span><span style="font-size:10.5px;color:var(--text-secondary)">'+esc(v.style||'清新活泼')+'</span></div>'
+      +'<div class="art-stage"><div class="poster '+(wide?'wide':'')+'"><div class="po-top"><div class="po-shape"></div></div>'
+      +'<div class="po-body"><div class="po-title">'+esc(v.topic||v.course||'课程主题')+'</div>'
+      +'<div class="po-sub">'+esc(v.stage||'小学')+(v.subject||'数学')+' · '+esc(v.style||'清新活泼')+'</div>'
+      +'<div class="po-info">'+esc((v.include||['时间地点','主讲教师']).join(' · '))+'</div></div></div></div></div>';
+  }
+  if(kind==='grading'){
+    return '<div class="artifact"><div class="art-bar"><span class="ab-t">🔍 作文批阅成品 · 出错标注</span><span style="font-size:10.5px;color:var(--text-secondary)">'+(r.values.dims||['拼写','时态','从句','衔接词','篇章逻辑']).length+' 个维度</span></div>'
+      +'<div class="art-stage"><div class="review"><div class="rv-line">Last weekend, I <span class="rv-err" title="时态：应用一般过去时">go</span> to the museum with my friend.</div>'
+      +'<div class="rv-line">It was <span class="rv-err" title="拼写">intresting</span> and we <span class="rv-ok">enjoyed</span> the art works.</div>'
+      +'<div class="rv-line"><span class="rv-err" title="从句：关系词缺失">The picture which I saw it</span> was about local culture.</div>'
+      +'<div class="rv-h">词汇 / 句式升级参考</div><div class="rv-list">interesting → <span class="rv-up">captivating / thought-provoking</span>；go to → <span class="rv-up">pay a visit to</span>；并列句 → <span class="rv-up">定语从句 / 分词结构</span>；衔接：增加 <span class="rv-up">Moreover / In addition</span> 承接段落。'
+      +'</div></div></div></div>';
+  }
+  if(kind==='diagnosis'){
+    const rows=[['概念理解',82],['计算 / 运算',74],['应用题',48],['图表分析',61],['综合探究',39]];
+    return '<div class="artifact"><div class="art-bar"><span class="ab-t">📊 学情画像成品 · 班级</span><span style="font-size:10.5px;color:var(--text-secondary)">'+esc(r.values.exam||'单元检测')+'</span></div>'
+      +'<div class="art-stage"><div class="diag"><div class="dg-h">班级各题型得分率（%）</div>'
+      +rows.map(x=>'<div class="dg-row"><span class="dg-lb">'+x[0]+'</span><div class="dg-track"><div class="dg-fill '+(x[1]<50?'low':x[1]<70?'mid':'')+'" style="width:'+x[1]+'%"></div></div><span class="dg-v">'+x[1]+'%</span></div>').join('')
+      +'<div class="dg-weak">⚠ 薄弱题型点名：综合探究（39%）、应用题（48%）低于目标线，建议安排 2 课时专项讲评；个人画像已按同一口径生成，不公开排名。</div>'
+      +'</div></div></div>';
+  }
+  /* ===== 每个能力都有对应的产物演示 ===== */
+  const v=r.values,t=v.topic||'',st=v.stage||'小学',sub=v.subject||'数学';
+  const bar=(title,extra)=>'<div class="artifact"><div class="art-bar"><span class="ab-t">'+title+'</span>'+(extra?'<span style="font-size:10.5px;color:var(--text-secondary)">'+extra+'</span>':'')+'</div>';
+  if(kind==='exercise'){
+    const n=Math.min(parseInt(v.qcount)||6,10),qt=(v.qtype||['选择题']).join(' / ');
+    const qs=[
+      '下列关于 '+t+' 的说法，正确的是（　）',
+      '若把 '+t+' 应用到新情境，第一步应（　）',
+      '判断：'+t+' 的结论在所有条件下都成立（　）',
+      '填空：'+t+' 的关键条件是 ______',
+      '简答：用自己的话说明 '+t+' 的适用条件',
+      '综合：结合生活实例，设计一道与 '+t+' 相关的问题并解答'
+    ];
+    return bar('✏️ 测评题成品 · '+n+' 题',qt)+'<div class="art-stage"><div class="qpaper"><div class="qp-h">'+esc(t)+' · 单元练习</div><div class="qp-sub">'+esc(st+sub)+'　难度：'+esc(v.diff||'梯度混合')+'　共 '+n+' 题</div>'
+      +qs.slice(0,Math.min(n,6)).map((q,i)=>'<div class="qp-q"><b>'+(i+1)+'.</b> '+esc(q)
+        +(i<3?'<div class="qp-opt">A. 选项一　B. 选项二　C. 选项三　D. 选项四 <span class="qp-ans">答案 '+'ABCD'[i%4]+'</span></div>':'<div class="qp-opt"><span class="qp-ans">参考答案见解析</span></div>')+'</div>').join('')
+      +'</div></div></div>';
+  }
+  if(kind==='lesson'){
+    return bar('📝 教案成品 · '+(v.minutes||'45 分钟'),(v.model||'讲授式'))+'<div class="art-stage"><div class="lesson-tbl"><table>'
+      +'<tr><th>环节</th><th>时间</th><th>教师活动</th><th>学生活动</th></tr>'
+      +[['导入','5 分','用问题引出 '+t,'思考并写下猜想'],['新知','15 分','讲解 '+t+' 的核心概念','记录要点、举例'],['活动','15 分','组织'+(v.model||'讲授式')+'任务','小组合作完成'],['练习','7 分','巡视、点拨','独立完成当堂小测'],['小结','3 分','结构化回顾','自评并提 1 个问题']]
+        .map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+esc(x[2])+'</td><td>'+esc(x[3])+'</td></tr>').join('')
+      +'</table></div></div></div>';
+  }
+  if(kind==='script'){
+    return bar('🎙 口播稿成品 · '+(v.minutes||'5 分钟'),(v.tone||'亲切口语'))+'<div class="art-stage"><div class="scriptcard"><div class="sc-h">'+esc(t)+' · 讲解脚本</div>'
+      +[['0:00—0:30','用一个问题引出 '+t+'，说明本节要解决的 1 个疑问。'],['0:30—2:00','先给定义，再举 1 个'+st+'熟悉的例子，明确适用条件。'],['2:00—'+ (v.minutes||'5 分钟'),'用一道典型题走一遍完整思路，边讲边标注易错点。'],['收尾','一句话小结，并给出 1 道自测题。']]
+        .map(x=>'<div class="sc-seg"><span class="sc-time">'+x[0]+'</span><span class="sc-txt">'+esc(x[1])+'</span></div>').join('')
+      +'</div></div></div>';
+  }
+  if(kind==='notice'){
+    return bar('📣 通知成品',(v.audience||'家长')+' · '+(v.channel||'公众号'))+'<div class="art-stage"><div class="notice-paper"><div class="np-h">关于「'+esc(t)+'」的通知</div>'
+      +'<div class="np-p">各位'+esc(v.audience||'家长')+'：为配合本阶段教学安排，现将「'+esc(t)+'」相关事项说明如下。</div>'
+      +'<div class="np-p">一、本次安排的背景与目的；二、需要配合的具体事项（时间、材料、反馈方式）；三、咨询与反馈渠道。</div>'
+      +'<div class="np-p">未定的时间与方式以后续正式通知为准，请留意本渠道更新。</div>'
+      +'<div class="np-sign">发布单位：[待确认]　日期：[待确认]</div></div></div></div>';
+  }
+  if(kind==='prep'){
+    const cult=(v.culture||['地域风物']);
+    return bar('📚 备课资源包',(v.edition||'人教版')+' · '+(v.wordlevel||'课标基础'))+'<div class="art-stage"><div class="preppack"><div class="pp-h">'+esc(t)+' · '+esc(v.unit||'本单元')+'</div>'
+      +'<div class="pp-sec">目标词汇表（'+esc(v.wordlevel||'课标基础')+'）</div><div class="pp-words">'
+      +['concept','compare','observe','explain','apply','conclude'].map(w=>'<span class="pp-w">'+w+'</span>').join('')+'</div>'
+      +'<div class="pp-sec">本土文化素材卡</div><div class="pp-cards">'+cult.slice(0,3).map(c=>'<div class="pp-c"><span class="pc-ic">🏞</span>'+esc(c)+'</div>').join('')+'</div>'
+      +'<div class="pp-sec">配套资源</div><div class="pp-cards"><div class="pp-c"><span class="pc-ic">📋</span>课堂任务单</div><div class="pp-c"><span class="pc-ic">📝</span>分层作业</div><div class="pp-c"><span class="pc-ic">🖼</span>图文素材包</div></div>'
+      +'</div></div></div>';
+  }
+  const secs=artDoc(r);
+  return bar('📄 '+esc(r.typeName)+'成品',secs.length+' 个章节')
+    +'<div class="art-stage"><div class="docview"><div class="dv-h">'+esc(t)+' · '+esc(r.typeName)+'</div>'
+    +secs.map(x=>'<div class="dv-s">'+esc(x.title)+'</div><div class="dv-p">'+esc(x.content)+'</div>').join('')+'</div></div></div>';
+}
+function slideGo(id,d){const r=RECORDS.find(x=>x.id===id);if(!r)return;const n=artSlides(r).length;let s=window['__slide_'+id]||0;s=Math.min(n-1,Math.max(0,s+d));window['__slide_'+id]=s;renderRecords()}
+function playToggle(id){const st=window['__play_'+id]||{i:0,on:false};st.on=!st.on;window['__play_'+id]=st;if(st.on){const r=RECORDS.find(x=>x.id===id);const n=r?artScenes(r).length:3;window['__timer_'+id]=setInterval(()=>{const s=window['__play_'+id];if(!s||!s.on){clearInterval(window['__timer_'+id]);return}s.i=(s.i+1)%n;renderRecords()},1600)}renderRecords()}
+function playStep(id,d){const r=RECORDS.find(x=>x.id===id);if(!r)return;const n=artScenes(r).length,st=window['__play_'+id]||{i:0,on:false};st.i=(st.i+d+n)%n;st.on=false;clearInterval(window['__timer_'+id]);window['__play_'+id]=st;renderRecords()}
+
+/* ===== 记录渲染 ===== */
+function persist(){try{localStorage.setItem(REC_STORE,JSON.stringify(RECORDS.slice(0,20)))}catch(e){}}
+function loadRecords(){try{RECORDS=JSON.parse(localStorage.getItem(REC_STORE)||'[]')}catch(e){RECORDS=[]}recSeq=RECORDS.reduce((a,r)=>Math.max(a,r.id||0),0)}
+function renderRecords(){
+  document.getElementById('resCnt').textContent=RECORDS.length+' 条';
+  const box=document.getElementById('resList');
+  if(!RECORDS.length){box.innerHTML='<div class="empty"><span class="em-ic">🎓</span><span>还没有生成记录</span><span>在左侧选产出类型、填好配置后点「生成」</span></div>';return}
+  box.innerHTML=RECORDS.map(r=>{
+    const chips=[r.values.stage,r.values.subject,r.modelName||r.model,r.typeName].filter(Boolean);
+    let body;
+    if(r.status==='running')body='<div class="rec-loading"><span class="spinner"></span>正在生成「'+esc(r.topic)+'」…</div>';
+    else body=renderArtifact(r)
+      +'<details class="rec-detail"><summary>查看生成说明与全文</summary><div class="rec-body">'
+      +r.sections.map(s=>'<div class="rec-sec"><div class="rs-t">'+esc(s.title)+'</div><div class="rs-c '+(s.dim?'dim':'')+'">'+esc(s.content)+'</div></div>').join('')+'</div></details>';
+    return '<div class="rec"><div class="rec-top"><span class="rt-ic">'+r.ic+'</span><b>'+esc(r.typeName)+' · '+esc(r.topic)+'</b><span class="rt-time">'+esc(r.time)+'</span></div>'
+      +'<div class="rec-meta">'+chips.map(c=>'<span class="meta-chip">'+esc(c)+'</span>').join('')+'</div>'
+      +body
+      +(r.status==='done'?'<div class="rec-acts"><button class="act" onclick="copyRec('+r.id+')">复制全文</button><button class="act" onclick="regen('+r.id+')">按此配置再生成</button><button class="act act-dl" onclick="downloadRec('+r.id+')">⬇ 下载产物</button></div>':'')
+      +'</div>';
+  }).join('');
+}
+function recText(r){return r.typeName+' · '+r.topic+'\n\n'+r.sections.map(s=>'【'+s.title+'】\n'+s.content).join('\n\n')}
+function copyRec(id){
+  const r=RECORDS.find(x=>x.id===id);if(!r)return;
+  const txt=recText(r);
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>showToast('已复制全文')).catch(()=>showToast('复制失败，请手动选择','err'))}
+  else showToast('当前环境不能自动复制','err');
+}
+/* ===== 下载产物：按类型生成对应格式的可下载文件 ===== */
+function dlFile(name,content,mime){
+  try{
+    const blob=new Blob([content],{type:mime||'text/plain;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=name;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    showToast('已下载「'+name+'」');
+  }catch(e){showToast('当前环境不支持下载','err')}
+}
+function safeName(s){return String(s||'产物').replace(/[\\/:*?"<>|]/g,'_').slice(0,24)}
+function pptHtml(r){
+  const slides=artSlides(r);
+  return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>'+esc(r.topic)+'</title>'
+    +'<style>body{margin:0;background:#eef2f7;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh}'
+    +'.s{width:800px;height:450px;background:#fff;border-radius:6px;box-shadow:0 8px 30px rgba(0,0,0,.15);padding:40px 48px;box-sizing:border-box;position:relative;border-left:8px solid #1677ff}'
+    +'.s h2{font-size:28px;color:#1a2b45;margin:8px 0 24px}.s li{font-size:16px;color:#43536b;line-height:2.2}.n{position:absolute;right:20px;bottom:14px;color:#b0b8c4;font-size:12px}'
+    +'button{position:fixed;top:20px;padding:8px 16px;font-size:14px;cursor:pointer}</style></head><body>'
+    +'<button onclick="prev()">‹ 上一页</button><button style="left:130px" onclick="next()">下一页 ›</button>'
+    +'<div class="s" id="s"></div><script>var D='+JSON.stringify(slides)+',i=0;'
+    +'function show(){var d=D[i];document.getElementById("s").innerHTML=\'<span style="font-size:11px;color:#1677ff">'+esc((r.values.stage||'小学')+' · '+(r.values.subject||'数学'))+'</span><h2>\'+d.h+\'</h2><ul>\'+d.items.map(function(x){return "<li>"+x+"</li>"}).join("")+\'</ul><span class="n">\'+(i+1)+\' / \'+D.length+\'</span>\'}'
+    +'function next(){i=Math.min(D.length-1,i+1);show()}function prev(){i=Math.max(0,i-1);show()}show();<\/script></body></html>';
+}
+function posterSvg(r){
+  const v=r.values,t=v.topic||v.course||'课程主题',wide=(v.size||'').includes('横版');
+  const W=wide?800:450,H=wide?450:600;
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'
+    +'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1677ff"/><stop offset="0.55" stop-color="#69b1ff"/><stop offset="1" stop-color="#e6f4ff"/></linearGradient></defs>'
+    +'<rect width="'+W+'" height="'+H+'" fill="#fff"/>'
+    +'<rect width="'+W+'" height="'+(H-(wide?110:150))+'" fill="url(#g)"/>'
+    +'<rect x="'+(W/2-45)+'" y="'+(H/2-110)+'" width="90" height="90" rx="20" fill="none" stroke="#fff" stroke-width="4" transform="rotate(18 '+(W/2)+' '+(H/2-65)+')"/>'
+    +'<circle cx="'+(W/2)+'" cy="'+(H/2-65)+'" r="24" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="3"/>'
+    +'<text x="30" y="'+(H-(wide?72:110))+'" font-size="24" font-weight="bold" fill="#1a2b45" font-family="sans-serif">'+esc(t)+'</text>'
+    +'<text x="30" y="'+(H-(wide?44:80))+'" font-size="13" fill="#8390a2" font-family="sans-serif">'+esc((v.stage||'小学')+(v.subject||'数学')+' · '+(v.style||'清新活泼'))+'</text>'
+    +'<text x="30" y="'+(H-20)+'" font-size="12" fill="#60718b" font-family="sans-serif">'+esc((v.include||['时间地点','主讲教师']).join(' · '))+'</text></svg>';
+}
+function videoHtml(r){
+  const scenes=artScenes(r);
+  return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>'+esc(r.topic)+' · 课程视频</title>'
+    +'<style>body{margin:0;background:#0f1729;color:#fff;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh}'
+    +'.p{width:720px;height:405px;border-radius:8px;background:linear-gradient(135deg,#1b2a4a,#2d4a7c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative}'
+    +'.p .ic{font-size:48px}.p h2{font-size:22px;margin:0}.p p{font-size:13px;opacity:.8;margin:0;padding:0 40px;text-align:center}'
+    +'.bar{margin-top:16px;display:flex;gap:8px}button{padding:8px 16px;font-size:14px;cursor:pointer}'
+    +'.tl{margin-top:14px;font-size:12px;opacity:.75}</style></head><body>'
+    +'<div class="p" id="p"></div><div class="bar"><button onclick="st(-1)">‹ 上一镜</button><button onclick="tog()" id="b">▶ 播放</button><button onclick="st(1)">下一镜 ›</button></div>'
+    +'<div class="tl" id="tl"></div><script>var D='+JSON.stringify(scenes)+',i=0,t=null;'
+    +'function show(){var d=D[i];document.getElementById("p").innerHTML=\'<div class="ic">\'+d.ic+\'</div><h2>\'+d.tt+\'</h2><p>\'+d.sub+\'</p>\';'
+    +'document.getElementById("tl").textContent="分镜 "+(i+1)+" / "+D.length+" · "+d.tt+" ("+d.dur+"%)"}'
+    +'function st(n){i=(i+n+D.length)%D.length;show()}'
+    +'function tog(){var b=document.getElementById("b");if(t){clearInterval(t);t=null;b.textContent="▶ 播放"}else{b.textContent="⏸ 暂停";t=setInterval(function(){st(1)},1600)}}show();<\/script></body></html>';
+}
+function downloadRec(id){
+  const r=RECORDS.find(x=>x.id===id);if(!r)return;
+  const n=safeName(r.topic||r.typeName),k=r.type;
+  if(k==='ppt'){dlFile(n+'_课件.html',pptHtml(r),'text/html;charset=utf-8');return}
+  if(k==='poster'||k==='visual'){dlFile(n+'_'+(k==='poster'?'海报':'主视觉')+'.svg',posterSvg(r),'image/svg+xml;charset=utf-8');return}
+  if(k==='animation'||k==='coursevid'){dlFile(n+'_视频.html',videoHtml(r),'text/html;charset=utf-8');return}
+  dlFile(n+'_'+r.typeName+'.txt',recText(r),'text/plain;charset=utf-8');
+}
+function regen(id){
+  const r=RECORDS.find(x=>x.id===id);if(!r)return;
+  curType=r.type;formValues=JSON.parse(JSON.stringify(r.values||{}));
+  if(r.model&&modelsFor(curType).some(m=>m.key===r.model))curModel=r.model;
+  renderTypes();renderModelSel();renderForm();renderCost();showToast('已回填该配置，可修改后再生成');
+}
+function saveKitFrom(id){
+  const r=RECORDS.find(x=>x.id===id);if(!r)return;
+  kitMine.push({name:(r.typeName+'·'+r.topic).slice(0,20),type:r.type,model:r.model,values:JSON.parse(JSON.stringify(r.values||{}))});
+  localStorage.setItem(KIT_STORE,JSON.stringify(kitMine));renderMine();showToast('已存为我的套件');
+}
+function addToWorks(id){
+  const r=RECORDS.find(x=>x.id===id);if(!r)return;
+  const key='enterprise-my-works-saved-v1';
+  let arr=[];try{arr=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
+  arr.unshift({name:r.typeName+' · '+r.topic,type:'edu',from:'AI 教育',at:nowText()});
+  localStorage.setItem(key,JSON.stringify(arr));showToast('已添加到「我的作品」');
+}
+
+/* ===== 初始化 ===== */
+renderTypes();renderModelSel();renderForm();loadRecords();renderRecords();renderCost();
+</script>
+<script src="topbar.js"></script>
+<script>renderTopbar('education');</script>
+<script src="sidebar.js"></script>
+<script>renderSidebar('education');</script>
+</body>
+</html>

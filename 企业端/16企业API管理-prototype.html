@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="ant" data-page-node-id="uOSs3yN6SkybJ9ZuWcIHZa">
+<head data-page-node-id="tNnEsEnQz0kyTmdBl8L6wY">
+<meta charset="UTF-8" data-page-node-id="UYwrPABFvJFZl8MkWzYvS1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="mzaGNn3UBeOmYxmmDBYmZD">
+<title>企业工作台 · API 管理</title>
+<!--BASE-CSS-->
+<style>
+/* ==========================================================================
+   yxj-绘制原型 · 基础样式库 base.css
+   4 种风格通过 <html data-theme="ant|material|minimal|dark"> 切换
+   由注入脚本自动内联，模型不要重复书写这里已有的组件样式
+   ========================================================================== */
+
+/* ---------- 主题变量 ---------- */
+:root,
+[data-theme="ant"] {
+  --primary: #1677ff;
+  --primary-hover: #4096ff;
+  --primary-active: #0958d9;
+  --primary-light: #e6f4ff;
+  --success: #52c41a;
+  --success-light: #f6ffed;
+  --warning: #faad14;
+  --warning-light: #fffbe6;
+  --danger: #ff4d4f;
+  --danger-light: #fff2f0;
+  --info: #1677ff;
+  --info-light: #e6f4ff;
+  --bg-base: #f5f5f5;
+  --bg-card: #ffffff;
+  --bg-hover: #fafafa;
+  --bg-sidebar: #001529;
+  --bg-sidebar-active: #1677ff;
+  --sidebar-text: rgba(255, 255, 255, 0.65);
+  --bg-topbar: #ffffff;
+  --topbar-text: rgba(0, 0, 0, 0.88);
+  --text-primary: rgba(0, 0, 0, 0.88);
+  --text-secondary: rgba(0, 0, 0, 0.45);
+  --text-disabled: rgba(0, 0, 0, 0.25);
+  --border: #d9d9d9;
+  --border-light: #f0f0f0;
+  --radius: 6px;
+  --radius-sm: 4px;
+  --radius-lg: 8px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 6px 16px rgba(0, 0, 0, 0.08), 0 3px 6px rgba(0, 0, 0, 0.05);
+  --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+  --sidebar-width: 220px;
+  --sidebar-width-collapsed: 56px;
+  --header-height: 56px;
+  --glow: none;
+}
+
+[data-theme="material"] {
+  --primary: #1976d2;
+  --primary-hover: #1e88e5;
+  --primary-active: #1565c0;
+  --primary-light: #e3f2fd;
+  --success: #388e3c;
+  --success-light: #e8f5e9;
+  --warning: #f57c00;
+  --warning-light: #fff3e0;
+  --danger: #d32f2f;
+  --danger-light: #ffebee;
+  --info: #0288d1;
+  --info-light: #e1f5fe;
+  --bg-base: #fafafa;
+  --bg-card: #ffffff;
+  --bg-hover: #f5f5f5;
+  --bg-sidebar: #1565c0;
+  --bg-sidebar-active: #0d47a1;
+  --sidebar-text: rgba(255, 255, 255, 0.8);
+  --bg-topbar: #ffffff;
+  --topbar-text: rgba(0, 0, 0, 0.87);
+  --text-primary: rgba(0, 0, 0, 0.87);
+  --text-secondary: rgba(0, 0, 0, 0.54);
+  --text-disabled: rgba(0, 0, 0, 0.38);
+  --border: #e0e0e0;
+  --border-light: #eeeeee;
+  --radius: 4px;
+  --radius-sm: 2px;
+  --radius-lg: 8px;
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.14), 0 4px 8px rgba(0, 0, 0, 0.1);
+  --font: "Roboto", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --sidebar-width: 240px;
+  --header-height: 64px;
+}
+
+[data-theme="minimal"] {
+  --primary: #6366f1;
+  --primary-hover: #818cf8;
+  --primary-active: #4f46e5;
+  --primary-light: #eef2ff;
+  --success: #10b981;
+  --success-light: #ecfdf5;
+  --warning: #f59e0b;
+  --warning-light: #fffbeb;
+  --danger: #ef4444;
+  --danger-light: #fef2f2;
+  --info: #0ea5e9;
+  --info-light: #f0f9ff;
+  --bg-base: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-hover: #f8fafc;
+  --bg-sidebar: #0f172a;
+  --bg-sidebar-active: #1e293b;
+  --sidebar-text: rgba(255, 255, 255, 0.6);
+  --bg-topbar: #ffffff;
+  --topbar-text: #0f172a;
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+  --text-disabled: #cbd5e1;
+  --border: #e2e8f0;
+  --border-light: #f1f5f9;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.06), 0 4px 8px rgba(0, 0, 0, 0.04);
+  --font: "Inter", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --sidebar-width: 200px;
+  --header-height: 60px;
+}
+
+[data-theme="dark"] {
+  --primary: #7c3aed;
+  --primary-hover: #8b5cf6;
+  --primary-active: #6d28d9;
+  --primary-light: rgba(124, 58, 237, 0.15);
+  --success: #10b981;
+  --success-light: rgba(16, 185, 129, 0.15);
+  --warning: #f59e0b;
+  --warning-light: rgba(245, 158, 11, 0.15);
+  --danger: #ef4444;
+  --danger-light: rgba(239, 68, 68, 0.15);
+  --info: #06b6d4;
+  --info-light: rgba(6, 182, 212, 0.15);
+  --bg-base: #0f1117;
+  --bg-card: #1a1d2e;
+  --bg-hover: rgba(255, 255, 255, 0.04);
+  --bg-sidebar: #12131f;
+  --bg-sidebar-active: rgba(124, 58, 237, 0.25);
+  --sidebar-text: rgba(255, 255, 255, 0.6);
+  --bg-topbar: #12131f;
+  --topbar-text: #e2e8f0;
+  --text-primary: #e2e8f0;
+  --text-secondary: #64748b;
+  --text-disabled: #475569;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-light: rgba(255, 255, 255, 0.05);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --shadow-md: 0 4px 24px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.45);
+  --font: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --sidebar-width: 220px;
+  --header-height: 60px;
+  --glow: 0 0 20px rgba(124, 58, 237, 0.4);
+}
+
+/* ---------- reset ---------- */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5715;
+  color: var(--text-primary);
+  background: var(--bg-base);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, h5 { margin: 0; font-weight: 600; }
+p { margin: 0 0 8px; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+a { color: var(--primary); text-decoration: none; }
+a:hover { color: var(--primary-hover); }
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+table { border-collapse: collapse; width: 100%; }
+img { max-width: 100%; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- 图标 ---------- */
+.icon { width: 1em; height: 1em; fill: currentColor; vertical-align: -0.125em; flex: none; }
+
+/* ---------- 布局外壳 ---------- */
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+.topbar {
+  height: var(--header-height);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
+  background: var(--bg-topbar);
+  color: var(--topbar-text);
+  border-bottom: 1px solid var(--border-light);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar-logo { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.topbar-logo .icon { font-size: 22px; color: var(--primary); }
+.topbar-nav { display: flex; align-items: center; gap: 4px; height: 100%; }
+.topbar-nav .nav-item {
+  padding: 0 14px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--text-secondary);
+  border-bottom: 2px solid transparent;
+}
+.topbar-nav .nav-item:hover { color: var(--primary); }
+.topbar-nav .nav-item.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+
+.body-wrap { display: flex; flex: 1; min-height: 0; }
+
+.sidebar {
+  width: var(--sidebar-width);
+  flex: none;
+  background: var(--bg-sidebar);
+  color: var(--sidebar-text);
+  padding: 8px 0;
+  overflow-y: auto;
+  transition: width 0.2s;
+}
+.sidebar.collapsed { width: var(--sidebar-width-collapsed); }
+.sidebar.collapsed .menu-item span, .sidebar.collapsed .menu-group { display: none; }
+.sidebar-logo {
+  display: flex; align-items: center; gap: 8px;
+  height: var(--header-height); padding: 0 20px;
+  color: #fff; font-size: 16px; font-weight: 600;
+}
+.menu-group { padding: 16px 20px 6px; font-size: 12px; color: rgba(255, 255, 255, 0.35); }
+.menu-item {
+  display: flex; align-items: center; gap: 10px;
+  height: 40px; padding: 0 20px;
+  cursor: pointer; white-space: nowrap;
+  border-left: 3px solid transparent;
+}
+.menu-item:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+.menu-item.active { color: #fff; background: var(--bg-sidebar-active); border-left-color: var(--primary); }
+.menu-item .icon { font-size: 15px; }
+
+.main { flex: 1; min-width: 0; padding: 20px 24px 40px; overflow-x: hidden; }
+
+/* ---------- 页头 ---------- */
+.breadcrumb { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 13px; margin-bottom: 10px; }
+.breadcrumb .sep { color: var(--text-disabled); }
+.page-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+.page-title { font-size: 20px; font-weight: 600; }
+.page-desc { color: var(--text-secondary); font-size: 13px; margin-top: 4px; }
+.page-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+/* ---------- 卡片 ---------- */
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-light);
+  margin-bottom: 16px;
+}
+.card-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 20px; border-bottom: 1px solid var(--border-light);
+}
+.card-title { font-size: 15px; font-weight: 600; }
+.card-extra { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.card-body { padding: 20px; }
+.card-body.flush { padding: 0; }
+
+/* ---------- 统计卡片 ---------- */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.stat-card {
+  background: var(--bg-card); border: 1px solid var(--border-light);
+  border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 18px 20px;
+}
+.stat-label { color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.stat-value { font-size: 28px; font-weight: 600; line-height: 1.25; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.stat-value .unit { font-size: 13px; font-weight: 400; color: var(--text-secondary); margin-left: 4px; }
+.stat-trend { margin-top: 6px; font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 4px; }
+.stat-trend.up { color: var(--danger); }
+.stat-trend.down { color: var(--success); }
+
+/* ---------- 筛选栏 ---------- */
+.filter-bar {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px;
+  padding: 16px 20px; background: var(--bg-card);
+  border: 1px solid var(--border-light); border-radius: var(--radius);
+  box-shadow: var(--shadow-sm); margin-bottom: 16px;
+}
+.filter-item { display: flex; flex-direction: column; gap: 6px; }
+.filter-item > label { font-size: 12px; color: var(--text-secondary); }
+.filter-actions { margin-left: auto; display: flex; gap: 8px; }
+
+/* ---------- 表单控件 ---------- */
+.field-input, .field-select, .field-textarea {
+  height: 32px; padding: 4px 11px; width: 100%;
+  background: var(--bg-card); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field-textarea { height: auto; min-height: 76px; padding: 6px 11px; resize: vertical; }
+.field-select { cursor: pointer; appearance: none; padding-right: 28px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%), linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%);
+  background-position: calc(100% - 15px) 14px, calc(100% - 10px) 14px;
+  background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+}
+.field-input:hover, .field-select:hover, .field-textarea:hover { border-color: var(--primary-hover); }
+.field-input:focus, .field-select:focus, .field-textarea:focus {
+  border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light);
+}
+.field-input::placeholder, .field-textarea::placeholder { color: var(--text-disabled); }
+.field-input:disabled, .field-select:disabled { background: var(--bg-hover); color: var(--text-disabled); cursor: not-allowed; }
+.field-input.invalid, .field-select.invalid, .field-textarea.invalid { border-color: var(--danger); }
+.field-input.invalid:focus { box-shadow: 0 0 0 2px var(--danger-light); }
+
+.search-box { position: relative; display: inline-flex; align-items: center; min-width: 220px; }
+.search-box .icon { position: absolute; left: 10px; color: var(--text-disabled); font-size: 14px; pointer-events: none; }
+.search-box .field-input { padding-left: 30px; }
+
+.form { max-width: 720px; }
+.form-row { display: flex; gap: 20px; }
+.form-row > .form-item { flex: 1; }
+.form-item { margin-bottom: 18px; }
+.form-label { display: block; margin-bottom: 6px; color: var(--text-primary); font-size: 13px; }
+.form-label.required::before { content: "*"; color: var(--danger); margin-right: 4px; }
+.form-tip { margin-top: 4px; font-size: 12px; color: var(--text-secondary); }
+.field-error { margin-top: 4px; font-size: 12px; color: var(--danger); min-height: 18px; }
+.form-footer { display: flex; gap: 10px; padding-top: 6px; }
+
+/* ---------- 单选 / 复选 / 开关 ---------- */
+.checkbox, .radio { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+.checkbox input, .radio input { width: 15px; height: 15px; accent-color: var(--primary); cursor: pointer; margin: 0; }
+.switch { position: relative; display: inline-block; width: 40px; height: 21px; cursor: pointer; flex: none; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch .slider { position: absolute; inset: 0; background: var(--border); border-radius: 11px; transition: 0.2s; }
+.switch .slider::before {
+  content: ""; position: absolute; width: 17px; height: 17px; left: 2px; top: 2px;
+  background: #fff; border-radius: 50%; transition: 0.2s; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+.switch input:checked + .slider { background: var(--primary); }
+.switch input:checked + .slider::before { transform: translateX(19px); }
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 32px; padding: 0 15px; white-space: nowrap;
+  background: var(--bg-card); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  cursor: pointer; transition: all 0.15s; user-select: none;
+}
+.btn:hover { color: var(--primary); border-color: var(--primary); }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: var(--glow); }
+.btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn-danger:hover { opacity: 0.85; color: #fff; border-color: var(--danger); }
+.btn-ghost { background: transparent; }
+.btn-text { background: transparent; border-color: transparent; padding: 0 8px; }
+.btn-text:hover { background: var(--bg-hover); border-color: transparent; }
+.btn-sm { height: 26px; padding: 0 10px; font-size: 13px; }
+.btn-lg { height: 40px; padding: 0 20px; font-size: 15px; }
+.btn-block { width: 100%; }
+.btn:disabled, .btn.disabled { color: var(--text-disabled); background: var(--bg-hover); border-color: var(--border); cursor: not-allowed; }
+.btn-group { display: inline-flex; }
+.btn-group .btn { border-radius: 0; margin-left: -1px; }
+.btn-group .btn:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); margin-left: 0; }
+.btn-group .btn:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.btn-group .btn.active { color: var(--primary); border-color: var(--primary); z-index: 1; }
+
+/* ---------- 表格 ---------- */
+.table-wrap { overflow-x: auto; }
+.data-table { font-size: 14px; }
+.data-table th {
+  text-align: left; font-weight: 600; white-space: nowrap;
+  padding: 12px 16px; background: var(--bg-hover);
+  color: var(--text-primary); border-bottom: 1px solid var(--border-light);
+}
+.data-table td { padding: 12px 16px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
+.data-table tbody tr:hover td { background: var(--bg-hover); }
+.data-table tbody tr.selected td { background: var(--primary-light); }
+.data-table tbody tr:last-child td { border-bottom: none; }
+.data-table td.num, .data-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.data-table .op-cell { white-space: nowrap; display: flex; gap: 4px; align-items: center; }
+.lnk { color: var(--primary); cursor: pointer; }
+.lnk:hover { color: var(--primary-hover); text-decoration: underline; }
+.lnk.danger { color: var(--danger); }
+.table-empty, .empty { padding: 48px 0; text-align: center; color: var(--text-secondary); }
+.empty .icon { font-size: 40px; color: var(--text-disabled); display: block; margin: 0 auto 12px; }
+
+/* ---------- 标签 / 状态点 ---------- */
+.tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px 8px; font-size: 12px; line-height: 20px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-hover); color: var(--text-secondary);
+  border: 1px solid var(--border-light);
+}
+.tag-primary { background: var(--primary-light); color: var(--primary); border-color: transparent; }
+.tag-success { background: var(--success-light); color: var(--success); border-color: transparent; }
+.tag-warning { background: var(--warning-light); color: var(--warning); border-color: transparent; }
+.tag-danger { background: var(--danger-light); color: var(--danger); border-color: transparent; }
+.tag-info { background: var(--info-light); color: var(--info); border-color: transparent; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-disabled); display: inline-block; flex: none; }
+.dot.success { background: var(--success); }
+.dot.warning { background: var(--warning); }
+.dot.danger { background: var(--danger); }
+.dot.primary { background: var(--primary); }
+.badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  background: var(--danger); color: #fff; font-size: 11px; border-radius: 9px;
+}
+
+/* ---------- 标签页 ---------- */
+.tabs { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--border-light); margin-bottom: 16px; }
+.tab-item {
+  padding: 10px 16px; cursor: pointer; color: var(--text-secondary);
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  display: flex; align-items: center; gap: 6px;
+}
+.tab-item:hover { color: var(--primary); }
+.tab-item.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+.tab-count { background: var(--bg-hover); color: var(--text-secondary); font-size: 12px; padding: 0 6px; border-radius: 9px; }
+.tab-item.active .tab-count { background: var(--primary-light); color: var(--primary); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ---------- 弹窗 ---------- */
+.modal-mask, .drawer-mask {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s;
+}
+.modal-mask.open, .drawer-mask.open { opacity: 1; visibility: visible; }
+.modal {
+  background: var(--bg-card); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg); width: 520px; max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 80px); display: flex; flex-direction: column;
+  transform: translateY(-12px); transition: transform 0.2s;
+}
+.modal-mask.open .modal { transform: none; }
+.modal.wide { width: 800px; }
+.modal.narrow { width: 400px; }
+.modal-head { display: flex; align-items: center; padding: 16px 24px; border-bottom: 1px solid var(--border-light); }
+.modal-title { font-size: 16px; font-weight: 600; }
+.modal-close {
+  margin-left: auto; cursor: pointer; color: var(--text-secondary);
+  width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm);
+}
+.modal-close:hover { background: var(--bg-hover); color: var(--text-primary); }
+.modal-body { padding: 24px; overflow-y: auto; flex: 1; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 24px; border-top: 1px solid var(--border-light); }
+
+/* ---------- 抽屉 ---------- */
+.drawer-mask { justify-content: flex-end; align-items: stretch; }
+.drawer {
+  background: var(--bg-card); width: 560px; max-width: 100vw;
+  display: flex; flex-direction: column; box-shadow: var(--shadow-lg);
+  transform: translateX(100%); transition: transform 0.25s;
+}
+.drawer-mask.open .drawer { transform: none; }
+.drawer.wide { width: 800px; }
+.drawer-head { display: flex; align-items: center; padding: 16px 24px; border-bottom: 1px solid var(--border-light); }
+.drawer-title { font-size: 16px; font-weight: 600; }
+.drawer-body { padding: 24px; overflow-y: auto; flex: 1; }
+.drawer-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 24px; border-top: 1px solid var(--border-light); }
+
+/* ---------- Toast ---------- */
+.toast-container {
+  position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
+  z-index: 2000; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  pointer-events: none;
+}
+.toast {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 16px; background: var(--bg-card); color: var(--text-primary);
+  border-radius: var(--radius); box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-light);
+  animation: toast-in 0.24s ease;
+}
+.toast.out { animation: toast-out 0.2s ease forwards; }
+.toast .icon { font-size: 16px; }
+.toast-success .icon { color: var(--success); }
+.toast-error .icon { color: var(--danger); }
+.toast-warning .icon { color: var(--warning); }
+.toast-info .icon { color: var(--info); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(-8px); } }
+
+/* ---------- 下拉菜单 ---------- */
+.dropdown { position: relative; display: inline-block; }
+.dropdown-menu {
+  position: absolute; top: calc(100% + 4px); left: 0; min-width: 140px; z-index: 500;
+  background: var(--bg-card); border: 1px solid var(--border-light);
+  border-radius: var(--radius); box-shadow: var(--shadow-lg); padding: 4px 0;
+  display: none;
+}
+.dropdown-menu.right { left: auto; right: 0; }
+.dropdown.open .dropdown-menu { display: block; }
+.dropdown-item { padding: 7px 14px; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.dropdown-item:hover { background: var(--bg-hover); color: var(--primary); }
+.dropdown-item.danger { color: var(--danger); }
+.dropdown-divider { height: 1px; background: var(--border-light); margin: 4px 0; }
+
+/* ---------- 描述列表 ---------- */
+.desc-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 24px; }
+.desc-item { display: flex; gap: 10px; font-size: 14px; }
+.desc-label { color: var(--text-secondary); flex: none; min-width: 84px; }
+.desc-value { color: var(--text-primary); word-break: break-all; }
+
+/* ---------- 树 ---------- */
+.tree { font-size: 14px; }
+.tree-row {
+  display: flex; align-items: center; gap: 6px; height: 32px;
+  padding: 0 8px; border-radius: var(--radius-sm); cursor: pointer;
+}
+.tree-row:hover { background: var(--bg-hover); }
+.tree-row.active { background: var(--primary-light); color: var(--primary); }
+.tree-caret { width: 16px; text-align: center; color: var(--text-secondary); transition: transform 0.15s; flex: none; }
+.tree-caret.open { transform: rotate(90deg); }
+.tree-children { display: none; }
+.tree-node.open > .tree-children { display: block; }
+
+/* ---------- 步骤条 ---------- */
+.steps { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; }
+.step { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); }
+.step-num {
+  width: 24px; height: 24px; border-radius: 50%; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-hover); color: var(--text-secondary); font-size: 13px;
+}
+.step.active { color: var(--text-primary); font-weight: 500; }
+.step.active .step-num { background: var(--primary); color: #fff; }
+.step.done .step-num { background: var(--success); color: #fff; }
+.step-line { flex: 1; height: 1px; background: var(--border); min-width: 24px; }
+
+/* ---------- 进度条 ---------- */
+.progress { height: 6px; background: var(--border-light); border-radius: 3px; overflow: hidden; }
+.progress-bar { height: 100%; background: var(--primary); border-radius: 3px; transition: width 0.3s; }
+.progress-bar.success { background: var(--success); }
+.progress-bar.danger { background: var(--danger); }
+
+/* ---------- 头像 / 上传区 ---------- */
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--primary-light); color: var(--primary); font-size: 13px; font-weight: 600;
+  overflow: hidden;
+}
+.avatar.lg { width: 48px; height: 48px; font-size: 16px; }
+.dropzone {
+  border: 1px dashed var(--border); border-radius: var(--radius);
+  padding: 28px; text-align: center; color: var(--text-secondary);
+  cursor: pointer; background: var(--bg-hover); transition: border-color 0.15s;
+}
+.dropzone:hover, .dropzone.dragover { border-color: var(--primary); color: var(--primary); }
+.dropzone .icon { font-size: 32px; display: block; margin: 0 auto 8px; }
+
+/* ---------- 图表占位 ---------- */
+.chart-placeholder {
+  height: 260px; border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--primary-light), transparent);
+  border: 1px dashed var(--border);
+  display: flex; align-items: center; justify-content: center; color: var(--text-secondary);
+}
+
+/* ---------- 工具类 ---------- */
+.flex { display: flex; align-items: center; }
+.flex-col { display: flex; flex-direction: column; }
+.between { justify-content: space-between; }
+.center { justify-content: center; }
+.wrap { flex-wrap: wrap; }
+.grow { flex: 1; min-width: 0; }
+.gap4 { gap: 4px; } .gap8 { gap: 8px; } .gap12 { gap: 12px; } .gap16 { gap: 16px; } .gap24 { gap: 24px; }
+.mb0 { margin-bottom: 0; } .mb8 { margin-bottom: 8px; } .mb12 { margin-bottom: 12px; }
+.mb16 { margin-bottom: 16px; } .mb24 { margin-bottom: 24px; }
+.mt8 { margin-top: 8px; } .mt16 { margin-top: 16px; } .mt24 { margin-top: 24px; }
+.ml-auto { margin-left: auto; }
+.muted { color: var(--text-secondary); }
+.strong { font-weight: 600; }
+.small { font-size: 12px; }
+.right { text-align: right; }
+.nowrap { white-space: nowrap; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); }
+.pointer { cursor: pointer; }
+.hidden { display: none !important; }
+.text-primary-c { color: var(--primary); }
+.text-success { color: var(--success); }
+.text-warning { color: var(--warning); }
+.text-danger { color: var(--danger); }
+.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.divider { height: 1px; background: var(--border-light); margin: 16px 0; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1024px) {
+  .sidebar { width: var(--sidebar-width-collapsed); }
+  .sidebar .menu-item span, .sidebar .menu-group, .sidebar-logo span { display: none; }
+  .grid4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  .main { padding: 16px 12px 32px; }
+  .topbar { padding: 0 12px; gap: 12px; }
+  .topbar-nav { display: none; }
+  .grid2, .grid3, .grid4 { grid-template-columns: 1fr; }
+  .form-row { flex-direction: column; gap: 0; }
+  .modal { width: calc(100vw - 24px); }
+  .drawer { width: 100vw; }
+}
+
+/* ---------- 无障碍 ---------- */
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+</style>
+<!--/BASE-CSS-->
+<link rel="stylesheet" href="nav.css" data-page-node-id="E8UOeF5f7ghxIWtw2tCW6I">
+<style>
+:root{--primary:#1677ff;--primary-hover:#4096ff;--primary-light:#e6f4ff;--success:#52c41a;--warning:#faad14;--danger:#ff4d4f;--bg-base:#f5f7fa;--bg-card:#fff;--text-primary:rgba(0,0,0,.88);--text-secondary:rgba(0,0,0,.45);--border:#e8e8e8;--radius:8px;--shadow-sm:0 1px 2px rgba(0,0,0,.06),0 1px 3px rgba(0,0,0,.1);--font:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;--sidebar-width:232px;--header-height:56px;--api:#722ed1;--api-light:#f9f0ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg-base);color:var(--text-primary);font:14px/1.6 var(--font);-webkit-font-smoothing:antialiased}.num{font-variant-numeric:tabular-nums}.main{margin-left:var(--sidebar-width);padding:calc(var(--header-height) + 20px) 24px 40px;max-width:1500px}.page-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:18px}.page-head h1{font-size:21px;line-height:1.4;margin:0;font-weight:650}.page-head .sub{color:var(--text-secondary);font-size:13px;margin-top:4px}.btn{height:34px;padding:0 15px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--text-primary);font:13px var(--font);cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:all .2s}.btn:hover{border-color:var(--primary);color:var(--primary)}.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-hover);color:#fff}.btn-api{background:var(--api);border-color:var(--api);color:#fff}.btn-api:hover{background:#9254de;color:#fff}.btn-danger{color:var(--danger);border-color:#ffccc7}.btn-sm{height:28px;padding:0 10px;font-size:12px}.icon{width:15px;height:15px;fill:currentColor;vertical-align:-3px}
+.summary{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:14px;margin-bottom:16px}.summary-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:17px 20px;min-height:102px}.summary-card .label{font-size:12px;color:var(--text-secondary);display:flex;align-items:center;gap:6px}.summary-card .value{font-size:26px;font-weight:700;line-height:1.35;margin-top:5px}.summary-card .unit{font-size:12px;font-weight:400;color:var(--text-secondary);margin-left:3px}.summary-card .hint{font-size:12px;color:var(--text-secondary);margin-top:4px}.balance-card{background:linear-gradient(115deg,#f9f0ff 0%,#fff 72%);border-color:#d3adf7}.balance-card .value{color:#531dab}.api-dot{width:7px;height:7px;border-radius:50%;background:var(--api);display:inline-block}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);margin-bottom:16px}.card-head{padding:15px 18px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center;gap:12px}.card-title{font-size:15px;font-weight:600}.card-note{font-size:12px;color:var(--text-secondary);font-weight:400;margin-left:8px}.card-body{padding:0 18px 18px}.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:15px}.tab{height:42px;padding:0 17px;display:flex;align-items:center;border:0;background:transparent;color:var(--text-secondary);font:13px var(--font);cursor:pointer;border-bottom:2px solid transparent}.tab.active{color:var(--primary);border-bottom-color:var(--primary);font-weight:600}.tab .count{margin-left:5px;color:inherit;font-size:11px}.panel{display:none}.panel.active{display:block}.filter-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}.filter-row select,.filter-row input{height:32px;padding:0 10px;border:1px solid var(--border);border-radius:6px;background:#fff;font:13px var(--font);color:var(--text-primary);outline:0}.filter-row input{width:180px}.filter-row select:focus,.filter-row input:focus{border-color:var(--primary)}.filter-spacer{margin-left:auto}.table-wrap{overflow:auto}.tbl{width:100%;border-collapse:collapse;min-width:900px;font-size:13px}.tbl th{height:39px;padding:0 10px;text-align:left;background:#fafafa;color:var(--text-secondary);font-size:12px;font-weight:500;border-bottom:1px solid var(--border);white-space:nowrap}.tbl td{padding:12px 10px;border-bottom:1px solid #f0f0f0;vertical-align:middle;white-space:nowrap}.tbl tr:hover td{background:#fafcff}.member{display:flex;align-items:center;gap:9px}.avatar{width:30px;height:30px;border-radius:8px;background:#e6f4ff;color:var(--primary);display:grid;place-items:center;font-weight:600;font-size:12px;flex:none}.member .name{font-weight:500}.member .meta{font-size:11px;color:var(--text-secondary);margin-top:1px}.key-mask{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#595959;font-size:12px}.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-size:12px;white-space:nowrap}.tag-api{color:#531dab;background:var(--api-light)}.tag-success{color:#389e0d;background:#f6ffed}.tag-warning{color:#d48806;background:#fffbe6}.tag-danger{color:#cf1322;background:#fff1f0}.tag-muted{color:#8c8c8c;background:#f5f5f5}.model-tags{display:flex;gap:4px;max-width:220px;flex-wrap:wrap}.model-tags .tag{font-size:11px}.progress-wrap{width:130px}.progress-line{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:var(--text-secondary);margin-bottom:4px}.progress-line b{color:var(--text-primary);font-weight:500}.progress{height:6px;background:#f0f0f0;border-radius:4px;overflow:hidden}.progress i{display:block;height:100%;border-radius:4px;background:var(--api)}.progress i.warn{background:var(--warning)}.progress i.danger{background:var(--danger)}.op-cell{display:flex;gap:10px}.lnk{color:var(--primary);cursor:pointer;font-size:12px}.lnk:hover{text-decoration:underline}.lnk.api{color:var(--api)}.lnk.danger{color:var(--danger)}.empty{padding:38px;text-align:center;color:var(--text-secondary);font-size:13px}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+/* ===== 分页（ant-design Pagination 组件样式，同「运营后台-运营企业管理」） ===== */
+.pager { display:flex; justify-content:flex-end; padding-top:16px; }
+.pg-total { color:rgba(0,0,0,0.45); font-size:13px; font-variant-numeric:tabular-nums; margin-right:16px; white-space:nowrap; align-self:center; }
+.antPager { display:flex; align-items:center; margin:0; padding:0; list-style:none; }
+.antPager li { display:inline-flex; align-items:center; justify-content:center; margin-right:8px; }
+.antPager li:last-child { margin-right:0; }
+.antPager .ant-pagination-item {
+  min-width:32px; height:32px; padding:0 6px; border:1px solid #d9d9d9; border-radius:6px;
+  background:#fff; color:rgba(0,0,0,0.88); font-size:14px; cursor:pointer;
+  transition:border-color .2s, color .2s; user-select:none;
+}
+.antPager .ant-pagination-item a { display:block; width:100%; line-height:30px; text-align:center; text-decoration:none; color:inherit; font-family:var(--font); }
+.antPager .ant-pagination-item:not(.ant-pagination-item-active):hover { border-color:var(--primary); color:var(--primary); }
+.antPager .ant-pagination-item-active { background:var(--primary); border-color:var(--primary); }
+.antPager .ant-pagination-item-active a { color:#fff; }
+.antPager .ant-pagination-prev,
+.antPager .ant-pagination-next { width:32px; height:32px; }
+.antPager .ant-pagination-prev .ant-pagination-item-link,
+.antPager .ant-pagination-next .ant-pagination-item-link {
+  display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0;
+  border:1px solid #d9d9d9; border-radius:6px; background:#fff; color:rgba(0,0,0,0.88);
+  cursor:pointer; transition:border-color .2s, color .2s; font-family:var(--font);
+}
+.antPager .ant-pagination-prev:not(.ant-pagination-disabled):hover .ant-pagination-item-link,
+.antPager .ant-pagination-next:not(.ant-pagination-disabled):hover .ant-pagination-item-link { border-color:var(--primary); color:var(--primary); }
+.antPager .ant-pagination-prev.ant-pagination-disabled .ant-pagination-item-link,
+.antPager .ant-pagination-next.ant-pagination-disabled .ant-pagination-item-link {
+  color:rgba(0,0,0,0.25); cursor:not-allowed;
+}
+.antPager .ant-pagination-jump-prev,
+.antPager .ant-pagination-jump-next {
+  width:32px; height:32px; color:rgba(0,0,0,0.25); font-size:13px; letter-spacing:2px;
+  cursor:pointer; user-select:none; transition:color .2s;
+}
+.antPager .ant-pagination-jump-prev:hover,
+.antPager .ant-pagination-jump-next:hover { color:var(--primary); }
+.antPager .ant-pagination-options { margin-left:4px; }
+.antPager .ant-pagination-size-changer {
+  height:32px; border:1px solid #d9d9d9; border-radius:6px; background:#fff;
+  color:rgba(0,0,0,0.88); font-size:14px; font-family:var(--font);
+  padding:0 6px 0 10px; cursor:pointer; outline:none; transition:border-color .2s;
+}
+.antPager .ant-pagination-size-changer:hover,
+.antPager .ant-pagination-size-changer:focus { border-color:var(--primary); }
+.modal-mask{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center}.modal-mask.open{display:flex}.modal{width:560px;max-width:92vw;background:#fff;border-radius:10px;box-shadow:0 14px 50px rgba(0,0,0,.2);overflow:hidden}.modal.narrow{width:430px}.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 13px;border-bottom:1px solid #f0f0f0}.modal-head h3{font-size:16px;margin:0}.modal-close{border:0;background:transparent;color:#8c8c8c;font-size:18px;cursor:pointer}.modal-body{padding:18px 22px}.modal-foot{display:flex;justify-content:flex-end;gap:9px;padding:13px 22px;border-top:1px solid #f0f0f0}.form-item{margin-bottom:15px}.form-label{display:block;font-size:13px;margin-bottom:6px}.form-label .req{color:var(--danger);margin-right:3px}.field-input,.field-select{width:100%;height:35px;border:1px solid var(--border);border-radius:6px;padding:0 10px;background:#fff;font:13px var(--font);outline:0}.field-input:focus,.field-select:focus{border-color:var(--primary)}.form-tip{color:var(--text-secondary);font-size:12px;margin-top:5px}.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;background:#fafafa;border-radius:6px}.check{display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;user-select:none}.check input{accent-color:var(--api)}.model-perm-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.model-perm-head .form-label{margin-bottom:0}.model-perm-tools{display:flex;align-items:center;gap:12px}.model-perm-count{font-size:12px;color:var(--text-secondary);font-variant-numeric:tabular-nums}.check.check-all{font-size:12px;font-weight:500;color:var(--text-primary)}.secret-box{padding:14px;background:#f6ffed;border:1px solid #b7eb8f;border-radius:7px}.secret-box .warning{font-size:12px;color:#389e0d;margin-bottom:9px}.secret-value{display:flex;align-items:center;gap:8px}.secret-value code{flex:1;background:#fff;border:1px solid #d9f7be;border-radius:5px;padding:9px;font:12px ui-monospace,SFMono-Regular,Consolas,monospace;word-break:break-all;color:#135200}.copy-btn{height:32px;padding:0 10px;border:1px solid #b7eb8f;background:#fff;border-radius:5px;color:#389e0d;cursor:pointer}.confirm-icon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#fff1f0;color:var(--danger);font-size:22px;margin-bottom:10px}.modal-copy{font-size:13px;color:var(--text-secondary);line-height:1.8}.modal-copy b{color:var(--text-primary)}
+@media(max-width:1100px){.summary{grid-template-columns:1fr 1fr}}@media(max-width:760px){.main{margin-left:0;padding:74px 14px 24px}.page-head{flex-direction:column}.summary{grid-template-columns:1fr}.filter-spacer{display:none}.filter-row input{width:100%}}
+/* 员工检索下拉（开通 API Key 弹框用） */
+.emp-picker{position:relative}
+.emp-search{padding-right:28px}
+.emp-caret{position:absolute;right:11px;top:50%;transform:translateY(-65%);width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid #8c8c8c;pointer-events:none}
+.emp-search[readonly]{background:#f5f5f5;cursor:not-allowed}
+.emp-list{position:absolute;top:calc(100% + 4px);left:0;right:0;display:none;background:#fff;border:1px solid var(--border);border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.12);z-index:400;max-height:210px;overflow:auto;padding:4px}
+.emp-list.open{display:block}
+.emp-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:4px;cursor:pointer;font-size:13px}
+.emp-opt:hover,.emp-opt.hl{background:#eaf3ff}
+.emp-opt .emp-name{font-weight:500;color:var(--text-primary)}
+.emp-opt .emp-dept{color:var(--text-secondary);font-size:12px}
+.emp-opt:hover .emp-name,.emp-opt.hl .emp-name{color:var(--primary)}
+.emp-empty{padding:10px;color:var(--text-secondary);font-size:12px;text-align:center}
+#createModal .modal,#createModal .modal-body{overflow:visible}
+</style>
+</head>
+<body data-page-node-id="gmb6dEl2cowkH1190smUI5">
+
+<!-- 统一多级部门数据层：部门筛选下拉与匹配逻辑全站共用 -->
+<script src="departments.js"></script>
+<!--ICON-SPRITE-->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" data-page-node-id="HZ7Fu0T3kWaucOE7PfkQac">
+<symbol id="icon-download" viewBox="64 64 896 896" data-page-node-id="Ewq5UdMi2y7rUuTCkvXYKw"><path d="M505.7 661a8 8 0 0012.6 0l112-141.7c4.1-5.2.4-12.9-6.3-12.9h-74.1V168c0-4.4-3.6-8-8-8h-60c-4.4 0-8 3.6-8 8v338.3H400c-6.7 0-10.4 7.7-6.3 12.9l112 141.8zM878 626h-60c-4.4 0-8 3.6-8 8v154H214V634c0-4.4-3.6-8-8-8h-60c-4.4 0-8 3.6-8 8v198c0 17.7 14.3 32 32 32h684c17.7 0 32-14.3 32-32V634c0-4.4-3.6-8-8-8z" data-page-node-id="ru5OLSrpwPf0E2AwwO4hIW" /></symbol>
+<symbol id="icon-plus" viewBox="64 64 896 896" data-page-node-id="zUTpFUecaCiEOWg5dVRN4q"><path d="M482 152h60q8 0 8 8v704q0 8-8 8h-60q-8 0-8-8V160q0-8 8-8z" data-page-node-id="AuyeG6dkGEiwghCRcpt15u" /><path d="M192 474h672q8 0 8 8v60q0 8-8 8H160q-8 0-8-8v-60q0-8 8-8z" data-page-node-id="2svm6foDwQTOXgLiy79JQD" /></symbol>
+</svg>
+<!--/ICON-SPRITE-->
+<aside class="sidebar" id="sidebar-root" data-page-node-id="cTwlu1BMhi0dniuDTY4JCp"></aside>
+<header class="topbar" id="topbar-root" data-page-node-id="Z9KcpMmqXdGfD0BGD4OiSV"></header>
+<main class="main" data-page-node-id="fNqDm5RHAKUn9qFRIvVBcL">
+  <div class="page-head" data-page-node-id="zGnnylxXyhQexDBRZmxQge">
+    <div data-page-node-id="iKUPizKp6fkZmBSPKGKYuh"><h1 data-page-node-id="YOmJylciRJrrtMa8D7ElmP">API 管理</h1><div class="sub" data-page-node-id="jyuVrVdejQF2dB9Tai04oq">为员工开通 API 接入能力 · API 模型与应用模型独立计价 · 共用企业积分余额</div></div>
+    <button class="btn btn-api" onclick="openCreate()" data-page-node-id="lRrtjvRxNElmJKO5H5PEGQ"><svg class="icon" data-page-node-id="QLYdO7irS67V7s6VfudX0I"><use href="#icon-plus" data-page-node-id="DI6lPBssYB8trFqcgnbLch"/></svg>开通 API Key</button>
+  </div>
+  <section class="summary" data-page-node-id="GVBRvd3oXiXBlcRNEdWOj9">
+    <div class="summary-card balance-card" data-page-node-id="jd2bjv8ozk6JnAOjy06Fty"><div class="label" data-page-node-id="KCTUUBDOoC3ZXHPVVzEP0g"><i class="api-dot" data-page-node-id="GXa4irfFDG2RdVA8uS0vd0"></i>本月 API 消耗积分</div><div class="value num" data-page-node-id="6ABucn48idKLhKX3bCD7QV">18,742.33<span class="unit" data-page-node-id="Izj9lMaRueqph0KH3fS0Rs">积分</span></div><div class="hint" data-page-node-id="tbV6paWxriAcqlCKyZHT14">与应用端共用企业积分池</div></div>
+    <div class="summary-card" data-page-node-id="6FCEcVs5sWsnSavBE5oosL"><div class="label" data-page-node-id="F9kh5q5PEZ6a1ddayI43G2">有效 API Key</div><div class="value num" data-page-node-id="fGTIhRTcLT5C5UWVtlpZy7">6<span class="unit" data-page-node-id="KY5snDfdnqB9CKPFmfyuj0">个</span></div><div class="hint" data-page-node-id="UISJPxUJ072HxF7ispq0dG">员工可按需开通</div></div>
+    <div class="summary-card" data-page-node-id="3B8iWhZGFJZXfwiLX6p0mp"><div class="label" data-page-node-id="1aflnFkD4atUsybVFxxoi5">本月 API 调用</div><div class="value num" data-page-node-id="BrJh0qMpEVzkrlh7UdD6XN">24,816<span class="unit" data-page-node-id="GHQ9ed5KLthMw2F9xfBkQW">次</span></div><div class="hint" style="color:var(--success)" data-page-node-id="y7lCTZSxPMUDX6bQOTzH5H">↑ 18.6% 较上月</div></div>
+    <div class="summary-card" data-page-node-id="SF8uW5UUpGuxExSCOZGYNU"><div class="label" data-page-node-id="zXzSuyVOsRrIaCpa7FkWIV">调用错误</div><div class="value num" data-page-node-id="8UQuED9YA1exHFNnRPle7a">3<span class="unit" data-page-node-id="cw4SlIPyMQ4IgAJhcktmgc">条</span></div><div class="hint" style="color:var(--warning)" data-page-node-id="wo4hnkryLulDN58CHY7OFl">需关注超时与限额</div></div>
+  </section>
+  <div class="card" data-page-node-id="0yvC4fGDusQ5JX9mbrFtAH">
+    <div class="card-head" data-page-node-id="SY8jkcrJ54WBmidGbhOK5t"><div data-page-node-id="pDwklHgNR49YCQNkMOPEge"><span class="card-title" data-page-node-id="H8ncMQWWN0P2gRJy1U1anN">API 接入成员</span><span class="card-note" data-page-node-id="KEH6Dh5kk3yf1Dz5cpeMVe">一人一个有效 Key · 重置即失效</span></div></div>
+    <div class="card-body" data-page-node-id="GwlAOnhT5mKYVSXU5CkAVC">
+      <div class="panel active" id="panel-keys" data-page-node-id="NMBMzYkkGTdMxcEY9pgBBN">
+        <div class="filter-row" data-page-node-id="WmFsDvzehsdLm768CSnawK"><input id="kw" placeholder="搜索员工姓名" oninput="curPage=1;renderKeys()" data-page-node-id="hkm48xsdBYV9IgKykeFksc"><select id="dept" onchange="curPage=1;renderKeys()" data-page-node-id="X6HOKRNzR8FOOC6BtJj0Y2" title="支持选择任意层级部门；选父级自动包含所有下级子部门" data-dept-picker data-dp-mode="path" data-dp-placeholder="全部部门" data-dp-width="340"></select><select id="keyStatus" onchange="curPage=1;renderKeys()" data-page-node-id="mTjVSHafhswqe6aSNO7zlT"><option value="" data-page-node-id="vh16GPXuDbUEVCPcDwFZRD">全部状态</option><option value="active" data-page-node-id="p7D3t1e5wmCSrhtvOVH2ok">正常</option><option value="off" data-page-node-id="Hok2XUIDGsgLNMr1YesTAB">已停用</option></select><span class="filter-spacer" data-page-node-id="m3ytMZJdoLgLuyW6mlGnlH"></span><span id="keyCount" style="font-size:12px;color:var(--text-secondary)" data-page-node-id="xu9S41AOmIGZD5tp6MH5vA"></span></div>
+        <div class="table-wrap" data-page-node-id="oCJBBD56GOfV2zPZIfjQsc"><table class="tbl" data-page-node-id="x0mqZRXNWsQtIfSBDORBo5"><thead data-page-node-id="UWPatPkZPTqUwyaiAqSVdd"><tr data-page-node-id="pJtA0dpWinCEv1Ul1NALQl"><th data-page-node-id="RvbjrjaCrNXVBrTOjSjuXG">员工</th><th data-page-node-id="qq7hp9l9EFHpuNhvlG6lwY">API Key</th><th data-page-node-id="hGtdgvvBTlbjioSxKjTfT6">授权模型</th><th data-page-node-id="KNBzKTFYdYmRJDGda08lSp">最近调用</th><th data-page-node-id="ht3mm0Rr6NdhdS22m42pgr">状态</th><th data-page-node-id="HkavbgqqjjjJ9YLs4cJRZp">操作</th></tr></thead><tbody id="keyBody" data-page-node-id="wtm0iCVenx4HakPRGXpSxQ"></tbody></table></div>
+        <!-- 分页（ant-design Pagination 组件，同「运营后台-运营企业管理」） -->
+        <div class="pager" id="recPager" data-page-node-id="5jhUsUB8pe7pkL5C1sC7lV">
+          <span class="pg-total" id="paginationTotal"></span>
+          <ul class="antPager" id="recAntPager"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="modal-mask" id="createModal" onclick="if(event.target===this)closeModal('createModal')" data-page-node-id="WbnWBL1xGBtG3zCGq0qPiG"><div class="modal" id="createBox" data-page-node-id="QcVlDoWBsvJf2wB8bH6PRB"><div class="modal-head" data-page-node-id="wzpWs90sC4pPh5XK4WjYXf"><h3 id="createTitle" data-page-node-id="y6Haw0ZzTlosq55GYTSziJ">开通 API Key</h3><button class="modal-close" onclick="closeModal('createModal')" data-page-node-id="mAG2D6wGWJJlT8jwrGRdGj">×</button></div><div class="modal-body" id="createBody" data-page-node-id="fEXOufb9yMUNkDDlUjaVwG"></div><div class="modal-foot" id="createFoot" data-page-node-id="Lug0zQFoUN1kBX48Hq9OBA"></div></div></div>
+<div class="modal-mask" id="actionModal" onclick="if(event.target===this)closeModal('actionModal')" data-page-node-id="MJpJCMEw5KRnV4IGvLJAr0"><div class="modal narrow" data-page-node-id="fIQfzHaRGq4KtBWsEC6CXp"><div class="modal-head" data-page-node-id="egXqSc1yV4PtndBXWdrnGc"><h3 id="actionTitle" data-page-node-id="9rgWTUJ7FZxRIcagYkBe77">确认操作</h3><button class="modal-close" onclick="closeModal('actionModal')" data-page-node-id="Lz1w7a3uNGgJMX6ksW7wlV">×</button></div><div class="modal-body" data-page-node-id="ivEqbxFJSGEhYVPPa2Bb6f"><div class="confirm-icon" data-page-node-id="qIZy9JbgWL0IJFdlIzW6iz">!</div><div class="modal-copy" id="actionCopy" data-page-node-id="8rEbvYG1fZrzEjX5xwHsfE"></div></div><div class="modal-foot" data-page-node-id="q5UQFjzZQ5tKianfHR4S9S"><button class="btn" onclick="closeModal('actionModal')" data-page-node-id="Al41vnBeSzqKDFiRr3q7gq">取消</button><button class="btn btn-danger" id="actionOk" data-page-node-id="X4jw9AdRzNcBUoyiv5hRIM">确认</button></div></div></div>
+
+<!--BASE-JS-->
+<script>
+/* ==========================================================================
+   yxj-绘制原型 · 基础交互库 base.js
+   由注入脚本自动内联。模型只写业务逻辑，不要重复实现这里已有的能力。
+   全部能力挂在 window 上，可直接调用。
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  /* ---------- DOM 快捷方式 ---------- */
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const el = (tag, cls, html) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  };
+  const icon = (name, cls) => `<svg class="icon${cls ? ' ' + cls : ''}"><use href="#icon-${name}"/></svg>`;
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---------- Toast ---------- */
+  const TOAST_ICON = { success: 'check-circle', error: 'close-circle', warning: 'warning', info: 'info-circle' };
+  function showToast(msg, type, duration) {
+    type = type || 'success';
+    let box = $('.toast-container');
+    if (!box) { box = el('div', 'toast-container'); document.body.appendChild(box); }
+    const t = el('div', 'toast toast-' + type, icon(TOAST_ICON[type] || 'info-circle') + '<span>' + esc(msg) + '</span>');
+    box.appendChild(t);
+    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 220); }, duration || 2400);
+    return t;
+  }
+
+  /* ---------- 弹窗 / 抽屉 ----------
+     用法：<div class="modal-mask" id="mdEdit"><div class="modal">…</div></div>
+     声明式触发：<button data-modal-open="mdEdit">  <button data-modal-close>
+     代码触发：openModal('mdEdit') / closeModal('mdEdit')                       */
+  function openLayer(id) {
+    const m = typeof id === 'string' ? document.getElementById(id) : id;
+    if (!m) return null;
+    m.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    const first = m.querySelector('.field-input,.field-select,.field-textarea');
+    if (first) setTimeout(() => first.focus(), 60);
+    return m;
+  }
+  function closeLayer(id) {
+    const m = typeof id === 'string' ? document.getElementById(id) : id;
+    if (!m) return;
+    m.classList.remove('open');
+    if (!$('.modal-mask.open, .drawer-mask.open')) document.body.style.overflow = '';
+  }
+  function closeAllLayers() { $$('.modal-mask.open, .drawer-mask.open').forEach(closeLayer); }
+
+  document.addEventListener('click', (e) => {
+    const opener = e.target.closest('[data-modal-open]');
+    if (opener) { openLayer(opener.dataset.modalOpen); return; }
+    if (e.target.closest('[data-modal-close]')) { closeLayer(e.target.closest('.modal-mask,.drawer-mask')); return; }
+    if (e.target.classList.contains('modal-mask') || e.target.classList.contains('drawer-mask')) closeLayer(e.target);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllLayers(); });
+
+  /* ---------- 标签页 ----------
+     <div class="tabs" data-tabs><div class="tab-item active" data-tab="a">…</div>…</div>
+     <div class="tab-panel active" data-panel="a">…</div>
+     切换后派发 tabchange 事件（e.detail.key），业务逻辑监听即可              */
+  document.addEventListener('click', (e) => {
+    const item = e.target.closest('.tabs[data-tabs] .tab-item[data-tab]');
+    if (!item) return;
+    const bar = item.closest('.tabs');
+    $$('.tab-item', bar).forEach((t) => t.classList.toggle('active', t === item));
+    const scope = bar.dataset.tabs === 'true' || bar.dataset.tabs === '' ? document : $(bar.dataset.tabs);
+    if (scope) $$('.tab-panel', scope).forEach((p) => p.classList.toggle('active', p.dataset.panel === item.dataset.tab));
+    bar.dispatchEvent(new CustomEvent('tabchange', { bubbles: true, detail: { key: item.dataset.tab } }));
+  });
+
+  /* ---------- 下拉菜单 ----------
+     <div class="dropdown"><button class="btn" data-dropdown>…</button><div class="dropdown-menu">…</div></div> */
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[data-dropdown]');
+    const openOnes = $$('.dropdown.open');
+    openOnes.forEach((d) => { if (!trigger || d !== trigger.closest('.dropdown')) d.classList.remove('open'); });
+    if (trigger) { trigger.closest('.dropdown').classList.toggle('open'); return; }
+    const item = e.target.closest('.dropdown-item');
+    if (item) item.closest('.dropdown').classList.remove('open');
+  });
+
+  /* ---------- 侧边栏菜单 / 顶部导航 ----------
+     点击 .menu-item / .nav-item 自动切 active；带 data-page 的派发 navchange 事件  */
+  document.addEventListener('click', (e) => {
+    const mi = e.target.closest('.sidebar .menu-item, .topbar-nav .nav-item');
+    if (!mi) return;
+    const group = mi.closest('.sidebar, .topbar-nav');
+    $$('.menu-item, .nav-item', group).forEach((m) => m.classList.toggle('active', m === mi));
+    if (mi.dataset.page) {
+      $$('[data-page-panel]').forEach((p) => p.classList.toggle('hidden', p.dataset.pagePanel !== mi.dataset.page));
+      document.dispatchEvent(new CustomEvent('navchange', { detail: { page: mi.dataset.page } }));
+    } else if (!mi.dataset.keep) {
+      showToast('原型演示：该菜单暂未展开', 'info');
+    }
+  });
+
+  /* ---------- 表格全选 ----------
+     表头 <input type="checkbox" data-check-all="orderTable">
+     行内 <input type="checkbox" data-check="orderTable" value="id">
+     变化时派发 selectionchange（e.detail.keys / e.detail.count）到 document   */
+  function selectedKeys(name) { return $$('[data-check="' + name + '"]:checked').map((c) => c.value); }
+  function syncCheckAll(name) {
+    const all = $$('[data-check="' + name + '"]');
+    const on = all.filter((c) => c.checked);
+    const head = $('[data-check-all="' + name + '"]');
+    if (head) { head.checked = all.length > 0 && on.length === all.length; head.indeterminate = on.length > 0 && on.length < all.length; }
+    all.forEach((c) => { const tr = c.closest('tr'); if (tr) tr.classList.toggle('selected', c.checked); });
+    document.dispatchEvent(new CustomEvent('selectionchange', { detail: { name: name, keys: on.map((c) => c.value), count: on.length } }));
+  }
+  document.addEventListener('change', (e) => {
+    const head = e.target.closest('[data-check-all]');
+    if (head) {
+      const name = head.dataset.checkAll;
+      $$('[data-check="' + name + '"]').forEach((c) => { c.checked = head.checked; });
+      syncCheckAll(name); return;
+    }
+    const row = e.target.closest('[data-check]');
+    if (row) syncCheckAll(row.dataset.check);
+  });
+
+  /* ---------- 表单校验 ----------
+     字段加 required 属性即可；validateForm(formEl) 返回 true/false 并渲染错误
+     自定义规则：data-rule="mobile|email|number"，data-msg="自定义提示"       */
+  const RULES = {
+    mobile: [/^1[3-9]\d{9}$/, '请输入正确的手机号'],
+    email: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, '请输入正确的邮箱'],
+    number: [/^-?\d+(\.\d+)?$/, '请输入数字'],
+  };
+  function fieldError(field, msg) {
+    field.classList.toggle('invalid', !!msg);
+    let tip = field.parentElement.querySelector('.field-error');
+    if (!tip && msg) { tip = el('div', 'field-error'); field.parentElement.appendChild(tip); }
+    if (tip) tip.textContent = msg || '';
+  }
+  function validateForm(form) {
+    const scope = typeof form === 'string' ? $(form) : form;
+    if (!scope) return true;
+    let ok = true, firstBad = null;
+    $$('.field-input, .field-select, .field-textarea', scope).forEach((f) => {
+      let msg = '';
+      const val = (f.value || '').trim();
+      if (f.hasAttribute('required') && !val) msg = f.dataset.msg || '此项为必填项';
+      else if (val && f.dataset.rule && RULES[f.dataset.rule] && !RULES[f.dataset.rule][0].test(val))
+        msg = f.dataset.msg || RULES[f.dataset.rule][1];
+      fieldError(f, msg);
+      if (msg && !firstBad) firstBad = f;
+      if (msg) ok = false;
+    });
+    if (firstBad) { firstBad.focus(); showToast('请检查表单填写', 'error'); }
+    return ok;
+  }
+  document.addEventListener('input', (e) => {
+    const f = e.target.closest('.field-input, .field-textarea');
+    if (f && f.classList.contains('invalid')) fieldError(f, '');
+  });
+
+  /* ---------- 树 ---------- */
+  document.addEventListener('click', (e) => {
+    const caret = e.target.closest('.tree-caret');
+    if (caret) { e.stopPropagation(); caret.classList.toggle('open'); caret.closest('.tree-node').classList.toggle('open'); return; }
+    const row = e.target.closest('.tree-row');
+    if (row) {
+      $$('.tree-row', row.closest('.tree')).forEach((r) => r.classList.toggle('active', r === row));
+      row.dispatchEvent(new CustomEvent('treeselect', { bubbles: true, detail: { key: row.dataset.key } }));
+    }
+  });
+
+  /* ---------- 外壳渲染 ----------
+     renderShell({ mount:'#app', logo:'平台名', theme:'ant',
+                   nav:[{key,label}], menu:[{group:'分组名'},{key,label,icon,page}],
+                   active:'menuKey', user:'张伟', breadcrumb:['首页','订单'],
+                   title:'页面标题', desc:'副标题', actions:'<button…>' })
+     返回主内容区 DOM，业务内容 append 进去即可                                */
+  function renderShell(opt) {
+    opt = opt || {};
+    if (opt.theme) document.documentElement.dataset.theme = opt.theme;
+    const mount = $(opt.mount || '#app') || document.body;
+    const navHtml = (opt.nav || []).map((n) =>
+      '<div class="nav-item' + (n.key === opt.activeNav ? ' active' : '') + '" data-keep>' + esc(n.label) + '</div>').join('');
+    const menuHtml = (opt.menu || []).map((m) => m.group
+      ? '<div class="menu-group">' + esc(m.group) + '</div>'
+      : '<div class="menu-item' + (m.key === opt.active ? ' active' : '') + '"' +
+        (m.page ? ' data-page="' + m.page + '"' : '') + (m.key === opt.active ? ' data-keep' : '') + '>' +
+        (m.icon ? icon(m.icon) : '') + '<span>' + esc(m.label) + '</span></div>').join('');
+    const crumb = (opt.breadcrumb || []).map((c, i, a) =>
+      '<span' + (i === a.length - 1 ? ' class="strong"' : '') + '>' + esc(c) + '</span>' +
+      (i < a.length - 1 ? '<span class="sep">/</span>' : '')).join('');
+    mount.className = 'app';
+    mount.innerHTML =
+      '<div class="topbar">' +
+        '<div class="topbar-logo">' + (opt.logoIcon ? icon(opt.logoIcon) : '') + '<span>' + esc(opt.logo || '') + '</span></div>' +
+        '<div class="topbar-nav">' + navHtml + '</div>' +
+        '<div class="topbar-right">' +
+          icon('bell', 'pointer') +
+          '<div class="flex gap8"><div class="avatar">' + esc((opt.user || '用户').slice(0, 1)) + '</div><span>' + esc(opt.user || '用户') + '</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="body-wrap">' +
+        (opt.menu ? '<div class="sidebar">' + menuHtml + '</div>' : '') +
+        '<div class="main">' +
+          (crumb ? '<div class="breadcrumb">' + crumb + '</div>' : '') +
+          (opt.title ? '<div class="page-head"><div><div class="page-title">' + esc(opt.title) + '</div>' +
+            (opt.desc ? '<div class="page-desc">' + esc(opt.desc) + '</div>' : '') + '</div>' +
+            '<div class="page-actions">' + (opt.actions || '') + '</div></div>' : '') +
+          '<div class="page-content"></div>' +
+        '</div>' +
+      '</div>';
+    return $('.page-content', mount);
+  }
+
+  /* ---------- 风格切换悬浮按钮 ---------- */
+  const THEMES = ['ant', 'material', 'minimal', 'dark'];
+  const THEME_NAMES = { ant: 'Ant Design', material: 'Material Enterprise', minimal: 'Minimal Pro', dark: 'Dashboard Dark' };
+  function mountThemeSwitcher() {
+    const b = el('div', 'btn btn-primary', icon('bulb') + '<span>切换风格</span>');
+    b.style.cssText = 'position:fixed;right:24px;bottom:24px;z-index:900;box-shadow:var(--shadow-lg)';
+    b.onclick = () => {
+      const cur = document.documentElement.dataset.theme || 'ant';
+      const next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
+      document.documentElement.dataset.theme = next;
+      showToast('已切换到 ' + THEME_NAMES[next], 'info');
+    };
+    document.body.appendChild(b);
+  }
+
+  /* ---------- 通用工具 ---------- */
+  const debounce = (fn, ms) => { let t; return function () { clearTimeout(t); const a = arguments, c = this; t = setTimeout(() => fn.apply(c, a), ms || 300); }; };
+  const fmtNum = (n) => (n == null ? '-' : Number(n).toLocaleString('zh-CN'));
+  const fmtMoney = (n) => '¥' + Number(n || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtDate = (d, withTime) => {
+    const t = d instanceof Date ? d : new Date(d);
+    const p = (x) => String(x).padStart(2, '0');
+    const s = t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate());
+    return withTime ? s + ' ' + p(t.getHours()) + ':' + p(t.getMinutes()) + ':' + p(t.getSeconds()) : s;
+  };
+  const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const randInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+  /* 确认框：confirmBox('确定删除？', () => {…}) */
+  function confirmBox(text, onOk, opt) {
+    opt = opt || {};
+    const mask = el('div', 'modal-mask',
+      '<div class="modal narrow"><div class="modal-head"><div class="modal-title">' + esc(opt.title || '操作确认') + '</div>' +
+      '<div class="modal-close" data-modal-close>' + icon('close') + '</div></div>' +
+      '<div class="modal-body">' + esc(text) + '</div>' +
+      '<div class="modal-footer"><button class="btn" data-modal-close>取消</button>' +
+      '<button class="btn ' + (opt.danger ? 'btn-danger' : 'btn-primary') + '" data-ok>' + esc(opt.okText || '确定') + '</button></div></div>');
+    document.body.appendChild(mask);
+    requestAnimationFrame(() => openLayer(mask));
+    $('[data-ok]', mask).onclick = () => { closeLayer(mask); setTimeout(() => mask.remove(), 250); if (onOk) onOk(); };
+    mask.addEventListener('click', (e) => {
+      if (e.target === mask || e.target.closest('[data-modal-close]')) setTimeout(() => mask.remove(), 250);
+    });
+    return mask;
+  }
+
+  /* ---------- 导出 ---------- */
+  Object.assign(window, {
+    $, $$, el, icon, esc,
+    showToast, confirmBox,
+    openModal: openLayer, closeModal: closeLayer,
+    openDrawer: openLayer, closeDrawer: closeLayer, closeAllLayers,
+    renderPagination, validateForm, fieldError, selectedKeys, syncCheckAll,
+    renderShell, mountThemeSwitcher,
+    debounce, fmtNum, fmtMoney, fmtDate, daysAgo, pick, randInt,
+  });
+})();
+
+</script>
+<!--/BASE-JS-->
+<script>
+const employees=[
+ {id:1,name:'周雨桐',initial:'周',dept:'市场部',key:'sk-live-••••••••8F2A',models:['DeepSeek-V3 API','通义千问-Max API'],last:'今天 14:26',status:'active',created:'2026-08-21'},
+ {id:2,name:'方泽宇',initial:'方',dept:'设计部',key:'sk-live-••••••••91C4',models:['Hy-Image-3.0 API'],last:'今天 13:58',status:'active',created:'2026-08-18'},
+ {id:3,name:'林嘉怡',initial:'林',dept:'产品研发部',key:'sk-live-••••••••A72D',models:['DeepSeek-V3 API','通义千问-Max API','Hy-Image-3.0 API','GPT-5 API','Claude-4 API','文心一言-5.0 API','智谱GLM-5 API','Kimi-K2 API','豆包-2 API','混元-3 API'],last:'今天 12:41',status:'active',created:'2026-08-12'},
+ {id:4,name:'沈博文',initial:'沈',dept:'销售部',key:'sk-live-••••••••0D6B',models:['DeepSeek-V3 API'],last:'今天 11:09',status:'active',created:'2026-08-08'},
+ {id:5,name:'蒋思远',initial:'蒋',dept:'行政部',key:'sk-live-••••••••B31E',models:['通义千问-Max API'],last:'昨天 18:32',status:'active',created:'2026-08-03'},
+ {id:6,name:'顾婉宁',initial:'顾',dept:'市场部',key:'sk-live-••••••••6CE0',models:['DeepSeek-V3 API'],last:'昨天 16:17',status:'active',created:'2026-07-29'},
+ {id:7,name:'许之恒',initial:'许',dept:'产品研发部',key:'—',models:[],last:'—',status:'none',created:'—'},
+ {id:8,name:'陈思齐',initial:'陈',dept:'设计部',key:'sk-live-••••••••D901',models:['Hy-Image-3.0 API'],last:'2026-08-25',status:'off',created:'2026-07-18'},
+ // 多级部门成员（用于验证「选父级含子部门 / 选子级精确匹配」）
+ {id:9,name:'刘婧雯',initial:'刘',dept:'产品研发中心 / AI 平台研发部',key:'sk-live-••••••••2B7E',models:['DeepSeek-V3 API','GPT-5 API'],last:'今天 10:12',status:'active',created:'2026-08-22'},
+ {id:10,name:'唐梓轩',initial:'唐',dept:'产品研发中心 / AI 平台研发部 / 大模型推理架构组 / 多云网关专项组',key:'sk-live-••••••••7C19',models:['混元-3 API'],last:'今天 09:40',status:'active',created:'2026-08-20'},
+ {id:11,name:'林浩然',initial:'林',dept:'市场营销部 / 品牌策划组',key:'sk-live-••••••••4D82',models:['通义千问-Max API','Hy-Image-3.0 API'],last:'昨天 17:05',status:'active',created:'2026-08-16'},
+ {id:12,name:'何语桐',initial:'何',dept:'产品研发中心 / AI 平台研发部 / 大模型推理架构组 / 多云网关专项组 / 算力调度攻关小组',key:'sk-live-••••••••9E31',models:['DeepSeek-V3 API'],last:'昨天 15:22',status:'active',created:'2026-08-14'}
+];
+/* 把旧的单层部门名统一迁移为多级部门路径（全站一致），并生成筛选下拉 */
+if(typeof Dept !== 'undefined'){
+  Dept.normalizeDeptField(employees);
+  var deptSel = document.getElementById('dept');
+  if(deptSel) deptSel.innerHTML = Dept.buildFilterOptions('', '全部部门');
+}
+const apiModels=['DeepSeek-V3 API','通义千问-Max API','Hy-Image-3.0 API','GPT-5 API','Claude-4 API','文心一言-5.0 API','智谱GLM-5 API','Kimi-K2 API','豆包-2 API','混元-3 API'];
+const statusText={active:'正常',none:'未开通',off:'已停用'};
+function esc(s){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
+function modal(id,open){document.getElementById(id).classList.toggle('open',open)}
+function closeModal(id){modal(id,false)}
+function renderModelPicker(name,selected,required,tip){
+ const set=new Set(selected);
+ return `<div class="form-item"><div class="model-perm-head"><label class="form-label">${required?'<span class="req">*</span>':''}API 模型权限</label><div class="model-perm-tools"><span class="model-perm-count" id="modelCheckCount">已选 ${set.size} / ${apiModels.length}</span><label class="check check-all"><input type="checkbox" id="modelCheckAll" onchange="toggleAllModels('${name}',this.checked)">全选</label></div></div><div class="check-grid">${apiModels.map(m=>`<label class="check"><input type="checkbox" name="${name}" value="${esc(m)}" ${set.has(m)?'checked':''} onchange="syncModelCheckAll('${name}')">${esc(m)}</label>`).join('')}</div>${tip?`<div class="form-tip">${tip}</div>`:''}</div>`;
+}
+function toggleAllModels(name,checked){
+ document.querySelectorAll(`input[name="${name}"]`).forEach(cb=>{cb.checked=checked});
+ syncModelCheckAll(name);
+}
+function syncModelCheckAll(name){
+ const all=[...document.querySelectorAll(`input[name="${name}"]`)];
+ const checkedCount=all.filter(cb=>cb.checked).length;
+ const allBox=document.getElementById('modelCheckAll');
+ const countEl=document.getElementById('modelCheckCount');
+ if(allBox){
+  allBox.checked=all.length>0&&checkedCount===all.length;
+  allBox.indeterminate=checkedCount>0&&checkedCount<all.length;
+ }
+ if(countEl){
+  countEl.textContent=`已选 ${checkedCount} / ${all.length}`;
+ }
+}
+function openCreate(){
+ document.getElementById('createTitle').textContent='开通 API Key';
+ empCands=employees.filter(x=>x.status==='none');
+ document.getElementById('createBody').innerHTML=`<div class="form-item"><label class="form-label"><span class="req">*</span>选择员工</label><div class="emp-picker"><input type="text" class="field-input emp-search" id="createEmpInput" placeholder="输入姓名 / 部门检索后选择" autocomplete="off"><span class="emp-caret"></span><div class="emp-list" id="createEmpList"></div></div><input type="hidden" id="createEmp" value=""><div class="form-tip">仅展示未开通 API Key 的员工，可输入姓名或部门检索；已停用员工在列表中「启用」即可恢复，无需重新开通。</div></div>${renderModelPicker('createModel',apiModels.slice(0,2),true,'API 模型权限独立于网页端模型范围。')}<div class="form-tip">API 调用与应用端共用企业积分额度，消耗直接从企业积分池扣除。</div>`;
+ document.getElementById('createFoot').innerHTML='<button class="btn" onclick="closeModal(\'createModal\')">取消</button><button class="btn btn-api" onclick="submitCreate()">生成 API Key</button>';modal('createModal',true);syncModelCheckAll('createModel');
+}
+function genKey(){return 'sk-live-'+Math.random().toString(36).slice(2,10).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase()}
+function showSecret(e,title,toastMsg){
+ document.getElementById('createTitle').textContent=title;document.getElementById('createBody').innerHTML=`<div class="secret-box"><div class="warning">⚠ 完整 Key 仅展示这一次，请复制后通过企业内部安全渠道交付给员工。</div><div class="secret-value"><code id="secretValue">${e.key}</code><button class="copy-btn" onclick="copySecret()">复制</button></div></div><div class="form-tip" style="margin-top:14px">员工“我的 API”页面只显示掩码。平台不保存完整密钥，遗失只能重置。</div>`;document.getElementById('createFoot').innerHTML=`<button class="btn btn-primary" onclick="closeModal('createModal');renderKeys();showToast('${toastMsg}')">我已妥善保存</button>`;modal('createModal',true);
+}
+function submitCreate(){
+ const emp=document.getElementById('createEmp'), models=[...document.querySelectorAll('input[name=createModel]:checked')].map(x=>x.value); if(!emp.value){showToast('请选择员工','error');return} if(!models.length){showToast('至少选择一个 API 模型','error');return}
+ const e=employees.find(x=>x.id===Number(emp.value));e.key=genKey();e.models=models;e.status='active';e.last='尚未调用';e.created='2026-09-04';
+ showSecret(e,'API Key 已生成','已为 '+e.name+' 开通 API Key');
+}
+function resetKey(id){const e=employees.find(x=>x.id===id);if(!e)return;e.key=genKey();e.last='尚未调用';showSecret(e,'API Key 已重置','已重置 '+e.name+' 的 API Key');}
+let empCands=[];
+function empClearInput(){const input=document.getElementById('createEmpInput');if(!input||input.readOnly)return;const hid=document.getElementById('createEmp');if(empCands.some(x=>(x.name+' · '+x.dept)===input.value)){input.value='';if(hid)hid.value=''}}
+function empRefreshList(kw){
+ const list=document.getElementById('createEmpList'),input=document.getElementById('createEmpInput');
+ if(!list||!input)return;
+ const q=(kw==null?input.value:kw).trim().toLowerCase();
+ const arr=empCands.filter(x=>!q||x.name.toLowerCase().includes(q)||x.dept.toLowerCase().includes(q));
+ list.innerHTML=arr.length?arr.map(x=>`<div class="emp-opt" data-id="${x.id}" onclick="empPick(${x.id})"><span class="emp-name">${esc(x.name)}</span><span class="emp-dept">${esc(x.dept)}</span></div>`).join(''):'<div class="emp-empty">没有匹配的员工</div>';
+ list.classList.add('open');
+}
+function empPick(id){
+ const x=employees.find(e=>e.id===id);if(!x)return;
+ const hid=document.getElementById('createEmp'),list=document.getElementById('createEmpList'),input=document.getElementById('createEmpInput');
+ if(hid)hid.value=x.id;if(input)input.value=x.name+' · '+x.dept;if(list)list.classList.remove('open');
+}
+function empHighlight(opts,idx){opts.forEach((o,i)=>o.classList.toggle('hl',i===idx));if(opts[idx])opts[idx].scrollIntoView({block:'nearest'})}
+function empKeyNav(e){
+ const input=document.getElementById('createEmpInput');if(!input||e.target!==input||input.readOnly)return;
+ const list=document.getElementById('createEmpList');if(!list)return;
+ if(e.key==='Escape'){list.classList.remove('open');return}
+ const opts=()=>[...list.querySelectorAll('.emp-opt')];
+ if(e.key==='ArrowDown'){e.preventDefault();if(!list.classList.contains('open')){empClearInput();empRefreshList('')}const o=opts();empHighlight(o,Math.min(o.length-1,o.indexOf(list.querySelector('.hl'))+1))}
+ else if(e.key==='ArrowUp'){e.preventDefault();const o=opts();empHighlight(o,Math.max(-1,o.indexOf(list.querySelector('.hl'))-1))}
+ else if(e.key==='Enter'){e.preventDefault();const o=opts();const cur=list.querySelector('.hl')||o[0];if(cur)empPick(Number(cur.dataset.id))}
+}
+document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='createEmpInput'&&!e.target.readOnly){empClearInput();empRefreshList('')}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='createEmpInput'&&!e.target.readOnly)empRefreshList(e.target.value)});
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='createEmpInput'){if(!e.target.readOnly){empClearInput();empRefreshList(e.target.value)}return}if(!e.target.closest('.emp-picker')){document.querySelectorAll('.emp-list.open').forEach(b=>b.classList.remove('open'))}});
+document.addEventListener('keydown',empKeyNav);
+function copySecret(){navigator.clipboard?.writeText(document.getElementById('secretValue').textContent);showToast('完整 Key 已复制，请通过安全渠道交付','success')}
+function action(type,id){
+ const e=employees.find(x=>x.id===id);if(!e)return;
+ const conf={
+  reset:{title:'确认重置 API Key',ok:'确认重置',danger:true,copy:`即将为 <b>${esc(e.name)}</b> 生成新的密钥版本。<br><br><span style="color:var(--danger)">旧 Key 将立即失效</span>，使用旧 Key 的企业系统需要同步更换；在途请求仍会正常结算。`},
+  stop:{title:'确认停用 API Key',ok:'确认停用',danger:true,copy:`停用 <b>${esc(e.name)}</b> 的 API Key 后，该 Key 将立即禁止新请求；已受理的在途请求仍会继续结算。<br><br>停用只变更状态，<b>不会重置密钥</b>，后续「启用」将恢复同一个 Key。`},
+  enable:{title:'确认启用 API Key',ok:'确认启用',danger:false,copy:`启用后 <b>${esc(e.name)}</b> 的 API Key 立即恢复可用。<br><br>启用仅变更状态，<b>密钥保持原样</b>（${e.key}），无需重新生成，也无需向员工重新交付。`}
+ }[type];if(!conf)return;
+ document.getElementById('actionTitle').textContent=conf.title;
+ document.getElementById('actionCopy').innerHTML=conf.copy;
+ const ok=document.getElementById('actionOk');ok.textContent=conf.ok;ok.className=conf.danger?'btn btn-danger':'btn btn-api';
+ ok.onclick=()=>{
+  if(type==='reset'){closeModal('actionModal');resetKey(id);return}
+  if(type==='stop'){e.status='off';closeModal('actionModal');renderKeys();showToast('已停用 '+e.name+' 的 API Key','warning');return}
+  e.status='active';closeModal('actionModal');renderKeys();showToast('已启用 '+e.name+' 的 API Key','success');
+ };
+ modal('actionModal',true);
+}
+function editKey(id){const e=employees.find(x=>x.id===id);document.getElementById('createTitle').textContent='编辑 API Key';document.getElementById('createBody').innerHTML=`<div class="form-item"><label class="form-label">员工</label><input class="field-input" value="${esc(e.name)} · ${esc(e.dept)}" disabled></div>${renderModelPicker('editModel',e.models,true,'')}<div class="form-tip">API 调用与应用端共用企业积分额度，消耗直接从企业积分池扣除。</div>`;document.getElementById('createFoot').innerHTML=`<button class="btn" onclick="closeModal('createModal')">取消</button><button class="btn btn-primary" onclick="saveEdit(${id})">保存</button>`;modal('createModal',true);syncModelCheckAll('editModel')}
+function saveEdit(id){const e=employees.find(x=>x.id===id),models=[...document.querySelectorAll('input[name=editModel]:checked')].map(x=>x.value);if(!models.length){showToast('至少保留一个 API 模型','error');return}e.models=models;closeModal('createModal');renderKeys();showToast('已更新 '+e.name+' 的 API Key 信息')}
+/* ===== 分页（ant-design Pagination 组件，同「运营后台-运营企业管理」） ===== */
+let pageSize=5,curPage=1;
+const PAGE_SIZE_OPTIONS=[5,10,20];
+const PAGER_ARROW_L='<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 1.5 3 6l4.5 4.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PAGER_ARROW_R='<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 1.5 9 6l-4.5 4.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* 部门筛选：选父级自动包含所有下级子部门（统一走 Dept.matchDept） */
+function filteredKeys(){const kw=(document.getElementById('kw').value||'').trim(),dept=document.getElementById('dept').value,status=document.getElementById('keyStatus').value;const deptOk=(typeof Dept!=='undefined')?d=>Dept.matchDept(d,dept):d=>!dept||d===dept;return employees.filter(e=>e.status!=='none'&&(!kw||e.name.includes(kw))&&deptOk(e.dept)&&(!status||e.status===status))}
+/* 生成页码序列：保留首末 2 页与当前页前后 1 页，中间用省略跳转填充 */
+function pagerSeq(cur,pages){
+  if(pages<=7)return Array.from({length:pages},(_,i)=>({t:'n',v:i+1}));
+  const keep=new Set([1,2,pages-1,pages,cur-1,cur,cur+1]);
+  const nums=[];
+  for(let i=1;i<=pages;i++){if(keep.has(i))nums.push(i)}
+  const out=[];
+  let last=0;
+  nums.forEach(n=>{
+    if(n-last>1){
+      if(n-last===2)out.push({t:'n',v:n-1});
+      else out.push({t:'j',dir:n<=cur?-5:5});
+    }
+    out.push({t:'n',v:n});
+    last=n;
+  });
+  return out;
+}
+function renderKeys(){const all=filteredKeys();const pages=Math.max(1,Math.ceil(all.length/pageSize));if(curPage>pages)curPage=pages;const rows=all.slice((curPage-1)*pageSize,curPage*pageSize);document.getElementById('keyCount').textContent='共 '+all.length+' 位成员';document.getElementById('keyBody').innerHTML=rows.length?rows.map(e=>{return `<tr><td><div class="member"><span class="avatar">${e.initial}</span><div><div class="name">${esc(e.name)}</div><div class="meta">${esc(e.dept)}</div></div></div></td><td><span class="key-mask">${e.key}</span></td><td><div class="model-tags">${e.models.length?e.models.map(m=>`<span class="tag tag-api">${esc(m.replace(' API',''))}</span>`).join(''):'<span style="color:#bfbfbf">未授权</span>'}</div></td><td>${e.last}</td><td><span class="tag ${e.status==='active'?'tag-success':e.status==='none'?'tag-muted':'tag-danger'}">${statusText[e.status]}</span></td><td><div class="op-cell">${e.status==='none'?`<span class="lnk api" onclick="openCreate()">开通</span>`:e.status==='off'?`<span class="lnk api" onclick="action('enable',${e.id})">启用</span>`:`<span class="lnk api" onclick="editKey(${e.id})">编辑</span><span class="lnk" onclick="action('reset',${e.id})">重置</span><span class="lnk danger" onclick="action('stop',${e.id})">停用</span>`}</div></td></tr>`}).join(''):'<tr><td colspan="6"><div class="empty">没有符合条件的成员</div></td></tr>';renderPagination(pages,all.length)}
+function renderPagination(totalPages,total){
+  document.getElementById('paginationTotal').textContent=total===0
+    ?'共 0 条'
+    :'第 '+((curPage-1)*pageSize+1)+'–'+Math.min(curPage*pageSize,total)+' 条，共 '+total+' 条';
+  const prevDisabled=curPage<=1,nextDisabled=curPage>=totalPages;
+  let h='';
+  h+='<li title="上一页" class="ant-pagination-prev'+(prevDisabled?' ant-pagination-disabled':'')+'" data-nav="prev">'
+   +'<button class="ant-pagination-item-link" type="button" tabindex="-1"'+(prevDisabled?' disabled':'')+'>'+PAGER_ARROW_L+'</button></li>';
+  pagerSeq(curPage,totalPages).forEach(it=>{
+    if(it.t==='n'){
+      const active=it.v===curPage?' ant-pagination-item-active':'';
+      h+='<li title="'+it.v+'" class="ant-pagination-item'+active+'" data-pg="'+it.v+'"><a rel="nofollow">'+it.v+'</a></li>';
+    }else{
+      const isPrev=it.dir<0;
+      h+='<li title="'+(isPrev?'向前 5 页':'向后 5 页')+'" class="'+(isPrev?'ant-pagination-jump-prev':'ant-pagination-jump-next')+'" data-jump="'+it.dir+'"><span class="ant-pagination-item-ellipsis">•••</span></li>';
+    }
+  });
+  h+='<li title="下一页" class="ant-pagination-next'+(nextDisabled?' ant-pagination-disabled':'')+'" data-nav="next">'
+   +'<button class="ant-pagination-item-link" type="button" tabindex="-1"'+(nextDisabled?' disabled':'')+'>'+PAGER_ARROW_R+'</button></li>';
+  const sizeOptions=PAGE_SIZE_OPTIONS.map(s=>'<option value="'+s+'"'+(s===pageSize?' selected':'')+'>'+s+' 条/页</option>').join('');
+  h+='<li class="ant-pagination-options"><select class="ant-pagination-size-changer" id="recPgSizeSel" aria-label="每页条数">'+sizeOptions+'</select></li>';
+  document.getElementById('recAntPager').innerHTML=h;
+}
+function gotoPage(p){
+  const totalPages=Math.max(1,Math.ceil(filteredKeys().length/pageSize));
+  if(p<1||p>totalPages)return;
+  curPage=p;
+  renderKeys();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.getElementById('recPager').addEventListener('click',function(e){
+  const li=e.target.closest('#recAntPager li');
+  if(!li)return;
+  const totalPages=Math.max(1,Math.ceil(filteredKeys().length/pageSize));
+  if(li.dataset.pg){gotoPage(+li.dataset.pg);return}
+  if(li.dataset.jump){gotoPage(Math.min(totalPages,Math.max(1,curPage+(+li.dataset.jump))));return}
+  if(li.dataset.nav==='prev'&&curPage>1){gotoPage(curPage-1)}
+  if(li.dataset.nav==='next'&&curPage<totalPages){gotoPage(curPage+1)}
+});
+document.getElementById('recPager').addEventListener('change',function(e){
+  if(e.target&&e.target.id==='recPgSizeSel'){
+    pageSize=+e.target.value;
+    curPage=1;
+    renderKeys();
+  }
+});
+function navTip(name){showToast('原型演示：跳转「'+name+'」页面','info')}
+renderKeys();
+</script>
+<script src="topbar.js"></script><script>renderTopbar('api');</script>
+<script src="sidebar.js"></script><script>renderSidebar('api');</script>
+<!-- ===== 原型说明（yxj-原型标注注入：仅原型评审/开发对接用，非产品功能） ===== -->
+<style>
+/* 原型说明：悬浮按钮 + 右侧抽屉 */
+.proto-note-btn { position:fixed; right:24px; bottom:24px; z-index:9000; display:inline-flex; align-items:center; gap:6px; padding:10px 18px; border:none; border-radius:24px; background:var(--primary, #1677ff); color:#fff; font-size:14px; font-weight:600; font-family:inherit; cursor:pointer; box-shadow:0 4px 14px rgba(22,119,255,0.35); transition:all .15s; }
+.proto-note-btn:hover { filter:brightness(0.92); transform:translateY(-1px); }
+.drawer-mask { position:fixed; inset:0; z-index:9010; background:rgba(0,0,0,0.35); opacity:0; pointer-events:none; transition:opacity .25s; }
+.drawer-mask.open { opacity:1; pointer-events:auto; }
+.proto-drawer { position:fixed; top:0; right:0; bottom:0; z-index:9020; width:420px; max-width:90vw; background:#fff; box-shadow:-4px 0 16px rgba(0,0,0,0.1); transform:translateX(100%); transition:transform .25s ease; display:flex; flex-direction:column; font-family:inherit; }
+.proto-drawer.open { transform:translateX(0); }
+.pd-head { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid #f0f0f0; flex-shrink:0; }
+.pd-title { font-size:15px; font-weight:600; color:rgba(0,0,0,0.88); }
+.pd-close { border:none; background:none; font-size:16px; color:rgba(0,0,0,0.45); cursor:pointer; padding:4px 8px; border-radius:6px; }
+.pd-close:hover { background:#f5f5f5; color:rgba(0,0,0,0.88); }
+.pd-body { flex:1; overflow-y:auto; padding:16px 20px; }
+.pd-note { border:1px dashed var(--primary, #1677ff); background:var(--primary-light, #e6f4ff); border-radius:6px; padding:10px 12px; font-size:12px; line-height:1.7; color:rgba(0,0,0,0.88); margin-bottom:12px; }
+.pd-note .at { display:flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--primary, #1677ff); margin-bottom:6px; }
+.pd-note .at::before { content:'💬'; }
+.pd-note .m { font-weight:600; margin:4px 0 2px; }
+.pd-note ul { margin:0; padding-left:16px; }
+</style>
+<button class="proto-note-btn" onclick="protoNoteOpen()" data-page-node-id="cD0JX7MzR8f6jaHDkK76yL">📖 原型说明</button>
+<div class="drawer-mask" id="protoNoteMask" onclick="protoNoteClose()" data-page-node-id="AqAXrwpbfDry52JGqEZH0W"></div>
+<aside class="proto-drawer" id="protoNoteDrawer" data-page-node-id="VZQOgKDDAOcw3gb8xoKBMI">
+  <div class="pd-head" data-page-node-id="2G3SZmfDUQpkcU0WFtb1hA">
+    <span class="pd-title" data-page-node-id="VkCoYDGaCO2t6GWZDBZqCg">原型说明 · API 管理（企业端）</span>
+    <button class="pd-close" onclick="protoNoteClose()" data-page-node-id="ZLv4iLFn6CYQcCwcLhk2bg">✕</button>
+  </div>
+  <div class="pd-body" data-page-node-id="wdSk9n47PX1W9lFy3TmzfV">
+    <div class="pd-note" data-page-node-id="kDKXFThJWUGUIAt9J8eDVZ">
+      <div class="at" data-page-node-id="UayZkRRMGDDrG4t8hKC99B">积分消耗规则</div>
+      <ul data-page-node-id="NH3Eqxa5CcGxbnZ9RuXlBC">
+        <li data-page-node-id="UbOUYN5myDGtWWnyugHj9Z">API 调用和应用端使用一样，同样消耗积分。</li>
+        <li data-page-node-id="W6QmJgfF0DNvS1vJNy2OkT">API 消耗直接从企业积分池扣除，应用端与 API 端共用同一份企业积分余额。</li>
+      </ul>
+    </div>
+  </div>
+</aside>
+<script>
+function protoNoteOpen(){
+  document.getElementById('protoNoteDrawer').classList.add('open');
+  document.getElementById('protoNoteMask').classList.add('open');
+}
+function protoNoteClose(){
+  document.getElementById('protoNoteDrawer').classList.remove('open');
+  document.getElementById('protoNoteMask').classList.remove('open');
+}
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') protoNoteClose(); });
+</script>
+<!-- ===== 原型说明 END ===== -->
+</body>
+</html>

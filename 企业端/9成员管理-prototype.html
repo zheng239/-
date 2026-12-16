@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业工作台 · 成员管理</title>
+<link rel="stylesheet" href="nav.css">
+<style>
+:root {
+  --primary: #1677ff;
+  --primary-hover: #4096ff;
+  --primary-light: #e6f4ff;
+  --success: #52c41a;
+  --success-light: #f6ffed;
+  --warning: #faad14;
+  --warning-light: #fff7e6;
+  --danger: #ff4d4f;
+  --danger-light: #fff1f0;
+  --purple: #722ed1;
+  --purple-light: #f9f0ff;
+  --bg-base: #f5f7fa;
+  --bg-card: #ffffff;
+  --text-primary: rgba(0,0,0,0.88);
+  --text-secondary: rgba(0,0,0,0.45);
+  --border: #e8e8e8;
+  --radius: 8px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.06),0 1px 3px rgba(0,0,0,0.1);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --font: -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --sidebar-width: 232px;
+  --header-height: 56px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:var(--font); background:var(--bg-base); color:var(--text-primary); font-size:14px; }
+
+/* 侧边栏/顶栏样式见公共 nav.css（全站统一，配合 sidebar.js / topbar.js） */
+
+/* ===== 主区 ===== */
+.main { margin-left:var(--sidebar-width); padding:calc(var(--header-height) + 20px) 24px 32px; }
+.page-head { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:12px; }
+.page-head h1 { font-size:20px; font-weight:600; }
+.page-head .sub { font-size:13px; color:var(--text-secondary); margin-top:2px; }
+.btn { display:inline-flex; align-items:center; gap:6px; padding:8px 18px; border-radius:6px; font-size:14px; cursor:pointer; border:1px solid transparent; transition:all .2s; font-family:var(--font); background:#fff; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-hover); }
+.btn-outline { border-color:var(--border); }
+.btn-outline:hover { color:var(--primary); border-color:var(--primary); }
+.btn-danger-outline { border-color:var(--border); color:var(--danger); }
+.btn-danger-outline:hover { border-color:var(--danger); background:var(--danger-light); }
+.btn-sm { padding:4px 12px; font-size:13px; }
+.btn:disabled { opacity:.5; cursor:not-allowed; }
+
+/* ===== 筛选行 ===== */
+.filter-bar { background:var(--bg-card); border-radius:var(--radius); box-shadow:var(--shadow-sm); padding:14px 20px; margin-bottom:16px; display:flex; flex-direction:column; gap:12px; }
+.filter-row { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+.chip-group { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.chip-group .gk { font-size:12px; color:var(--text-secondary); }
+.fchip { padding:4px 14px; border:1px solid var(--border); border-radius:15px; font-size:13px; cursor:pointer; transition:all .15s; background:#fff; font-family:var(--font); }
+.fchip:hover { border-color:var(--primary); color:var(--primary); }
+.fchip.sel { border-color:var(--primary); color:var(--primary); background:var(--primary-light); font-weight:500; }
+.search-box { display:flex; align-items:center; gap:8px; }
+.search-box input { padding:7px 12px; border:1px solid var(--border); border-radius:6px; font-size:13px; font-family:var(--font); outline:none; width:200px; }
+.search-box input:focus { border-color:var(--primary); }
+.filter-reset { margin-left:auto; flex-shrink:0; }
+.filter-select { padding:6px 28px 6px 12px; border:1px solid var(--border); border-radius:6px; font-size:13px; font-family:var(--font); background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path fill='%23999' d='M5 6L0 0h10z'/></svg>") no-repeat right 10px center; appearance:none; -webkit-appearance:none; cursor:pointer; outline:none; min-width:130px; }
+.filter-select:focus { border-color:var(--primary); }
+
+/* ===== 表格 ===== */
+.table-card { background:var(--bg-card); border-radius:var(--radius); box-shadow:var(--shadow-sm); overflow:hidden; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+thead th { padding:12px 16px; background:#fafafa; font-weight:500; color:var(--text-secondary); border-bottom:1px solid var(--border); text-align:left; white-space:nowrap; }
+tbody td { padding:12px 16px; border-bottom:1px solid #f0f0f0; vertical-align:middle; }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr:hover { background:#fafafa; }
+tbody tr.row-off { opacity:.55; }
+.member-cell { display:flex; align-items:center; gap:10px; }
+.m-avatar { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:13px; flex-shrink:0; }
+.m-name { font-weight:500; }
+.m-account { font-size:12px; color:var(--text-secondary); }
+.role-tag { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:4px; font-size:12px; white-space:nowrap; }
+.role-tag .dot { width:6px; height:6px; border-radius:50%; }
+.role-tag-admin { background:#fff7e6; color:#d46b08; }
+.role-tag-admin .dot { background:#d46b08; }
+.role-tag-manager { background:var(--purple-light); color:var(--purple); }
+.role-tag-manager .dot { background:var(--purple); }
+.role-tag-staff { background:var(--primary-light); color:var(--primary); }
+.role-tag-staff .dot { background:var(--primary); }
+.status-tag { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:4px; font-size:12px; }
+.status-active { background:var(--success-light); color:#389e0d; }
+.status-off { background:#fafafa; color:var(--text-secondary); border:1px solid var(--border); }
+.ops { display:flex; align-items:center; gap:14px; }
+.ops .lnk { color:var(--primary); cursor:pointer; font-size:13px; white-space:nowrap; }
+.ops .lnk:hover { text-decoration:underline; }
+.ops .lnk.danger { color:var(--danger); }
+.quota-cell b { font-variant-numeric:tabular-nums; }
+.quota-bar { width:76px; height:5px; border-radius:3px; background:#f0f0f0; margin-top:5px; overflow:hidden; }
+.quota-bar i { display:block; height:100%; background:var(--primary); border-radius:3px; }
+.quota-bar i.warn { background:var(--warning); }
+.quota-bar i.danger { background:var(--danger); }
+/* 额度不限：只显示「不限」标签 + 已用量，不再出现「已用 / 额度」和进度条 */
+.tag-unl { display:inline-flex; align-items:center; padding:3px 10px; border-radius:4px; font-size:12px; background:#f0f5ff; color:#2f54eb; }
+.quota-cell .quota-used { display:block; margin-top:5px; font-size:12px; color:var(--text-secondary); font-variant-numeric:tabular-nums; }
+.cap-tag { display:inline-flex; font-size:10.5px; padding:1px 5px; border-radius:4px; margin-left:4px; background:#fff7e6; color:#d46b08; border:1px solid #ffd591; white-space:nowrap; }
+.form-item .err { display:none; font-size:12px; color:var(--danger); margin-top:4px; }
+.form-item.invalid .err { display:block; }
+.form-item.invalid input[type=number] { border-color:var(--danger); }
+.table-empty { text-align:center; padding:56px 0; color:var(--text-secondary); }
+.table-empty b { display:block; font-size:15px; color:var(--text-primary); margin-bottom:6px; }
+.table-foot { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-top:1px solid var(--border); font-size:13px; color:var(--text-secondary); }
+.sel-bar { display:none; align-items:center; gap:14px; padding:10px 16px; background:var(--primary-light); border-bottom:1px solid #91caff; font-size:13px; }
+.sel-bar.show { display:flex; }
+.sel-bar b { color:var(--primary); }
+
+/* ===== 弹窗 ===== */
+.modal-mask { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:200; align-items:center; justify-content:center; }
+.modal-mask.open { display:flex; }
+.modal { background:#fff; border-radius:12px; width:460px; max-width:94vw; max-height:88vh; overflow:auto; box-shadow:0 12px 48px rgba(0,0,0,0.2); animation:pop .2s ease; }
+@keyframes pop { from { transform:scale(.95); opacity:0; } to { transform:scale(1); opacity:1; } }
+.modal-head { display:flex; align-items:center; justify-content:space-between; padding:20px 24px 0; }
+.modal-head h3 { font-size:17px; }
+.modal-close { cursor:pointer; font-size:18px; color:var(--text-secondary); background:none; border:none; padding:4px; }
+.modal-body { padding:18px 24px 24px; }
+.form-item { margin-bottom:16px; }
+.form-item label { display:block; font-size:13px; color:var(--text-primary); margin-bottom:6px; font-weight:500; }
+.form-item label .req { color:var(--danger); font-style:normal; margin-left:2px; }
+.form-item .hint { font-size:12px; color:var(--text-secondary); margin-top:5px; }
+.form-item input[type=text], .form-item input[type=tel], .form-item input[type=email], .form-item input[type=number], .form-item select {
+  width:100%; padding:8px 12px; border:1px solid var(--border); border-radius:6px; font-size:14px; font-family:var(--font); outline:none;
+}
+.form-item input:focus, .form-item select:focus { border-color:var(--primary); }
+.form-item input:disabled, .form-item select:disabled { background:#f5f5f5; color:var(--text-secondary); cursor:not-allowed; }
+.form-row { display:flex; gap:12px; }
+.form-row .form-item { flex:1; }
+.scope-radio { display:flex; flex-direction:column; gap:10px; margin-bottom:6px; }
+.scope-opt { border:1px solid var(--border); border-radius:8px; padding:12px 14px; cursor:pointer; transition:all .15s; }
+.scope-opt:hover { border-color:var(--primary); }
+.scope-opt.sel { border-color:var(--primary); background:var(--primary-light); }
+.scope-opt .ot { font-size:14px; font-weight:500; display:flex; align-items:center; gap:8px; }
+.scope-opt .od { font-size:12px; color:var(--text-secondary); margin-top:3px; margin-left:22px; }
+.radio-dot { width:14px; height:14px; border-radius:50%; border:2px solid var(--border); flex-shrink:0; transition:all .15s; }
+.scope-opt.sel .radio-dot { border-color:var(--primary); border-width:4px; }
+.modal-footer { display:flex; gap:12px; margin-top:6px; }
+.modal-footer .btn { flex:1; justify-content:center; }
+.detail-grid { display:grid; grid-template-columns:96px 1fr; row-gap:12px; font-size:13px; margin-bottom:6px; }
+.detail-grid .dk { color:var(--text-secondary); }
+.confirm-icon { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:14px; }
+.confirm-icon.warn { background:var(--warning-light); color:var(--warning); }
+.confirm-icon.danger { background:var(--danger-light); color:var(--danger); }
+.confirm-text { font-size:14px; line-height:1.7; color:var(--text-primary); margin-bottom:4px; }
+.confirm-sub { font-size:12px; color:var(--text-secondary); }
+/* 邮件退信标签 */
+.mail-fail { display:inline-block; margin-left:6px; padding:0 6px; border-radius:4px; background:var(--danger-light); color:#cf1322; font-size:11px; line-height:18px; }
+
+/* Toast */
+.toast { position:fixed; top:76px; left:50%; transform:translateX(-50%); z-index:300; padding:10px 20px; border-radius:8px; background:#fff; box-shadow:var(--shadow-md); font-size:14px; display:flex; align-items:center; gap:8px; animation:pop .2s ease; }
+.toast::before { content:'✓'; color:var(--success); font-weight:700; }
+.toast.toast-info::before { content:'ℹ'; color:var(--primary); }
+.toast.toast-error::before { content:'✕'; color:var(--danger); }
+
+@media (max-width: 960px) {
+  .sidebar { display:none; } /* nav.css 断点为 900px，本页为 960px，侧栏隐藏/顶栏复位随页保留 */
+  .topbar { left:0; }
+  .main { margin-left:0; }
+  .search-box { width:100%; }
+  .search-box input { flex:1; width:auto; }
+  table { display:block; overflow-x:auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- 统一多级部门数据层（全站唯一部门来源，5 个页面共享） -->
+<script src="departments.js"></script>
+
+<!-- 侧边栏（企业工作台 IA，与模型广场原型共用同一套导航） -->
+<aside class="sidebar" id="sidebar-root"></aside>
+
+<!-- 顶栏 -->
+<header class="topbar" id="topbar-root"></header>
+
+<!-- 主内容 -->
+<main class="main">
+  <div class="page-head">
+    <div>
+      <h1>成员管理</h1>
+      <div class="sub">创建员工账号，管理三级角色与启停状态 · 部门主管仅可见并管理本部门成员</div>
+    </div>
+    <button class="btn btn-primary" onclick="openAdd()">＋ 添加员工</button>
+  </div>
+
+  <!-- 筛选行 -->
+  <div class="filter-bar">
+    <div class="filter-row">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="搜索姓名 / 手机号" oninput="renderTable()">
+      </div>
+      <div class="chip-group">
+        <span class="gk">部门</span>
+        <select class="filter-select" id="deptFilterSel" onchange="pickDeptSel(this)" data-dept-picker data-dp-mode="path" data-dp-placeholder="全部部门（含下属子部门）" data-dp-width="360">
+          <option value="">全部部门（含下属子部门）</option>
+        </select>
+      </div>
+      <div class="chip-group">
+        <span class="gk">角色</span>
+        <select class="filter-select" id="roleFilterSel" onchange="pickRoleSel(this)">
+          <option value="">全部</option>
+          <option value="admin">企业管理员</option>
+          <option value="manager">部门主管</option>
+          <option value="staff">员工</option>
+        </select>
+      </div>
+      <div class="chip-group">
+        <span class="gk">状态</span>
+        <button class="fchip sel" data-s="" onclick="pickStatus(this)">全部</button>
+        <button class="fchip" data-s="active" onclick="pickStatus(this)">正常</button>
+        <button class="fchip" data-s="off" onclick="pickStatus(this)">已停用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 批量操作条 -->
+  <div class="sel-bar" id="selBar">
+    <span>已选 <b id="selCount">0</b> 人</span>
+    <span class="lnk" style="color:var(--primary);cursor:pointer" onclick="batchOff()">批量停用</span>
+    <span class="lnk" style="color:var(--primary);cursor:pointer" onclick="batchOn()">批量启用</span>
+    <span class="lnk" style="color:var(--text-secondary);cursor:pointer" onclick="clearSel()">取消选择</span>
+  </div>
+
+  <!-- 成员表格 -->
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:36px"><input type="checkbox" id="checkAll" onchange="toggleAll(this)"></th>
+          <th>成员</th>
+          <th>部门</th>
+          <th>角色</th>
+          <th>个人额度</th>
+          <th>状态</th>
+          <th>最近登录</th>
+          <th style="width:230px">操作</th>
+        </tr>
+      </thead>
+      <tbody id="tblBody"></tbody>
+    </table>
+    <div class="table-empty" id="tblEmpty" style="display:none">
+      <b>没有符合条件的成员</b>调整筛选条件，或点击右上角「添加员工」创建新成员。
+    </div>
+    <div class="table-foot" id="tblFoot"></div>
+  </div>
+</main>
+
+<!-- 添加员工弹窗 -->
+<div class="modal-mask" id="addModal" onclick="maskClose(event,'addModal')">
+  <div class="modal">
+    <div class="modal-head"><h3>添加员工</h3><button class="modal-close" onclick="closeModal('addModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-item">
+          <label>姓名<i class="req">*</i></label>
+          <input type="text" id="add-name" placeholder="请输入员工姓名">
+        </div>
+        <div class="form-item">
+          <label>手机号<i class="req">*</i></label>
+          <input type="tel" id="add-phone" placeholder="作为登录账号使用">
+        </div>
+      </div>
+      <div class="form-item">
+        <label>邮箱<i class="req">*</i></label>
+        <input type="email" id="add-email" placeholder="用于接收初始密码">
+      </div>
+      <div class="form-item">
+        <label>所属部门<i class="req">*</i></label>
+        <select id="add-dept" onchange="onAddDeptChange()" data-dept-picker data-dp-mode="path" data-dp-placeholder="请选择所属部门" data-dp-root="— 未选择 —" data-dp-width="360"></select>
+        <div class="hint">层级不限，按树形结构逐层展开，父部门与其子部门相邻</div>
+      </div>
+      <div class="form-item">
+        <label>个人月额度</label>
+        <input type="number" id="add-quota" min="0" step="500" placeholder="留空 = 不限（仍受部门额度约束）" oninput="onAddQuotaInput()">
+        <div class="hint" id="add-quota-hint">个人额度不得超过所属部门生效额度</div>
+        <div class="err" id="add-quota-err">个人额度超过所属部门生效额度</div>
+      </div>
+      <div class="form-item">
+        <label>角色</label>
+        <div class="scope-radio" id="addRoleRadio">
+          <div class="scope-opt sel" id="add-opt-staff" onclick="pickAddRole('staff')">
+            <div class="ot"><span class="radio-dot"></span>员工</div>
+            <div class="od">在管理员开放范围内使用 AIGC 功能</div>
+          </div>
+          <div class="scope-opt" id="add-opt-manager" onclick="pickAddRole('manager')">
+            <div class="ot"><span class="radio-dot"></span>部门主管</div>
+            <div class="od">可管理本部门成员、分配员工个人额度</div>
+          </div>
+          <div class="scope-opt" id="add-opt-admin" onclick="pickAddRole('admin')">
+            <div class="ot"><span class="radio-dot"></span>企业管理员</div>
+            <div class="od">管理全部成员、部门、模型范围与费用中心（同样受个人额度管控）</div>
+          </div>
+        </div>
+        <div class="hint">账号创建后立即生效，系统自动生成初始密码并发送至上方邮箱，页面不展示密码。</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('addModal')">取消</button>
+        <button class="btn btn-primary" onclick="submitAdd()">添加并发送邮件</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 编辑成员弹窗（可编辑成员所有信息） -->
+<div class="modal-mask" id="editModal" onclick="maskClose(event,'editModal')">
+  <div class="modal">
+    <div class="modal-head"><h3 id="editTitle">编辑成员</h3><button class="modal-close" onclick="closeModal('editModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-item">
+          <label>姓名<i class="req">*</i></label>
+          <input type="text" id="edit-name" placeholder="请输入成员姓名">
+        </div>
+        <div class="form-item">
+          <label>手机号<i class="req">*</i></label>
+          <input type="tel" id="edit-phone" placeholder="11 位手机号">
+        </div>
+      </div>
+      <div class="form-item">
+        <label>邮箱<i class="req">*</i></label>
+        <input type="email" id="edit-email" placeholder="用于接收密码邮件">
+      </div>
+      <div class="form-item">
+        <label>所属部门<i class="req">*</i></label>
+        <select id="edit-dept" onchange="onEditDeptChange()" data-dept-picker data-dp-mode="path" data-dp-placeholder="请选择所属部门" data-dp-root="— 未选择 —" data-dp-width="360"></select>
+        <div class="hint">层级不限，按树形结构逐层展开，父部门与其子部门相邻</div>
+      </div>
+      <div class="form-item">
+        <label>个人月额度</label>
+        <input type="number" id="edit-quota" min="0" step="500" placeholder="留空 = 不限（仍受部门额度约束）" oninput="onEditQuotaInput()">
+        <div class="hint" id="edit-quota-hint">个人额度不得超过所属部门生效额度</div>
+        <div class="err" id="edit-quota-err">个人额度超过所属部门生效额度</div>
+      </div>
+      <div class="form-item">
+        <label>角色</label>
+        <div class="scope-radio" id="editRoleRadio"></div>
+        <div class="hint">调整为「企业管理员」将获得费用中心、模型范围控制等全部管理权限，请谨慎操作；企业管理员同样受个人额度管控。</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('editModal')">取消</button>
+        <button class="btn btn-primary" onclick="saveEdit()">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 成员详情弹窗 -->
+<div class="modal-mask" id="detailModal" onclick="maskClose(event,'detailModal')">
+  <div class="modal">
+    <div class="modal-head"><h3 id="dTitle">成员详情</h3><button class="modal-close" onclick="closeModal('detailModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="detail-grid" id="dGrid"></div>
+      <div class="modal-footer" style="margin-top:14px">
+        <button class="btn btn-outline" onclick="closeModal('detailModal')">关闭</button>
+        <button class="btn btn-primary" id="dEditBtn">编辑成员</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 停用/启用确认弹窗 -->
+<div class="modal-mask" id="confirmModal" onclick="maskClose(event,'confirmModal')">
+  <div class="modal" style="width:380px">
+    <div class="modal-body" style="padding-top:24px">
+      <div class="confirm-icon warn" id="confirmIcon">!</div>
+      <div class="confirm-text" id="confirmText"></div>
+      <div class="confirm-sub" id="confirmSub"></div>
+      <div class="modal-footer" style="margin-top:20px">
+        <button class="btn btn-outline" onclick="closeModal('confirmModal')">取消</button>
+        <button class="btn btn-primary" id="confirmBtn">确定</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 重置密码弹窗（系统生成临时密码，自动发送至成员邮箱，页面不展示密码） -->
+<div class="modal-mask" id="pwdModal" onclick="maskClose(event,'pwdModal')">
+  <div class="modal">
+    <div class="modal-head"><h3 id="pwdTitle">重置密码</h3><button class="modal-close" onclick="closeModal('pwdModal')">✕</button></div>
+    <div class="modal-body">
+      <p id="pwdConfirmText" style="font-size:13px;color:var(--text-secondary)"></p>
+      <div class="modal-footer" style="margin-top:14px">
+        <button class="btn btn-outline" onclick="closeModal('pwdModal')">取消</button>
+        <button class="btn btn-primary" onclick="doResetPwd()">确认重置</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 更正邮箱并重发弹窗（邮件退信时使用） -->
+<div class="modal-mask" id="mailModal" onclick="maskClose(event,'mailModal')">
+  <div class="modal">
+    <div class="modal-head"><h3 id="mailTitle">更正邮箱并重发</h3><button class="modal-close" onclick="closeModal('mailModal')">✕</button></div>
+    <div class="modal-body">
+      <p id="mailReason" style="font-size:13px;color:var(--danger);margin-bottom:12px"></p>
+      <div class="form-item">
+        <label>收件邮箱</label>
+        <input type="email" id="mail-email">
+        <div class="hint">重发时系统生成新的临时密码，之前发出的密码立即作废</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('mailModal')">取消</button>
+        <button class="btn btn-primary" onclick="submitResend()">更正并重发</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== 基础 ===== */
+function showToast(msg, type='success') {
+  const t = document.createElement('div');
+  t.className = 'toast' + (type!=='success' ? ' toast-'+type : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2600);
+}
+function navTip(name){ showToast('原型演示：跳转「'+name+'」页面','info'); }
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function maskClose(e,id){
+  if(e.target.classList.contains('modal-mask')) closeModal(id);
+}
+/* 邮箱脱敏：首字符 + ** + @域名 */
+function maskEmail(e){ const [u,d]=e.split('@'); return u[0]+'**@'+d; }
+/* 邮箱校验：格式 + 全平台唯一（原型仅在本企业成员内判重；self 为当前成员） */
+function checkEmail(email, self){
+  if(!email) return '请输入邮箱';
+  if(!/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(email)) return '请输入正确的邮箱地址';
+  if(members.some(x=>x!==self && x.email===email)) return '该邮箱已被其他账号使用';
+  return '';
+}
+
+/* ===== 部门数据（统一多级部门树，层级不限；按 DFS 顺序父子相邻逐层展开） =====
+ * 统一读取 departments.js。成员 dept 字段沿用「完整层级路径字符串」格式
+ * （如 产品研发中心 / AI 平台研发部），与 Dept.getFlat() 的 path 一致，
+ * 因此部门管理里重命名 / 调整上级 / 解散部门后，本页下拉自动同步。 */
+let DEPT_TREE = Dept.getFlat().map(d => ({
+  id: d.id, name: d.name, path: d.path, lvl: d.lvl, rootIdx: d.rootIdx, parentId: d.parentId
+}));
+let DEPTS = DEPT_TREE.map(d => d.path);
+
+function buildDeptSelectHtml(placeholder){
+  return `<option value="">${placeholder}</option>` + DEPT_TREE.map(d => {
+    const prefix = '　'.repeat(Math.min(6, d.lvl - 1)) + (d.lvl > 1 ? '├─ ' : '');
+    return `<option value="${d.path}">${prefix}${d.name}（${d.lvl}级）</option>`;
+  }).join('');
+}
+function initDeptSelects(){
+  /* 筛选栏用全站统一的部门筛选下拉（标注层级与含下级数，选父级自动包含子部门） */
+  document.getElementById('deptFilterSel').innerHTML = Dept.buildFilterOptions('', '全部部门（含下属子部门）');
+  document.getElementById('add-dept').innerHTML = buildDeptSelectHtml('请选择所属部门');
+  document.getElementById('edit-dept').innerHTML = buildDeptSelectHtml('请选择所属部门');
+}
+/* 全站统一匹配口径：选父级自动包含其所有下级子部门 */
+const deptMatch = (deptValue, selected) => Dept.matchDept(deptValue, selected);
+/* ===== 层级权限收敛：个人额度不得超过所属部门生效额度 ===== */
+/* 按部门完整路径取该部门生效额度（null = 不限 = 无上界） */
+function deptEffectiveLimit(path){
+  if(!path || path === '—') return null;
+  const node = Dept.getFlat().find(d => d.path === path);
+  return node ? node.effectiveLimit : null;
+}
+/* 成员生效额度 = min(个人配置, 所属部门生效额度) */
+function effectiveQuota(m){
+  return Dept.minLimit(m.quota ?? null, deptEffectiveLimit(m.dept));
+}
+/* 校验个人额度是否超过所属部门生效额度 */
+function quotaCeilingOk(path, quota){
+  const ceil = deptEffectiveLimit(path);
+  if(quota === null || quota === undefined || ceil === null || ceil === undefined) return { ok:true, ceil };
+  return { ok: quota <= ceil, ceil };
+}
+/* 弹窗：部门变化时刷新额度上限提示 + input.max */
+function quotaHintFor(which){
+  const deptSel = document.getElementById(which+'-dept');
+  const hint = document.getElementById(which+'-quota-hint');
+  const inp = document.getElementById(which+'-quota');
+  const path = deptSel ? deptSel.value : '';
+  const ceil = deptEffectiveLimit(path);
+  if(hint) hint.innerHTML = ceil == null
+    ? '所属部门额度不限，个人额度不受部门封顶'
+    : `所属部门生效额度 <b>${ceil.toLocaleString()}</b> 积分 · 个人额度不得超过该值`;
+  if(inp){ if(ceil != null) inp.setAttribute('max', ceil); else inp.removeAttribute('max'); }
+  return ceil;
+}
+function onAddDeptChange(){ quotaHintFor('add'); onAddQuotaInput(); }
+function onEditDeptChange(){ quotaHintFor('edit'); onEditQuotaInput(); }
+function onAddQuotaInput(){ checkQuotaInput('add'); }
+function onEditQuotaInput(){ checkQuotaInput('edit'); }
+function checkQuotaInput(which){
+  const inp = document.getElementById(which+'-quota');
+  const err = document.getElementById(which+'-quota-err');
+  const item = inp ? inp.closest('.form-item') : null;
+  if(!inp || !item) return true;
+  const raw = inp.value.trim();
+  const val = raw === '' ? null : parseInt(raw, 10);
+  const path = (document.getElementById(which+'-dept')||{}).value || '';
+  const v = quotaCeilingOk(path, val);
+  const bad = (val !== null && (isNaN(val) || val < 0)) || !v.ok;
+  item.classList.toggle('invalid', bad);
+  if(err) err.textContent = !v.ok
+    ? `不可超过所属部门生效额度 ${v.ceil.toLocaleString()} 积分`
+    : '请输入不小于 0 的数值（个人额度不得超过所属部门生效额度）';
+  return !bad;
+}
+/* 读取弹窗额度值：空=不限；用于提交前校验与写入 */
+function readQuotaInput(which){
+  const raw = document.getElementById(which+'-quota').value.trim();
+  if(raw === '') return null;
+  const n = parseInt(raw, 10);
+  return isNaN(n) ? NaN : n;
+}
+/* 缓存上一次的 id→path，用于部门重命名/调整上级时迁移成员的部门路径 */
+let lastPathById = {};
+function snapshotPaths(){ DEPT_TREE.forEach(d => lastPathById[d.id] = d.path); }
+function refreshDeptTree(){
+  const next = Dept.getFlat().map(d => ({
+    id: d.id, name: d.name, path: d.path, lvl: d.lvl, rootIdx: d.rootIdx, parentId: d.parentId
+  }));
+  /* 路径迁移：部门被重命名或调整上级后，成员 dept 更新为新路径；被解散的部门成员置为未分配 */
+  const nextById = {}; next.forEach(d => nextById[d.id] = d.path);
+  members.forEach(m => {
+    if(!m.dept || m.dept === '—') return;
+    const hitId = Object.keys(lastPathById).find(id => lastPathById[id] === m.dept);
+    if(hitId){
+      if(nextById[hitId]) m.dept = nextById[hitId];
+      else m.dept = '';
+    }
+  });
+  DEPT_TREE = next;
+  DEPTS = DEPT_TREE.map(d => d.path);
+  lastPathById = {}; DEPT_TREE.forEach(d => lastPathById[d.id] = d.path);
+  initDeptSelects();
+  /* 部门额度/层级变化后，个人额度按新部门生效额度重新收敛（保留配置值，展示用生效值） */
+  reconcileQuotas();
+}
+/* 成员额度收敛：若部门被移动/父级额度下调导致个人配置越界，收敛到新上界 */
+function reconcileQuotas(){
+  let n = 0;
+  members.forEach(m => {
+    if(m.quota === null || m.quota === undefined) return;
+    const ceil = deptEffectiveLimit(m.dept);
+    if(ceil !== null && ceil !== undefined && m.quota > ceil){ m.quota = ceil; n++; }
+  });
+  return n;
+}
+initDeptSelects();
+snapshotPaths();
+
+/* 跨标签页同步：部门管理页改动部门树后，本页下拉与成员部门路径同步 */
+window.addEventListener('storage', function(e){
+  if(e.key === Dept.STORAGE_KEY){ refreshDeptTree(); renderTable(); }
+});
+/* 成员部门变更时，把归属同步写回统一部门数据层（部门管理 / 额度管理 / 用量分析 同步） */
+function syncMemberDeptToStore(name, newPath){
+  const raw = Dept.read();
+  // 从所有部门移除该成员的旧归属
+  raw.forEach(d => { d.emps = (d.emps || []).filter(x => x.name !== name); });
+  if(newPath && newPath !== '—'){
+    const target = raw.find(d => {
+      const flat = Dept.getFlat().find(f => f.id === d.id);
+      return flat && flat.path === newPath;
+    });
+    if(target && !(target.emps || []).some(x => x.name === name)){
+      target.emps = target.emps || [];
+      const m = members.find(x => x.name === name);
+      target.emps.push({ name, phone: m?.phone || '', role: m?.role === 'manager' ? '部门主管' : (m?.role === 'admin' ? '企业管理员' : '员工'), limit: m?.quota ?? null, used: m?.used || 0 });
+    }
+  }
+  Dept.save(raw);
+}
+
+const roleName = { admin:'企业管理员', manager:'部门主管', staff:'员工' };
+const roleCls = { admin:'role-tag-admin', manager:'role-tag-manager', staff:'role-tag-staff' };
+const avatarColor = { admin:'linear-gradient(135deg,#fa8c16,#ffc069)', manager:'linear-gradient(135deg,#722ed1,#b37feb)', staff:'linear-gradient(135deg,#1677ff,#69b1ff)' };
+
+let members = [
+  { name:'李经理', phone:'138****2201', email:'lijl@yuanfan.com', dept:'—', role:'admin', quota:30000, used:12540, status:'active', lastLogin:'刚刚', joinDate:'2025-11-02' },
+  { name:'郑凯文', phone:'137****8834', email:'zhengkw@yuanfan.com', dept:'产品研发中心', role:'manager', quota:25000, used:4900, status:'active', lastLogin:'1 小时前', joinDate:'2025-11-03' },
+  { name:'刘婧雯', phone:'182****3390', email:'liujw@yuanfan.com', dept:'产品研发中心 / AI 平台研发部', role:'manager', quota:10000, used:4200, status:'active', lastLogin:'昨天 18:22', joinDate:'2025-11-15' },
+  { name:'黄子睿', phone:'150****6618', email:'huangzr@yuanfan.com', dept:'产品研发中心 / AI 平台研发部', role:'staff', quota:null, used:2200, status:'active', lastLogin:'5 天前', joinDate:'2025-11-18' },
+  { name:'周明远', phone:'139****4012', email:'zhoumy@yuanfan.com', dept:'产品研发中心 / AI 平台研发部 / 大模型推理架构组', role:'manager', quota:15000, used:6800, status:'active', lastLogin:'30 分钟前', joinDate:'2025-11-19' },
+  { name:'田浩宇', phone:'187****5590', email:'tianhy@yuanfan.com', dept:'产品研发中心 / AI 平台研发部 / 大模型推理架构组', role:'staff', quota:8000, used:3400, status:'active', lastLogin:'2 小时前', joinDate:'2025-11-20' },
+  { name:'唐梓轩', phone:'137****6671', email:'tangzx@yuanfan.com', dept:'产品研发中心 / AI 平台研发部 / 大模型推理架构组 / 多云网关专项组', role:'manager', quota:12000, used:5100, status:'active', lastLogin:'15 分钟前', joinDate:'2025-11-21' },
+  { name:'何语桐', phone:'135****8820', email:'heyt@yuanfan.com', dept:'产品研发中心 / AI 平台研发部 / 大模型推理架构组 / 多云网关专项组 / 算力调度攻关小组', role:'manager', quota:10000, used:3200, status:'active', lastLogin:'刚刚', joinDate:'2025-11-22' },
+  { name:'宋文杰', phone:'186****1145', email:'songwj@yuanfan.com', dept:'产品研发中心 / AI 平台研发部 / 大模型推理架构组 / 多云网关专项组 / 算力调度攻关小组', role:'staff', quota:6000, used:1900, status:'active', lastLogin:'1 小时前', joinDate:'2025-11-22' },
+  { name:'方泽宇', phone:'185****1029', email:'fangzy@yuanfan.com', dept:'产品研发中心 / 前端与体验工程部', role:'manager', quota:8000, used:6100, status:'active', lastLogin:'3 小时前', joinDate:'2025-11-16' },
+  { name:'周雨桐', phone:'139****5620', email:'zhouyt@yuanfan.com', dept:'市场营销部', role:'manager', quota:20000, used:8200, status:'active', lastLogin:'10 分钟前', joinDate:'2025-11-03' },
+  { name:'林浩然', phone:'188****7702', email:'linhr@yuanfan.com', dept:'市场营销部 / 品牌策划组', role:'manager', quota:12000, used:7600, status:'active', lastLogin:'2 小时前', joinDate:'2025-11-12' },
+  { name:'陈思琪', phone:'136****9103', email:'chensq@yuanfan.com', dept:'市场营销部 / 品牌策划组', role:'staff', quota:12000, used:5300, status:'active', lastLogin:'25 分钟前', joinDate:'2025-11-10' },
+  { name:'苏曼妮', phone:'135****1197', email:'sumn@yuanfan.com', dept:'创意设计部', role:'manager', quota:18000, used:7800, status:'active', lastLogin:'3 小时前', joinDate:'2025-11-05' },
+  { name:'王小雨', phone:'159****2245', email:'wangxy@yuanfan.com', dept:'创意设计部', role:'staff', quota:2500, used:2000, status:'off', lastLogin:'12 天前', joinDate:'2025-09-01' },
+  { name:'杜俊熙', phone:'186****9931', email:'dujx@yuanfan.com', dept:'销售业务部', role:'manager', quota:14000, used:6400, status:'active', lastLogin:'40 分钟前', joinDate:'2025-11-20' },
+  { name:'冯雅婷', phone:'133****5578', email:'fengyt@yuanfan.com', dept:'销售业务部', role:'staff', quota:10000, used:4160, status:'active', lastLogin:'1 天前', joinDate:'2025-12-08' },
+  { name:'钱一鸣', phone:'131****6075', email:'qianym@yuanfan.con', dept:'销售业务部', role:'staff', quota:3000, used:0, status:'active', lastLogin:'尚未登录', joinDate:'2026-07-08', mailFail:'SMTP 退信：收件域名不存在（550 Host unknown）' },
+  { name:'秦岚', phone:'177****4402', email:'qinl@yuanfan.com', dept:'综合行政部', role:'manager', quota:null, used:1900, status:'active', lastLogin:'2 天前', joinDate:'2025-12-01' }
+];
+
+let curDept='', curRole='', curStatus='';
+const selected = new Set();
+
+/* ===== 筛选 ===== */
+function pickDeptSel(sel){
+  curDept = sel.value;
+  renderTable();
+}
+function pickRoleSel(sel){
+  curRole = sel.value;
+  renderTable();
+}
+function pickStatus(btn){
+  curStatus = btn.dataset.s;
+  btn.parentElement.querySelectorAll('.fchip').forEach(c=>c.classList.remove('sel'));
+  btn.classList.add('sel');
+  renderTable();
+}
+function resetFilter(){
+  curDept=''; curRole=''; curStatus='';
+  document.getElementById('deptFilterSel').value='';
+  document.getElementById('roleFilterSel').value='';
+  document.getElementById('searchInput').value='';
+  document.querySelectorAll('.chip-group').forEach(g=>{
+    const first = g.querySelector('.fchip');
+    if(first){ g.querySelectorAll('.fchip').forEach(c=>c.classList.remove('sel')); first.classList.add('sel'); }
+  });
+  renderTable();
+}
+
+function filteredList(){
+  const kw = document.getElementById('searchInput').value.trim();
+  return members.filter(m=>{
+    // 全站统一口径：选父部门时自动匹配该部门及所有下属子部门
+    if(!deptMatch(m.dept, curDept)) return false;
+    if(curRole && m.role!==curRole) return false;
+    if(curStatus && m.status!==curStatus) return false;
+    if(kw && !(m.name.includes(kw) || m.phone.includes(kw))) return false;
+    return true;
+  });
+}
+
+/* ===== 表格渲染 ===== */
+function statusTag(m){
+  if(m.status==='active') return '<span class="status-tag status-active">● 正常</span>';
+  return '<span class="status-tag status-off">⏸ 已停用</span>';
+}
+function quotaCell(m){
+  /* 按「生效额度」展示：个人额度受所属部门生效额度封顶 */
+  const eff = effectiveQuota(m);
+  const capped = m.quota != null && eff != null && eff < m.quota;
+  const capTag = capped ? `<span class="cap-tag" title="所属部门生效额度 ${eff.toLocaleString()}，配置超出部分不生效">受部门封顶</span>` : '';
+  if(eff == null) return `<div class="quota-cell"><span class="tag-unl">不限</span>${capped?capTag:''}<span class="quota-used">已用 ${m.used.toLocaleString()}</span></div>`;
+  const pct = Math.min(100, Math.round(m.used/eff*100));
+  const cls = pct>=95 ? 'danger' : pct>=80 ? 'warn' : '';
+  return `<div class="quota-cell"><b>${m.used.toLocaleString()}</b> / ${eff.toLocaleString()} 积分${capTag}
+    ${capped?`<span class="quota-used">配置 ${m.quota.toLocaleString()}（超出不生效）</span>`:''}
+    <div class="quota-bar"><i class="${cls}" style="width:${pct}%"></i></div></div>`;
+}
+function renderTable(){
+  const list = filteredList();
+  const body = document.getElementById('tblBody');
+  const empty = document.getElementById('tblEmpty');
+  const foot = document.getElementById('tblFoot');
+  if(!list.length){
+    body.innerHTML = '';
+    empty.style.display = 'block';
+    foot.textContent = '';
+    updateSelBar();
+    return;
+  }
+  empty.style.display = 'none';
+  foot.textContent = `共 ${list.length} 位成员`;
+  body.innerHTML = list.map(m=>{
+    const idx = members.indexOf(m);
+    return `<tr class="${m.status==='off'?'row-off':''}">
+      <td><input type="checkbox" data-idx="${idx}" onchange="toggleOne(${idx},this)" ${selected.has(idx)?'checked':''}></td>
+      <td>
+        <div class="member-cell" style="cursor:pointer" onclick="openDetail(${idx})">
+          <div class="m-avatar" style="background:${avatarColor[m.role]}">${m.name[0]}</div>
+          <div><div class="m-name">${m.name}${m.mailFail?'<span class="mail-fail" title="'+m.mailFail+'">邮件退信</span>':''}</div><div class="m-account">${m.phone} · ${maskEmail(m.email)}</div></div>
+        </div>
+      </td>
+      <td>${m.dept}</td>
+      <td><span class="role-tag ${roleCls[m.role]}"><span class="dot"></span>${roleName[m.role]}</span></td>
+      <td>${quotaCell(m)}</td>
+      <td>${statusTag(m)}</td>
+      <td>${m.lastLogin}</td>
+      <td>
+        <div class="ops">
+          ${m.mailFail ? `<span class="lnk danger" onclick="openResend(${idx})">更正邮箱并重发</span>` : ''}
+          <span class="lnk" onclick="openEdit(${idx})">编辑</span>
+          <span class="lnk" onclick="openResetPwd(${idx})">重置密码</span>
+          ${m.role!=='admin' ? (m.status==='off'
+             ? `<span class="lnk" onclick="askToggle(${idx},'on')">启用</span>`
+             : `<span class="lnk danger" onclick="askToggle(${idx},'off')">停用</span>`)
+             : ''}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+  updateSelBar();
+}
+
+/* ===== 批量选择 ===== */
+function toggleOne(idx,el){ el.checked ? selected.add(idx) : selected.delete(idx); updateSelBar(); }
+function toggleAll(el){
+  const boxes = document.querySelectorAll('#tblBody input[type=checkbox]:not(:disabled)');
+  boxes.forEach(b=>{ b.checked = el.checked; const i=+b.dataset.idx; el.checked ? selected.add(i) : selected.delete(i); });
+  updateSelBar();
+}
+function clearSel(){
+  selected.clear();
+  document.getElementById('checkAll').checked = false;
+  renderTable();
+}
+function updateSelBar(){
+  const bar = document.getElementById('selBar');
+  document.getElementById('selCount').textContent = selected.size;
+  bar.classList.toggle('show', selected.size>0);
+}
+function batchOff(){
+  let n=0;
+  selected.forEach(i=>{ if(members[i].role!=='admin' && members[i].status==='active'){ members[i].status='off'; n++; } });
+  showToast('已批量停用 '+n+' 位成员');
+  clearSel();
+}
+function batchOn(){
+  let n=0;
+  selected.forEach(i=>{ if(members[i].status==='off'){ members[i].status='active'; n++; } });
+  showToast('已批量启用 '+n+' 位成员');
+  clearSel();
+}
+
+/* ===== 停用/启用确认 ===== */
+let confirmTarget = -1, confirmAction = '';
+function askToggle(idx, action){
+  confirmTarget = idx; confirmAction = action;
+  const m = members[idx];
+  const icon = document.getElementById('confirmIcon');
+  if(action==='off'){
+    icon.className = 'confirm-icon danger'; icon.textContent = '!';
+    document.getElementById('confirmText').textContent = `确定停用「${m.name}」的账号？`;
+    document.getElementById('confirmSub').textContent = '停用后该成员将无法登录工作台，进行中的生成任务不受影响，可随时重新启用。';
+  } else {
+    icon.className = 'confirm-icon warn'; icon.textContent = '✓';
+    document.getElementById('confirmText').textContent = `确定启用「${m.name}」的账号？`;
+    document.getElementById('confirmSub').textContent = '启用后该成员可立即登录工作台，恢复原有角色与额度。';
+  }
+  document.getElementById('confirmBtn').onclick = doToggle;
+  openModal('confirmModal');
+}
+function doToggle(){
+  const m = members[confirmTarget];
+  m.status = confirmAction==='off' ? 'off' : 'active';
+  closeModal('confirmModal');
+  showToast((confirmAction==='off'?'已停用「':'已启用「')+m.name+'」');
+  renderTable();
+}
+
+/* ===== 重置密码 =====
+   系统生成临时密码，按《邮箱重置密码说明》模板自动发送至成员邮箱，页面不展示密码；原密码立即失效。 */
+let pwdIdx = -1;
+function openResetPwd(idx){
+  pwdIdx = idx;
+  const m = members[idx];
+  document.getElementById('pwdTitle').textContent = '重置密码 · ' + m.name;
+  document.getElementById('pwdConfirmText').innerHTML = '确认后原密码立即失效，系统将向 <b>' + maskEmail(m.email) + '</b> 发送新的临时密码。';
+  openModal('pwdModal');
+}
+function doResetPwd(){
+  const m = members[pwdIdx];
+  closeModal('pwdModal');
+  showToast('「' + m.name + '」密码已重置，临时密码已发送至 ' + maskEmail(m.email));
+}
+
+/* ===== 邮件退信：更正邮箱并重发（重发生成新的临时密码，旧密码作废） ===== */
+let mailIdx = -1;
+function openResend(idx){
+  mailIdx = idx;
+  const m = members[idx];
+  document.getElementById('mailTitle').textContent = '更正邮箱并重发 · ' + m.name;
+  document.getElementById('mailReason').textContent = '开通邮件未送达：' + m.mailFail;
+  document.getElementById('mail-email').value = m.email;
+  openModal('mailModal');
+}
+function submitResend(){
+  const m = members[mailIdx];
+  const email = document.getElementById('mail-email').value.trim();
+  const err = checkEmail(email, m);
+  if(err){ showToast(err,'error'); return; }
+  m.email = email; delete m.mailFail;
+  closeModal('mailModal');
+  renderTable();
+  showToast('已更正邮箱并重发，新的临时密码已发送至 ' + maskEmail(email));
+}
+
+/* ===== 添加员工 ===== */
+let addRole = 'staff';
+function openAdd(){
+  document.getElementById('add-name').value = '';
+  document.getElementById('add-phone').value = '';
+  document.getElementById('add-email').value = '';
+  document.getElementById('add-dept').selectedIndex = 0;
+  document.getElementById('add-quota').value = '';
+  document.getElementById('add-quota').closest('.form-item').classList.remove('invalid');
+  pickAddRole('staff');
+  quotaHintFor('add');
+  openModal('addModal');
+}
+function pickAddRole(r){
+  addRole = r;
+  ['staff','manager','admin'].forEach(k=>document.getElementById('add-opt-'+k).classList.toggle('sel', k===r));
+  document.getElementById('add-dept').disabled = (r==='admin');
+}
+function submitAdd(){
+  const name = document.getElementById('add-name').value.trim();
+  const phone = document.getElementById('add-phone').value.trim();
+  if(!name){ showToast('请输入成员姓名','error'); return; }
+  if(!phone){ showToast('请输入手机号','error'); return; }
+  if(!/^1\d{10}$/.test(phone)){ showToast('请输入正确的 11 位手机号','error'); return; }
+  const email = document.getElementById('add-email').value.trim();
+  const emailErr = checkEmail(email, null);
+  if(emailErr){ showToast(emailErr,'error'); return; }
+  const dept = document.getElementById('add-dept').value;
+  if(addRole!=='admin' && !dept){ showToast('请选择所属部门','error'); return; }
+  /* 层级收敛：个人额度不得超过所属部门生效额度 */
+  const newPath = addRole==='admin' ? '—' : dept;
+  const quota = addRole==='admin' ? (readQuotaInput('add') ?? 3000) : readQuotaInput('add');
+  if(!checkQuotaInput('add')){ showToast('个人额度超过所属部门生效额度，请调低','error'); return; }
+  const qv = quotaCeilingOk(newPath, quota);
+  if(!qv.ok){ showToast(`个人额度不可超过所属部门生效额度 ${qv.ceil.toLocaleString()} 积分`,'error'); return; }
+  const masked = phone.slice(0,3)+'****'+phone.slice(7);
+  members.unshift({ name, phone:masked, email, dept:newPath, role:addRole, quota:quota, used:0, status:'active', lastLogin:'尚未登录', joinDate:'2026-07-09' });
+  /* 同步写入统一部门数据层：部门管理 / 额度管理 / 用量分析 立即出现该成员 */
+  syncMemberDeptToStore(name, newPath);
+  closeModal('addModal');
+  renderTable();
+  /* 按《邮箱说明》模板自动发送开通邮件，内含系统生成的初始密码 */
+  showToast('已添加「'+name+'」，初始密码已发送至 '+maskEmail(email));
+}
+
+/* ===== 编辑成员（可编辑成员所有信息） ===== */
+let editTarget = -1, draftRole = '';
+const ROLE_OPTS = [
+  { k:'staff', t:'员工', d:'在管理员开放范围内使用 AIGC 功能' },
+  { k:'manager', t:'部门主管', d:'可管理本部门成员、分配员工个人额度' },
+  { k:'admin', t:'企业管理员', d:'管理全部成员、部门、模型范围与费用中心（同样受个人额度管控）' },
+];
+function openEdit(idx){
+  editTarget = idx;
+  const m = members[idx];
+  draftRole = m.role;
+  document.getElementById('editTitle').textContent = '编辑成员 · ' + m.name;
+  document.getElementById('edit-name').value = m.name;
+  document.getElementById('edit-phone').value = m.phone;
+  document.getElementById('edit-email').value = m.email;
+  document.getElementById('edit-dept').value = DEPTS.includes(m.dept) ? m.dept : '';
+  document.getElementById('edit-dept').disabled = (draftRole==='admin');
+  document.getElementById('edit-quota').value = (m.quota === null || m.quota === undefined) ? '' : m.quota;
+  document.getElementById('edit-quota').closest('.form-item').classList.remove('invalid');
+  renderEditRoleOpts();
+  quotaHintFor('edit');
+  openModal('editModal');
+}
+function renderEditRoleOpts(){
+  document.getElementById('editRoleRadio').innerHTML = ROLE_OPTS.map(o=>`
+    <div class="scope-opt ${draftRole===o.k?'sel':''}" onclick="pickDraftRole('${o.k}')">
+      <div class="ot"><span class="radio-dot"></span>${o.t}</div>
+      <div class="od">${o.d}</div>
+    </div>`).join('');
+}
+function pickDraftRole(k){ draftRole = k; document.getElementById('edit-dept').disabled = (k==='admin'); renderEditRoleOpts(); }
+function saveEdit(){
+  const m = members[editTarget];
+  const name = document.getElementById('edit-name').value.trim();
+  const phone = document.getElementById('edit-phone').value.trim();
+  const email = document.getElementById('edit-email').value.trim();
+  const dept = document.getElementById('edit-dept').value;
+  /* 先全部校验，通过后再写入，避免校验失败时成员信息被改一半 */
+  if(!name){ showToast('请输入成员姓名','error'); return; }
+  if(!phone){ showToast('请输入手机号','error'); return; }
+  if(!phone.includes('*') && !/^1\d{10}$/.test(phone)){ showToast('请输入正确的 11 位手机号','error'); return; }
+  const emailErr = checkEmail(email, m);
+  if(emailErr){ showToast(emailErr,'error'); return; }
+  if(draftRole!=='admin' && !dept){ showToast('请选择所属部门','error'); return; }
+  /* 层级收敛：改部门后，个人额度不得超过「新部门」的生效额度 */
+  const targetPath = draftRole==='admin' ? '—' : dept;
+  const quota = readQuotaInput('edit');
+  if(draftRole!=='admin'){
+    if(!checkQuotaInput('edit')){ showToast('个人额度超过所属部门生效额度，请调低','error'); return; }
+    const qv = quotaCeilingOk(targetPath, quota);
+    if(!qv.ok){ showToast(`调整到该部门后，个人额度不可超过 ${qv.ceil.toLocaleString()} 积分`,'error'); return; }
+  }
+  const oldName = members[editTarget].name;
+  m.phone = phone.includes('*') ? phone /* 未修改：保留原掩码手机号 */ : phone.slice(0,3)+'****'+phone.slice(7);
+  m.email = email; /* 只改收件邮箱，不触发发信 */
+  m.name = name;
+  m.role = draftRole;
+  m.quota = quota;                 /* 空 = 不限（null） */
+  m.dept = targetPath;            /* 企业管理员不归属具体部门 */
+  /* 部门归属 / 角色 / 姓名变更写回统一部门数据层，其余模块同步 */
+  if(oldName !== name) syncMemberDeptToStore(oldName, '—');   // 先清掉旧名归属
+  syncMemberDeptToStore(name, m.dept);
+  closeModal('editModal');
+  showToast('已保存「'+m.name+'」的成员信息');
+  renderTable();
+}
+
+/* ===== 成员详情 ===== */
+function openDetail(idx){
+  const m = members[idx];
+  document.getElementById('dTitle').textContent = m.name;
+  document.getElementById('dGrid').innerHTML = `
+    <span class="dk">手机号</span><span>${m.phone}</span>
+    <span class="dk">邮箱</span><span>${maskEmail(m.email)}</span>
+    <span class="dk">所属部门</span><span>${m.dept}</span>
+    <span class="dk">角色</span><span><span class="role-tag ${roleCls[m.role]}"><span class="dot"></span>${roleName[m.role]}</span></span>
+    <span class="dk">个人额度（配置）</span><span>${m.quota == null ? '<span class="tag-unl">不限</span>' : m.quota.toLocaleString()+' 积分'}</span>
+    <span class="dk">生效额度</span><span>${(()=>{const eff=effectiveQuota(m); const capped=m.quota!=null&&eff!=null&&eff<m.quota; return (eff==null?'<span class="tag-unl">不限</span>':eff.toLocaleString()+' 积分') + (capped?` <span class="cap-tag">受部门封顶（配置 ${m.quota.toLocaleString()}）</span>`:'');})()}</span>
+    <span class="dk">已用额度</span><span>${m.used.toLocaleString()+' 积分'}</span>
+    <span class="dk">状态</span><span>${statusTag(m)}</span>
+    <span class="dk">最近登录</span><span>${m.lastLogin}</span>
+    <span class="dk">加入时间</span><span>${m.joinDate}</span>`;
+  document.getElementById('dEditBtn').onclick = ()=>{ closeModal('detailModal'); openEdit(idx); };
+  openModal('detailModal');
+}
+
+/* 初始化 */
+renderTable();
+</script>
+<script src="topbar.js"></script>
+<script>renderTopbar('members');</script>
+<script src="sidebar.js"></script>
+<script>renderSidebar('members');</script>
+
+<!-- ===== 原型说明（yxj-原型标注注入：仅原型评审/开发对接用，非产品功能） ===== -->
+<style>
+/* 原型说明：悬浮按钮 + 右侧抽屉 */
+.proto-note-btn { position:fixed; right:24px; bottom:24px; z-index:9000; display:inline-flex; align-items:center; gap:6px; padding:10px 18px; border:none; border-radius:24px; background:var(--primary, #1677ff); color:#fff; font-size:14px; font-weight:600; font-family:inherit; cursor:pointer; box-shadow:0 4px 14px rgba(22,119,255,0.35); transition:all .15s; }
+.proto-note-btn:hover { filter:brightness(0.92); transform:translateY(-1px); }
+.drawer-mask { position:fixed; inset:0; z-index:9010; background:rgba(0,0,0,0.35); opacity:0; pointer-events:none; transition:opacity .25s; }
+.drawer-mask.open { opacity:1; pointer-events:auto; }
+.proto-drawer { position:fixed; top:0; right:0; bottom:0; z-index:9020; width:420px; max-width:90vw; background:#fff; box-shadow:-4px 0 16px rgba(0,0,0,0.1); transform:translateX(100%); transition:transform .25s ease; display:flex; flex-direction:column; font-family:inherit; }
+.proto-drawer.open { transform:translateX(0); }
+.pd-head { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid #f0f0f0; flex-shrink:0; }
+.pd-title { font-size:15px; font-weight:600; color:rgba(0,0,0,0.88); }
+.pd-close { border:none; background:none; font-size:16px; color:rgba(0,0,0,0.45); cursor:pointer; padding:4px 8px; border-radius:6px; }
+.pd-close:hover { background:#f5f5f5; color:rgba(0,0,0,0.88); }
+.pd-body { flex:1; overflow-y:auto; padding:16px 20px; }
+.pd-note { border:1px dashed var(--primary, #1677ff); background:var(--primary-light, #e6f4ff); border-radius:6px; padding:10px 12px; font-size:12px; line-height:1.7; color:rgba(0,0,0,0.88); margin-bottom:12px; }
+.pd-note .at { display:flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--primary, #1677ff); margin-bottom:6px; }
+.pd-note .at::before { content:'💬'; }
+.pd-note ul { margin:0; padding-left:16px; }
+</style>
+<button class="proto-note-btn" onclick="protoNoteOpen()">📖 原型说明</button>
+<div class="drawer-mask" id="protoNoteMask" onclick="protoNoteClose()"></div>
+<aside class="proto-drawer" id="protoNoteDrawer">
+  <div class="pd-head">
+    <span class="pd-title">原型说明 · 成员管理（企业端）</span>
+    <button class="pd-close" onclick="protoNoteClose()">✕</button>
+  </div>
+  <div class="pd-body">
+    <div class="pd-note">
+      <div class="at">角色可见范围与操作权限（多级部门树）</div>
+      <ul>
+        <li><b>企业管理员</b>：可以看到当前企业的<b>所有用户</b>，并对其执行新增、编辑、停用/启用等增删改操作。</li>
+        <li><b>部门主管</b>：只能看到<b>本部门及下属子部门</b>下的员工信息，可以增删改停用启用操作，<b>但是只支持分配普通员工</b>（员工角色）。</li>
+        <li><b>多层级部门选择器（层级不限）</b>：筛选栏「部门」及添加/编辑弹窗中的「所属部门」均展示带层级缩进的多级部门树，按树形深度优先顺序排列，父部门紧跟其子部门、一层一层展开，不设层级上限；按父级部门筛选时自动包含其下属所有子部门的成员，列表「部门」列展示完整层级路径（如 <code>产品研发中心 / AI 平台研发部 / 大模型推理架构组</code>）。</li>
+        <li><b>部门树全站统一</b>：部门下拉统一读取 <code>departments.js</code>，与「部门管理」「模型范围控制」「额度管理」「用量分析」同源。在部门管理中新建 / 重命名 / 调整上级 / 解散部门后，本页下拉与成员部门路径自动迁移同步；在本页添加员工或调整所属部门时，也会写回统一部门数据层，其余模块立即同步。</li>
+        <li><b>层级权限收敛：个人额度 ≤ 所属部门生效额度</b>：添加 / 编辑成员时可设置「个人月额度」，弹窗实时显示所属部门的<b>生效额度</b>作为上限（并给输入框设 max），超限直接阻止保存；部门额度被上级压低、或成员被调整到额度更低的部门时，个人配置额度自动收敛。列表「个人额度」与详情均按<b>生效额度</b>展示，被部门封顶时标注「受部门封顶」。</li>
+      </ul>
+    </div>
+    <div class="pd-note">
+      <div class="at">初始密码与重置密码口径（与运营后台、政府端同模式）</div>
+      <ul>
+        <li>密码由<b>系统直接生成</b>（8 位字母数字），<b>自动发送至成员邮箱</b>，页面、日志都不展示密码。添加员工用《邮箱说明》模板，重置密码用《邮箱重置密码说明》模板（上线材料目录）。</li>
+        <li>添加 / 编辑成员时<b>姓名、手机号、邮箱、所属部门均必填</b>（红星标识 + 提交校验拦截；角色为企业管理员时不归属部门，部门不校验）。邮箱校验格式且全平台唯一；编辑成员可修改邮箱（只改收件地址，不触发发信）。</li>
+        <li>表格「操作」列保留<b>重置密码</b>入口（含企业管理员）：确认后原密码立即失效，toast 提示临时密码已发送至脱敏邮箱。</li>
+        <li>密码不设有效期；再次重置或退信重发时生成新密码，旧密码作废。首次登录强制改密延期完成。</li>
+        <li>邮件退信的成员在姓名旁标「邮件退信」，操作列出现「更正邮箱并重发」。</li>
+      </ul>
+    </div>
+  </div>
+</aside>
+<script>
+function protoNoteOpen(){
+  document.getElementById('protoNoteDrawer').classList.add('open');
+  document.getElementById('protoNoteMask').classList.add('open');
+}
+function protoNoteClose(){
+  document.getElementById('protoNoteDrawer').classList.remove('open');
+  document.getElementById('protoNoteMask').classList.remove('open');
+}
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') protoNoteClose(); });
+</script>
+<!-- ===== 原型说明 END ===== -->
+</body>
+</html>

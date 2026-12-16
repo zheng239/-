@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" role="img" aria-labelledby="task-mail-title"><title id="task-mail-title">商务邮件与通知</title>
+    <path d="M3.5 14L14.3 6.5C15.3 5.8 16.7 5.8 17.7 6.5L28.5 14V25.5C28.5 27.16 27.16 28.5 25.5 28.5H6.5C4.84 28.5 3.5 27.16 3.5 25.5V14Z" fill="#DBE8FA" stroke="#3977CF" stroke-width="1.5" stroke-linejoin="round"/>
+    <rect x="8" y="3.5" width="16" height="19" rx="2" fill="#FFFFFF" stroke="#3977CF" stroke-width="1.5"/>
+    <path d="M12 8.5H20M12 12H18" stroke="#3977CF" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M3.5 14L16 22L28.5 14V25.5C28.5 27.16 27.16 28.5 25.5 28.5H6.5C4.84 28.5 3.5 27.16 3.5 25.5V14Z" fill="#EDF4FF" stroke="#3977CF" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M4.5 26.5L11 20.5M27.5 26.5L21 20.5" stroke="#3977CF" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业工作台 · 我的作品</title>
+<link rel="stylesheet" href="nav.css">
+<style>
+:root {
+  /* Gallery surfaces aligned with the enterprise workbench. */
+  --gallery-white: #ffffff;
+  --gallery-cloud: #f8fafc;
+  --gallery-ink: #000000;
+  --gallery-charcoal: #404040;
+  --gallery-slate: #6b7280;
+  --gallery-line: #e3e8f0;
+  --gallery-dark: #1a1a1a;
+  --primary: #1677ff;
+  --primary-hover: #4096ff;
+  --primary-light: #e6f4ff;
+  --success: #52c41a;
+  --warning: #faad14;
+  --danger: #ff4d4f;
+  --bg-base: #f4f6fa;
+  --bg-card: #ffffff;
+  --text-primary: rgba(0,0,0,0.88);
+  --text-secondary: #58677a;
+  --border: #d9d9d9;
+  --radius: 8px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.06),0 1px 3px rgba(0,0,0,0.1);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --font: -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --sidebar-width: 232px;
+  --header-height: 56px;
+  --tencent: #006eff; --ali: #ff6a00; --volc: #e01e2b;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; overflow:hidden; }
+body { font-family:var(--font); background:radial-gradient(circle at 14% 4%, rgba(37,99,235,.08), transparent 26%), radial-gradient(circle at 92% 6%, rgba(124,58,237,.06), transparent 24%), var(--bg-base); color:var(--text-primary); font-size:14px; }
+
+/* 侧边栏/顶栏样式见公共 nav.css（全站统一，配合 sidebar.js / topbar.js） */
+
+/* ===== 主区 ===== */
+.main { margin-left:var(--sidebar-width); height:100vh; height:100dvh; padding-top:var(--header-height); display:flex; flex-direction:column; overflow:hidden; }
+.page-actions .btn { min-height:36px; padding:7px 12px; }
+.page-actions svg { width:16px; height:16px; flex:none; }
+.btn { display:inline-flex; align-items:center; gap:6px; padding:8px 18px; border-radius:6px; font-size:14px; cursor:pointer; border:1px solid transparent; transition:all .2s; font-family:var(--font); background:var(--bg-card); color:var(--text-primary); }
+.btn-primary { background:var(--primary); border-color:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-hover); border-color:var(--primary-hover); }
+.btn:disabled, .btn:disabled:hover { background:#f5f5f5; color:rgba(0,0,0,.25); border-color:var(--border); cursor:not-allowed; }
+.btn-outline { border-color:var(--border); }
+.btn-outline:hover { color:var(--primary); border-color:var(--primary); }
+.btn-danger { background:var(--danger); border-color:var(--danger); color:#fff; }
+.btn-danger:hover { opacity:.85; }
+.btn-sm { padding:4px 12px; font-size:13px; }
+
+@media (prefers-reduced-motion: reduce){ * { transition:none !important; animation:none !important; } }
+
+/* ===== 文件夹 ===== */
+.page-actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+.works-content { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; background:var(--gallery-white); }
+.works-toolbar, .works-content > .batch-bar { flex-shrink:0; }
+.works-toolbar { padding:10px 14px; border-bottom:1px solid var(--gallery-line); }
+.folder-controls { position:relative; display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.folder-picker-btn { min-height:36px; padding:6px 10px; color:var(--gallery-charcoal); white-space:nowrap; }
+.folder-picker-btn svg { width:16px; height:16px; flex:none; }
+.folder-picker-btn .folder-picker-chevron { width:14px; height:14px; }
+.folder-picker-btn[aria-expanded="true"] { color:var(--primary); border-color:var(--primary); background:var(--primary-light); }
+.folder-picker-btn[aria-expanded="true"] .folder-picker-chevron { transform:rotate(180deg); }
+.folder-panel { position:absolute; z-index:10; top:calc(100% + 6px); left:0; width:min(360px,100%); padding:12px; background:var(--gallery-white); border:1px solid var(--border); border-radius:8px; box-shadow:var(--shadow-md); }
+.folder-panel .folder-list { max-height:min(360px,40dvh); overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
+.folder-search { position:relative; margin:0 0 12px; }
+.folder-search input { width:100%; min-width:0; height:34px; padding:0 27px 0 29px; border:1px solid var(--border); border-radius:6px; font:inherit; font-size:13px; outline:none; background:#fff; }
+.folder-search .sic { position:absolute; left:9px; top:9px; }
+.folder-search input:focus { border-color:var(--primary); }
+.folder-search input::-webkit-search-cancel-button { display:none; }
+.folder-search button { position:absolute; right:4px; top:4px; display:flex; align-items:center; justify-content:center; width:24px; height:24px; background:transparent; border:0; color:var(--text-secondary); cursor:pointer; border-radius:4px; }
+.folder-search button[hidden] { display:none; }
+.folder-search button:hover { color:var(--primary); background:var(--primary-light); }
+.folder-search button:focus-visible { outline:2px solid var(--primary); }
+.folder-path { display:flex; align-items:center; gap:4px; min-height:36px; min-width:0; max-width:100%; flex-wrap:wrap; color:var(--gallery-slate); }
+.folder-ancestors { display:contents; }
+.path-sep { color:var(--gallery-slate); font-size:13px; user-select:none; }
+.folder-path > .btn, .folder-ancestors .btn { max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border:0; padding:4px 6px; font-size:13px; color:inherit; background:transparent; }
+.folder-path > .btn:hover, .folder-ancestors .btn:hover { color:#0958d9; background:var(--primary-light); }
+.folder-path strong { color:var(--gallery-ink); font-size:14px; line-height:1.4; font-weight:600; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.path-count { padding:1px 6px; border-radius:4px; background:var(--gallery-cloud); border:1px solid var(--gallery-line); color:var(--gallery-charcoal); font-size:12px; font-weight:500; line-height:18px; font-variant-numeric:tabular-nums; flex-shrink:0; }
+.folder-path-actions { display:inline-flex; align-items:center; gap:2px; }
+.path-rename { display:inline-flex; align-items:center; flex-wrap:wrap; gap:6px; min-width:0; max-width:100%; }
+.path-rename input { width:180px; max-width:100%; height:30px; padding:0 8px; border:1px solid var(--border); border-radius:6px; font:inherit; color:var(--text-primary); }
+.path-rename input[aria-invalid="true"] { border-color:var(--danger); }
+.path-rename-error { flex-basis:100%; color:#cf1322; font-size:12px; }
+.path-rename-error:empty { display:none; }
+.folder-path [hidden] { display:none !important; }
+.folder-list { display:block; }
+.folder-row { display:flex; align-items:center; gap:2px; margin-top:2px; }
+.folder-node-actions { display:inline-flex; flex:none; align-items:center; gap:2px; }
+.folder-node-action { border:0; background:transparent; border-radius:4px; display:inline-grid; place-items:center; width:28px; height:28px; padding:0; color:var(--primary); cursor:pointer; }
+.folder-node-action svg { display:block; width:16px; height:16px; pointer-events:none; }
+.folder-node-action:hover { background:var(--primary-light); }
+.folder-node-action.danger { color:#cf1322; }
+.folder-node-action.danger:hover { background:#fff2f0; }
+.folder-node-action:focus-visible { outline:2px solid var(--primary); outline-offset:1px; }
+.folder-branch { padding-left:14px; }
+.folder-toggle { display:flex; align-items:center; justify-content:center; flex-shrink:0; width:24px; height:30px; border:0; background:transparent; color:var(--text-secondary); cursor:pointer; border-radius:4px; }
+.folder-toggle:hover { background:var(--primary-light); color:var(--primary); }
+.folder-toggle svg { width:12px; height:12px; }
+.folder-toggle[aria-expanded="true"] svg { transform:rotate(90deg); }
+.folder-toggle-spacer { width:24px; flex-shrink:0; }
+.folder-item { display:flex; flex:1; min-width:0; align-items:center; gap:8px; max-width:100%; padding:8px; border:1px solid transparent; border-radius:6px; background:#fff; font:inherit; color:var(--text-primary); cursor:pointer; text-align:left; }
+.folder-item:hover, .folder-item.active { border-color:var(--primary); background:var(--primary-light); }
+.folder-item svg { width:20px; height:20px; flex-shrink:0; color:var(--primary); }
+.folder-label { min-width:0; overflow-wrap:anywhere; }
+.folder-count, .folder-hint { font-size:12px; color:var(--text-secondary); }
+.folder-count { margin-left:auto; flex-shrink:0; }
+.folder-panel .folder-item { background:transparent; }
+.folder-panel .folder-item:hover, .folder-panel .folder-item.active { background:var(--gallery-cloud); border-color:transparent; color:var(--gallery-ink); }
+.folder-panel .folder-hint { margin:12px 4px 0; padding:12px 0 0; border-top:1px solid var(--gallery-line); color:var(--gallery-slate); }
+.folder-hint { margin-top:10px; line-height:1.7; }
+.move-tree { height:260px; overflow:auto; overscroll-behavior:contain; border:1px solid var(--border); border-radius:6px; padding:8px; }
+.move-tree .folder-item { gap:8px; }
+.move-tree .folder-item.active { color:var(--primary); }
+.move-tree .folder-item svg, .move-create-controls svg { width:20px; height:20px; flex-shrink:0; color:inherit; }
+.move-create-row { flex:1; min-width:0; padding:6px; border:1px solid var(--border); border-radius:6px; background:var(--primary-light); }
+.move-create-controls { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.move-create-controls input { flex:1 0 96px; min-width:0; height:30px; padding:0 8px; border:1px solid var(--border); border-radius:6px; background:var(--bg-card); font:inherit; font-size:13px; }
+.move-create-controls input[aria-invalid="true"] { border-color:var(--danger); }
+.move-create-error:not(:empty) { margin-top:4px; font-size:12px; color:var(--danger); }
+.move-radio { width:15px; height:15px; border:1px solid #b8c2d0; border-radius:50%; flex-shrink:0; }
+.active .move-radio { border:4px solid var(--primary); }
+.move-path { display:block; font-size:12px; color:#667085; margin-top:3px; overflow-wrap:anywhere; }
+.move-selected { padding:10px 12px; margin-top:12px; background:var(--bg-base); border-radius:6px; font-size:13px; line-height:1.7; overflow-wrap:anywhere; }
+.move-empty { text-align:center; padding:48px 12px; color:var(--text-secondary); line-height:1.8; }
+.folder-item:focus-visible, .folder-toggle:focus-visible, .folder-picker-btn:focus-visible, .page-actions .btn:focus-visible, .folder-path .btn:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
+
+/* ===== 筛选行 ===== */
+.filter-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0; max-width:100%; margin-left:auto; }
+.type-filter { display:inline-flex; gap:2px; padding:2px; border:1px solid var(--gallery-line); border-radius:6px; background:var(--gallery-cloud); }
+.type-filter button { border:0; background:transparent; border-radius:4px; padding:5px 8px; color:var(--text-secondary); font:inherit; font-size:13px; white-space:nowrap; cursor:pointer; }
+.type-filter button:hover, .type-filter button[aria-pressed="true"] { color:#2563eb; background:#eff6ff; }
+.type-filter button[aria-pressed="true"] { font-weight:600; }
+.type-filter button:focus-visible { outline:2px solid var(--primary); outline-offset:1px; }
+.filter-right { margin-left:auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0; }
+.search-box { position:relative; width:clamp(138px,12vw,184px); max-width:100%; }
+.search-box input { height:34px; width:100%; border:1px solid var(--border); border-radius:6px; padding:0 10px 0 31px; font-size:13px; font-family:var(--font); outline:none; transition:border .2s; }
+.search-box input:focus { border-color:var(--primary); }
+.sic { width:15px; height:15px; color:var(--text-secondary); pointer-events:none; }
+.search-box .sic { position:absolute; left:10px; top:9px; }
+.filter-right select { height:34px; padding:0 8px; border:1px solid var(--border); border-radius:6px; color:#344255; font-size:13px; font-family:var(--font); background:#fff; outline:none; cursor:pointer; }
+.filter-right select:focus { border-color:var(--primary); }
+.filter-right select:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+
+/* ===== 批量操作条 ===== */
+.batch-bar { display:none; background:#f4f8ff; border-bottom:1px solid #d6e6fb; padding:9px 18px; align-items:center; gap:10px; font-size:13px; flex-wrap:wrap; }
+.batch-bar.show { display:flex; }
+.batch-bar b { font-variant-numeric:tabular-nums; }
+.batch-bar .lnk { color:var(--primary); cursor:pointer; }
+.batch-bar .lnk:hover { text-decoration:underline; }
+
+/* ===== 作品网格 ===== */
+.works-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-auto-rows:max-content; gap:16px; flex:1; min-height:0; align-content:start; align-items:start; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; scrollbar-color:var(--gallery-line) transparent; padding:20px; }
+.work-card { background:var(--gallery-cloud); border-radius:8px; overflow:hidden; position:relative; cursor:pointer; width:100%; height:auto; aspect-ratio:1 / 1; min-width:0; min-height:0; display:grid; grid-template-rows:minmax(0,1fr); }
+.work-card:hover { outline:1px solid var(--gallery-charcoal); outline-offset:-1px; }
+.work-card.checked { outline:2px solid var(--primary); outline-offset:-2px; }
+
+/* 类型化预览区(工艺点) */
+.wc-preview { height:100%; min-height:0; position:relative; overflow:hidden; }
+.pv-img { height:100%; }
+.pv-video { background:var(--gallery-dark); height:100%; display:flex; align-items:center; justify-content:center; }
+.pv-video .playbtn { position:absolute; width:clamp(18px,27%,40px); aspect-ratio:1; border-radius:6px; background:rgb(0 0 0 / 65%); color:var(--gallery-white); display:grid; place-items:center; border:1px solid rgb(255 255 255 / 65%); pointer-events:none; }
+.playbtn svg { width:45%; height:45%; }
+.wc-check { position:absolute; right:10px; top:10px; width:22px; height:22px; border-radius:6px; border:1.5px solid #fff; background:rgba(255,255,255,0.85); display:none; align-items:center; justify-content:center; color:transparent; font-size:13px; box-shadow:0 1px 4px rgba(0,0,0,0.15); }
+body.batch-mode .wc-check { display:flex; }
+.work-card.checked .wc-check { background:var(--primary); border-color:var(--primary); color:#fff; }
+
+.grid-empty { grid-column:1/-1; text-align:center; padding:48px 16px; color:var(--gallery-charcoal); background:var(--gallery-cloud); border-radius:8px; line-height:1.7; }
+.grid-empty b { display:block; font-size:16px; color:var(--gallery-ink); margin-bottom:4px; }
+.grid-empty svg { display:block; width:32px; height:32px; margin:0 auto 12px; color:var(--gallery-charcoal); }
+
+.pager { display:flex; justify-content:flex-end; align-items:center; padding-top:16px; }
+.pg-total { color:rgba(0,0,0,0.45); font-size:13px; font-variant-numeric:tabular-nums; margin-right:16px; white-space:nowrap; align-self:center; }
+#antPager { display:flex; align-items:center; margin:0; padding:0; list-style:none; }
+#antPager li { display:inline-flex; align-items:center; justify-content:center; margin-right:8px; }
+#antPager li:last-child { margin-right:0; }
+#antPager .ant-pagination-item {
+  min-width:32px; height:32px; padding:0 6px; border:1px solid #d9d9d9; border-radius:6px;
+  background:#fff; color:rgba(0,0,0,0.88); font-size:14px; cursor:pointer;
+  transition:border-color .2s, color .2s; user-select:none;
+}
+#antPager .ant-pagination-item a { display:block; width:100%; line-height:30px; text-align:center; text-decoration:none; color:inherit; font-family:var(--font); }
+#antPager .ant-pagination-item:not(.ant-pagination-item-active):hover { border-color:var(--primary); color:var(--primary); }
+#antPager .ant-pagination-item-active { background:var(--primary); border-color:var(--primary); }
+#antPager .ant-pagination-item-active a { color:#fff; }
+#antPager .ant-pagination-prev,
+#antPager .ant-pagination-next { width:32px; height:32px; }
+#antPager .ant-pagination-prev .ant-pagination-item-link,
+#antPager .ant-pagination-next .ant-pagination-item-link {
+  display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0;
+  border:1px solid #d9d9d9; border-radius:6px; background:#fff; color:rgba(0,0,0,0.88);
+  cursor:pointer; transition:border-color .2s, color .2s; font-family:var(--font);
+}
+#antPager .ant-pagination-prev:not(.ant-pagination-disabled):hover .ant-pagination-item-link,
+#antPager .ant-pagination-next:not(.ant-pagination-disabled):hover .ant-pagination-item-link { border-color:var(--primary); color:var(--primary); }
+#antPager .ant-pagination-prev.ant-pagination-disabled .ant-pagination-item-link,
+#antPager .ant-pagination-next.ant-pagination-disabled .ant-pagination-item-link {
+  color:rgba(0,0,0,0.25); cursor:not-allowed;
+}
+#antPager .ant-pagination-jump-prev,
+#antPager .ant-pagination-jump-next {
+  width:32px; height:32px; color:rgba(0,0,0,0.25); font-size:13px; letter-spacing:2px;
+  cursor:pointer; user-select:none; transition:color .2s;
+}
+#antPager .ant-pagination-jump-prev:hover,
+#antPager .ant-pagination-jump-next:hover { color:var(--primary); }
+#antPager .ant-pagination-options { margin-left:4px; }
+#antPager .ant-pagination-size-changer {
+  height:32px; border:1px solid #d9d9d9; border-radius:6px; background:#fff;
+  color:rgba(0,0,0,0.88); font-size:14px; font-family:var(--font);
+  padding:0 6px 0 10px; cursor:pointer; outline:none; transition:border-color .2s;
+}
+#antPager .ant-pagination-size-changer:hover,
+#antPager .ant-pagination-size-changer:focus { border-color:var(--primary); }
+
+/* 作品分页固定在右下方，只有卡片网格滚动 */
+.works-content > .pager { flex-shrink:0; flex-wrap:wrap; gap:8px; padding:8px 14px; border-top:1px solid var(--gallery-line); }
+#antPager { flex-wrap:wrap; row-gap:8px; }
+
+.artwork { display:block; width:100%; height:100%; }
+.pv-img { position:relative; }
+.pv-video { position:relative; padding:0; }
+.work-card:focus-visible { outline:2px solid var(--primary); outline-offset:-2px; }
+/* ===== 弹窗 ===== */
+.modal-mask { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:200; align-items:center; justify-content:center; }
+.modal-mask.open { display:flex; }
+.modal { background:#fff; border-radius:12px; width:560px; max-width:94vw; max-height:88vh; overflow:auto; box-shadow:0 12px 48px rgba(0,0,0,0.2); animation:pop .2s ease; }
+.modal.narrow { width:420px; }
+@keyframes pop { from { transform:scale(.95); opacity:0; } to { transform:scale(1); opacity:1; } }
+.modal-head { display:flex; align-items:center; justify-content:space-between; padding:20px 24px 0; gap:12px; }
+.modal-head h3 { font-size:16px; line-height:1.4; }
+.modal-close { cursor:pointer; font-size:18px; color:var(--text-secondary); background:none; border:none; padding:4px; flex-shrink:0; }
+.modal-body { padding:16px 24px 24px; }
+.pvw-box { border-radius:8px; overflow:hidden; margin-bottom:14px; position:relative; min-height:180px; }
+.pvw-video-frame { background:linear-gradient(160deg,#1c2431,#2b3a52); height:260px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px; color:rgba(255,255,255,0.85); font-size:13px; }
+.detail-grid { display:grid; grid-template-columns:88px 1fr; row-gap:9px; font-size:13px; }
+.detail-grid .dk { color:var(--text-secondary); }
+.modal-footer { display:flex; gap:12px; margin-top:16px; }
+.modal-footer .btn { flex:1; justify-content:center; }
+.form-item { margin-bottom:14px; }
+.form-item label { display:block; font-size:13px; margin-bottom:6px; }
+.move-field-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
+.move-field-head label { margin-bottom:0; }
+.form-item input { width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:6px; font-size:14px; font-family:var(--font); outline:none; transition:border .2s; }
+.form-item input:focus { border-color:var(--primary); }
+/* 创建位置树：与「浏览文件夹」面板同一套视觉 */
+.parent-tree { height:240px; overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable; padding:8px; border:1px solid var(--border); border-radius:8px; background:var(--gallery-white); }
+.parent-tree .folder-row:first-child { margin-top:0; }
+.parent-tree .folder-item { background:transparent; }
+.parent-tree .folder-item:hover, .parent-tree .folder-item.active { background:var(--gallery-cloud); border-color:transparent; color:var(--gallery-ink); }
+.parent-tree .folder-item.active { font-weight:600; }
+.parent-tree .folder-item.active .folder-count { color:var(--primary); font-weight:400; }
+.parent-tree .folder-item:disabled { cursor:not-allowed; color:var(--text-secondary); background:transparent; }
+.parent-tree .folder-item:disabled svg { color:#c0c6d0; }
+.form-item .err { display:none; font-size:12px; color:var(--danger); margin-top:4px; }
+.form-item.invalid input { border-color:var(--danger); }
+.form-item.invalid .err { display:block; }
+.confirm-text { font-size:13px; color:var(--text-secondary); line-height:1.8; }
+.confirm-text b { color:var(--text-primary); }
+
+/* Toast */
+.toast { position:fixed; top:76px; left:50%; transform:translateX(-50%); z-index:300; padding:10px 20px; border-radius:8px; background:#fff; box-shadow:var(--shadow-md); font-size:14px; display:flex; align-items:center; gap:8px; animation:pop .2s ease; }
+.toast::before { content:'✓'; color:var(--success); font-weight:700; }
+.toast.toast-info::before { content:'ℹ'; color:var(--primary); }
+.toast.toast-error::before { content:'✕'; color:var(--danger); }
+
+.folder-panel .folder-item svg { color:inherit; }
+.folder-panel .folder-item.active { font-weight:600; }
+.page-actions .btn[aria-pressed="true"] { color:var(--primary); border-color:var(--primary); background:var(--primary-light); }
+/* 紧凑工具栏：筛选项、浏览文件夹、批量管理、新建文件夹统一 30px 高 */
+.works-toolbar { padding:8px 14px; }
+.folder-controls { gap:6px; }
+.folder-picker-btn { min-height:30px; height:30px; padding:0 8px; font-size:13px; gap:4px; }
+.folder-picker-btn svg { width:14px; height:14px; }
+.folder-path { min-height:30px; }
+.filter-bar, .filter-right { gap:6px; }
+.type-filter { padding:1px; }
+.type-filter button { padding:3px 8px; font-size:12px; line-height:20px; }
+.filter-right select { height:30px; padding:0 4px; font-size:12px; }
+.search-box { width:clamp(120px,10vw,160px); }
+.search-box input { height:30px; padding-left:27px; font-size:12px; }
+.search-box .sic { left:8px; top:8px; width:14px; height:14px; }
+.page-actions { gap:6px; }
+.page-actions .btn { min-height:30px; height:30px; padding:0 10px; font-size:13px; gap:4px; }
+.page-actions svg { width:14px; height:14px; }
+@media (max-width:1100px) {
+  .works-grid { gap:12px; }
+  .works-toolbar, .works-content > .pager { padding-inline:12px; }
+}
+@media (max-width: 900px) {
+  .main { margin-left:0; }
+  .filter-bar, .filter-right { margin-left:0; }
+}
+@media (max-width:640px) {
+  .works-toolbar, .works-content > .pager, .batch-bar { padding:8px; }
+  .works-grid { gap:6px; }
+  .work-card { border-radius:5px; }
+  .filter-right { gap:6px; }
+  .wc-check { right:2px; top:2px; width:16px; height:16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- 侧边栏(企业工作台 IA,与模型广场一致) -->
+<aside class="sidebar" id="sidebar-root"></aside>
+
+<!-- 顶栏 -->
+<header class="topbar" id="topbar-root"></header>
+
+<!-- 主内容 -->
+<main class="main">
+  <section class="works-content" aria-label="当前目录作品">
+    <div class="works-toolbar">
+      <div class="folder-controls">
+        <div id="folderPicker">
+          <button class="btn btn-outline folder-picker-btn" type="button" id="folderPickerBtn" aria-expanded="false" aria-controls="folderPanel" onclick="toggleFolderPicker()">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 6V5A1.5 1.5 0 0 1 4 3.5h4l2 2h6A1.5 1.5 0 0 1 17.5 7v8A1.5 1.5 0 0 1 16 16.5H4A1.5 1.5 0 0 1 2.5 15Z"/></svg>
+            <span>浏览文件夹</span>
+            <svg class="folder-picker-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+          </button>
+          <div class="folder-panel" id="folderPanel" aria-label="作品文件夹" hidden>
+            <div class="folder-search">
+              <svg class="sic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8.5" cy="8.5" r="4.75"/><path d="m12 12 4 4" stroke-linecap="round"/></svg>
+              <input type="search" id="folderSearch" placeholder="搜索文件夹" aria-label="搜索文件夹名称或路径" oninput="renderFolders()">
+              <button id="folderSearchClear" hidden aria-label="清空文件夹搜索" onclick="clearFolderSearch()"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 3 6 6m0-6-6 6"/></svg></button>
+            </div>
+            <nav class="folder-list" id="folderList" aria-label="文件夹目录"></nav>
+            <p class="folder-hint" id="folderHint">最多支持 3 级文件夹，选中目录后可新建子文件夹。</p>
+          </div>
+        </div>
+        <nav class="folder-path" id="folderLocation" aria-label="文件夹路径">
+          <button type="button" class="btn btn-outline btn-sm" id="folderPathRoot" onclick="enterFolder('')" hidden>全部作品</button>
+          <span class="folder-ancestors" id="folderAncestors"></span>
+          <span class="path-sep" id="folderPathDivider" aria-hidden="true" hidden>/</span>
+          <strong id="folderTitle" aria-current="location">全部作品</strong>
+          <span class="path-count" id="folderCurrentCount">0</span>
+          <span class="folder-path-actions" id="folderPathActions" hidden></span>
+          <form class="path-rename" id="folderPathRename" hidden onsubmit="event.preventDefault();saveFolderPathEdit()">
+            <input id="folderRenameInput" type="text" maxlength="30" placeholder="输入文件夹名称" aria-label="文件夹新名称" aria-describedby="folderRenameError" oninput="clearFolderRenameError()">
+            <button class="btn btn-primary btn-sm" id="folderPathSubmit" type="submit">保存</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="cancelFolderPathEdit()">取消</button>
+            <span class="path-rename-error" id="folderRenameError" role="alert"></span>
+          </form>
+        </nav>
+        <div class="filter-bar">
+          <div class="type-filter" role="group" aria-label="作品类型">
+            <button type="button" data-type="" aria-pressed="true" onclick="pickWorkType(this)">全部</button>
+            <button type="button" data-type="img" aria-pressed="false" onclick="pickWorkType(this)">图片</button>
+            <button type="button" data-type="video" aria-pressed="false" onclick="pickWorkType(this)">视频</button>
+          </div>
+          <div class="filter-right">
+            <select id="timeSel" aria-label="生成时间" onchange="renderGrid()">
+              <option value="">全部时间</option>
+              <option value="7">近 7 天</option>
+              <option value="30">近 30 天</option>
+            </select>
+            <select id="sortSel" aria-label="作品排序" onchange="renderGrid()">
+              <option value="new">最新优先</option>
+              <option value="old">最早优先</option>
+              <option value="cost">消耗最多</option>
+            </select>
+            <div class="search-box">
+              <svg class="sic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8.5" cy="8.5" r="4.75"/><path d="m12 12 4 4" stroke-linecap="round"/></svg>
+              <input id="searchInput" type="search" placeholder="搜索提示词" aria-label="搜索提示词" oninput="renderGrid()">
+            </div>
+          </div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-outline" id="batchBtn" onclick="toggleBatch()" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3"/><path d="m6 10 2.5 2.5L14 7"/></svg><span id="batchBtnLabel">批量管理</span></button>
+          <button class="btn btn-outline" id="newFolderBtn" onclick="openFolderModal()" title="新建文件夹，可选择创建位置"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 6V5a1.5 1.5 0 0 1 1.5-1.5h4l2 2h6a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 15V6Z"/><path d="M10 8.5v5m-2.5-2.5h5"/></svg>新建文件夹</button>
+        </div>
+      </div>
+    </div>
+    <div class="batch-bar" id="batchBar">
+      <span>已选 <b id="selCnt">0</b> 个作品</span>
+      <button class="btn btn-outline btn-sm" onclick="selectAllVisible()">全选本页</button>
+      <button class="btn btn-outline btn-sm" onclick="clearSel()">清空选择</button>
+      <span style="flex:1"></span>
+      <button class="btn btn-outline btn-sm" onclick="openMoveModal()">移动到文件夹</button>
+      <button class="btn btn-outline btn-sm" onclick="batchDownload()">批量下载</button>
+      <button class="btn btn-danger btn-sm" onclick="batchDelete()">批量删除</button>
+      <button class="btn btn-outline btn-sm" onclick="toggleBatch()">完成</button>
+    </div>
+
+    <div class="works-grid" id="worksGrid"></div>
+    <nav class="pager" id="pager" aria-label="作品分页"><span class="pg-total" id="pgTotal" aria-live="polite"></span><ul class="ant-pagination" id="antPager"></ul></nav>
+  </section>
+</main>
+
+<!-- 新建文件夹弹窗：复用本页窄弹窗 -->
+<div class="modal-mask" id="folderModal" onclick="maskClose(event,'folderModal')">
+  <div class="modal narrow" role="dialog" aria-modal="true" aria-labelledby="folderModalTitle">
+    <div class="modal-head"><h3 id="folderModalTitle">新建文件夹</h3><button class="modal-close" aria-label="关闭" onclick="closeModal('folderModal')">✕</button></div>
+    <form class="modal-body" onsubmit="event.preventDefault();saveFolder()">
+      <div class="form-item">
+        <label id="folderParentLabel">创建位置</label>
+        <div class="parent-tree" id="folderParentTree" role="radiogroup" aria-labelledby="folderParentLabel"></div>
+      </div>
+      <div class="form-item" id="f-folder">
+        <label for="folderInput">文件夹名称</label>
+        <input type="text" id="folderInput" maxlength="30" placeholder="请输入文件夹名称" aria-describedby="folderError" oninput="clearFolderError()">
+        <div class="err" id="folderError" role="alert"></div>
+      </div>
+      <p class="folder-hint" id="folderCreateHint">创建在当前目录下，名称最多 30 个字符，同一目录内不能重名。</p>
+      <div class="modal-footer"><button type="button" class="btn btn-outline" onclick="closeModal('folderModal')">取消</button><button type="submit" class="btn btn-primary">创建</button></div>
+    </form>
+  </div>
+</div>
+<div class="modal-mask" id="moveModal" onclick="maskClose(event,'moveModal')">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="moveTitle">
+    <div class="modal-head"><h3 id="moveTitle">移动到文件夹</h3><button class="modal-close" aria-label="关闭" onclick="closeModal('moveModal')">✕</button></div>
+    <div class="modal-body">
+      <p class="folder-hint" id="moveSummary" style="margin:0 0 12px">选择目标位置后，将选中的作品移动到对应文件夹；移出文件夹后仍可在“全部作品”查看。</p>
+      <div class="form-item">
+        <div class="move-field-head">
+          <label for="moveSearch">目标文件夹</label>
+          <button type="button" class="btn btn-outline btn-sm" id="moveNewFolderBtn" onclick="startMoveFolderCreate()" title="在所选位置下新建文件夹">新建文件夹</button>
+        </div>
+        <input type="search" id="moveSearch" placeholder="搜索文件夹名称或路径" oninput="renderMoveTree()">
+      </div>
+      <div class="move-tree" id="moveTree" role="group" aria-label="选择目标文件夹"></div>
+      <div class="move-selected" id="moveSelected" aria-live="polite">请选择目标位置</div>
+      <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('moveModal')">取消</button><button class="btn btn-primary" id="moveConfirmBtn" disabled onclick="saveMove()">确认移动</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 预览弹窗 -->
+<div class="modal-mask" id="previewModal" onclick="maskClose(event,'previewModal')">
+  <div class="modal">
+    <div class="modal-head"><h3 id="pvTitle">预览</h3><button class="modal-close" onclick="closeModal('previewModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="pvw-box" id="pvBox"></div>
+      <div class="detail-grid" id="pvGrid"></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="moveFromPreview()">移动到</button>
+        <button class="btn btn-outline" id="pvDelBtn">删除</button>
+        <button class="btn btn-primary" id="pvDlBtn">⬇ 下载</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 删除文件夹确认 -->
+<div class="modal-mask" id="folderDeleteModal" onclick="maskClose(event,'folderDeleteModal')">
+  <div class="modal narrow" role="alertdialog" aria-modal="true" aria-labelledby="folderDeleteTitle" aria-describedby="folderDeleteText">
+    <div class="modal-head"><h3 id="folderDeleteTitle">删除文件夹</h3><button class="modal-close" aria-label="关闭" onclick="closeModal('folderDeleteModal')">✕</button></div>
+    <div class="modal-body">
+      <p class="confirm-text" id="folderDeleteText"></p>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="folderDeleteCancel" onclick="closeModal('folderDeleteModal')">取消</button>
+        <button class="btn btn-danger" onclick="confirmDeleteFolder()">确认删除</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 删除确认弹窗 -->
+<div class="modal-mask" id="deleteModal" onclick="maskClose(event,'deleteModal')">
+  <div class="modal narrow">
+    <div class="modal-head"><h3>删除作品</h3><button class="modal-close" onclick="closeModal('deleteModal')">✕</button></div>
+    <div class="modal-body">
+      <p class="confirm-text" id="delText"></p>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('deleteModal')">取消</button>
+        <button class="btn btn-danger" onclick="confirmDelete()">确认删除</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== 基础 ===== */
+function showToast(msg, type='success') {
+  const t = document.createElement('div');
+  t.className = 'toast' + (type!=='success' ? ' toast-'+type : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2600);
+}
+function navTip(name){ showToast('原型演示：跳转「'+name+'」页面','info'); }
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+  if(id==='moveModal'){ moveDraft=null; moveTargetId=null; moveIds=[]; }
+  if(id==='folderDeleteModal') folderDeleteContext=null;
+}
+function maskClose(e,id){ if(e.target.classList.contains('modal-mask')) closeModal(id); }
+const fmt = n => n.toLocaleString();
+
+/* ===== 数据 ===== */
+const typeName = { img:'图片', video:'视频' };
+
+/* daysAgo: 距今天数,用于时间筛选 */
+let works = [
+  {
+    "id": 1,
+    "type": "video",
+    "title": "春季新品发布会预热短片",
+    "prompt": "春季文创新品发布会预热短片，樱花枝与粉色手账陈列在石质展台上，柔和侧光，电影质感，镜头缓慢推进。",
+    "model": "豆包-视频生成",
+    "vendor": "火山引擎",
+    "cost": 450,
+    "daysAgo": 1,
+    "time": "2026-07-08 16:42",
+    "spec": "1080P · 30 秒",
+    "dur": "00:30"
+  },
+  {
+    "id": 2,
+    "type": "img",
+    "title": "电商主图-陶瓷马克杯白底图",
+    "prompt": "一只哑光米白色陶瓷马克杯，圆形杯柄，干净白底，柔和自然阴影，电商产品摄影，无文字。",
+    "model": "通义万相-图像",
+    "vendor": "阿里云",
+    "cost": 30,
+    "daysAgo": 1,
+    "time": "2026-07-08 11:20",
+    "spec": "2048×2048 · 1 张",
+    "art": 0
+  },
+  {
+    "id": 6,
+    "type": "img",
+    "title": "小红书海报-夏日手账套装",
+    "prompt": "夏日手账套装俯拍，摊开的笔记本、压花与鼠尾草绿色文具，亚麻桌布，午后阳光，清新生活方式摄影。",
+    "model": "混元-图像生成",
+    "vendor": "腾讯云",
+    "cost": 25,
+    "daysAgo": 5,
+    "time": "2026-07-04 14:12",
+    "spec": "1242×1660 · 1 张",
+    "art": 2
+  },
+  {
+    "id": 8,
+    "type": "img",
+    "title": "产品概念图-国风信纸系列",
+    "prompt": "国风信纸产品摄影，米白纹理纸张与植物水墨插画，玉绿色钢笔和牛皮纸礼盒，温暖木桌，细腻纸张质感。",
+    "model": "通义万相-图像",
+    "vendor": "阿里云",
+    "cost": 60,
+    "daysAgo": 9,
+    "time": "2026-06-30 16:28",
+    "spec": "2048×1152 · 2 张",
+    "art": 4
+  },
+  {
+    "id": 11,
+    "type": "video",
+    "title": "企业介绍短视频初稿",
+    "prompt": "文创设计工作室介绍短视频，阳光透过落地窗照在橡木工作台上，绿植与陈列架，镜头平稳横移，温暖胶片色调。",
+    "model": "通义万相-视频",
+    "vendor": "阿里云",
+    "cost": 540,
+    "daysAgo": 22,
+    "time": "2026-06-17 14:50",
+    "spec": "1080P · 45 秒",
+    "dur": "00:45"
+  },
+  {
+    "id": 12,
+    "type": "img",
+    "title": "banner-会员日主视觉",
+    "prompt": "会员日礼遇主题静物摄影，酒红色与奶油色礼盒、丝带和红色器物，精致布景，柔和定向光，无文字。",
+    "model": "混元-图像生成",
+    "vendor": "腾讯云",
+    "cost": 25,
+    "daysAgo": 35,
+    "time": "2026-06-04 10:15",
+    "spec": "1920×640 · 1 张",
+    "art": 1
+  },
+  {
+    "id": 13,
+    "type": "img",
+    "title": "秋日新品 · 简约桌面海报",
+    "prompt": "秋日桌面静物，赤陶色笔记本、琥珀玻璃花瓶与干枝，胡桃木桌面，暖色斜阳，简约高级感。",
+    "model": "通义万相-图像",
+    "vendor": "阿里云",
+    "cost": 30,
+    "daysAgo": 6,
+    "time": "2026-07-03 10:20",
+    "spec": "1600×1200 · 1 张",
+    "art": 3
+  },
+  {
+    "id": 15,
+    "type": "video",
+    "title": "陶瓷杯新品 · 生活方式短片",
+    "prompt": "生活方式产品短片，淡蓝色陶瓷杯放在窗边早餐桌上，亚麻桌布，一只手轻轻握住杯柄，晨光与浅景深，镜头缓慢推近。",
+    "model": "通义万相-视频",
+    "vendor": "阿里云",
+    "cost": 280,
+    "daysAgo": 10,
+    "time": "2026-06-29 14:30",
+    "spec": "720P · 15 秒",
+    "dur": "00:15",
+    "art": 2
+  },
+  {
+    "id": 18,
+    "type": "img",
+    "title": "文创手账 · 产品陈列图",
+    "prompt": "文创手账产品陈列，鼠尾草绿与米白色亚麻封面笔记本、黄铜笔和纸张色卡，灰褐色台面，柔和棚拍灯光。",
+    "model": "混元-图像生成",
+    "vendor": "腾讯云",
+    "cost": 25,
+    "daysAgo": 19,
+    "time": "2026-06-20 13:20",
+    "spec": "2048×2048 · 1 张",
+    "art": 4
+  }
+];
+
+let workType = '', batchMode = false, selSet = new Set();
+const PAGE_SIZE_OPTIONS=[10,20,50,100];
+let listPage=1, listPageSize=10, pagerPages=1, listTotal=0, lastRenderedPage=0;
+function currentPageWorks(){ return visibleWorks().slice((listPage-1)*listPageSize,listPage*listPageSize); }
+
+/* ===== 从生成记录手动添加的作品 ===== */
+const SAVED_WORKS_KEY='enterprise-my-works-saved-v1';
+function readSavedWorks(){
+  const list=JSON.parse(localStorage.getItem(SAVED_WORKS_KEY) || '[]');
+  if(!Array.isArray(list)) throw new Error('作品数据格式异常');
+  return list;
+}
+function loadSavedWorks(){
+  try {
+    const seen=new Set(works.filter(w=>!w.sourceRecordKey).map(w=>w.id));
+    const added=readSavedWorks().filter(w=>{
+      if(!w || !Number.isSafeInteger(w.id) || !['img','video'].includes(w.type) || typeof w.sourceRecordKey!=='string' || typeof w.prompt!=='string' || typeof w.title!=='string' || seen.has(w.id)) return false;
+      seen.add(w.id); return true;
+    }).map(w=>({...w,daysAgo:Math.max(0,Math.floor((Date.now()-(Number(w.addedAt)||Date.now()))/86400000))}));
+    works=[...added,...works.filter(w=>!w.sourceRecordKey)];
+  } catch(e){ showToast('已添加作品暂时读取失败，请重试','error'); }
+}
+function removeSavedWorks(ids){
+  if(!works.some(w=>w.sourceRecordKey && ids.has(w.id))) return true;
+  try { localStorage.setItem(SAVED_WORKS_KEY,JSON.stringify(readSavedWorks().filter(w=>!ids.has(w.id)))); return true; }
+  catch(e){ showToast('删除失败，浏览器存储不可用，请重试','error'); return false; }
+}
+function syncSavedWorks(){ loadSavedWorks(); loadFolders(); renderGrid(true); }
+window.addEventListener('storage',e=>{ if(e.key===SAVED_WORKS_KEY || e.key===null) syncSavedWorks(); });
+window.addEventListener('focus',syncSavedWorks);
+
+/* ===== 文件夹（多级，本地保存，兼容原一级文件夹） ===== */
+const FOLDER_KEY = 'enterprise-my-works-folders-v1';
+const MAX_FOLDER_DEPTH = 3;
+let folders = [], curFolder = '', moveIds = [], moveTargetId = null, folderCreateParent = '', folderRenameId = '', folderPathCreating = false, folderDeleteContext = null, moveDraft = null;
+const expandedFolders = new Set();
+const moveExpanded = new Set();
+function escapeHtml(value){ return String(value).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function loadFolders(){
+  try {
+    const data = JSON.parse(localStorage.getItem(FOLDER_KEY) || 'null');
+    if(!data || !Array.isArray(data.folders)) return;
+    const ids = new Set();
+    folders = data.folders.filter(f=>{
+      if(!f || typeof f.id!=='string' || !/^f[0-9a-z-]+$/.test(f.id) || typeof f.name!=='string' || !f.name.trim() || f.name.length>30 || ids.has(f.id)) return false;
+      ids.add(f.id); return true;
+    }).map(f=>({id:f.id, name:f.name.trim(), parentId:typeof f.parentId==='string' ? f.parentId : ''}));
+    // 旧数据没有 parentId，按顶层目录恢复；损坏的父引用和循环安全回退到顶层。
+    const byId = new Map(folders.map(f=>[f.id,f]));
+    folders.forEach(f=>{
+      const seen = new Set([f.id]);
+      let parent = f.parentId;
+      while(parent){
+        if(seen.has(parent) || !byId.has(parent)){ f.parentId=''; break; }
+        seen.add(parent); parent=byId.get(parent).parentId;
+      }
+    });
+    works.forEach(w=>{
+      const folderId=Object.prototype.hasOwnProperty.call(data.membership || {},w.id)?data.membership[w.id]:w.folderId;
+      w.folderId=folders.some(f=>f.id===folderId)?folderId:'';
+    });
+    // 兼容此前创建的更深目录：提升到第三级，保留 ID 和作品归属。
+    const overflow=folders.map(f=>({folder:f,path:folderPath(f.id)})).filter(item=>item.path.length>MAX_FOLDER_DEPTH);
+    overflow.forEach(({folder,path})=>{
+      folder.parentId=path[MAX_FOLDER_DEPTH-2].id;
+      const base=folder.name; let suffix=1;
+      while(folders.some(f=>f.id!==folder.id && f.parentId===folder.parentId && f.name.toLocaleLowerCase()===folder.name.toLocaleLowerCase())){
+        const tail='（'+(++suffix)+'）'; folder.name=base.slice(0,30-tail.length)+tail;
+      }
+    });
+    if(overflow.length) persistFolders();
+  } catch(e){ /* 存储不可用或数据损坏时仍可使用本次会话 */ }
+}
+function persistFolders(){
+  try { localStorage.setItem(FOLDER_KEY, JSON.stringify({version:2, folders, membership:Object.fromEntries(works.map(w=>[w.id,w.folderId || '']))})); return true; }
+  catch(e){ showToast('浏览器存储不可用，本次操作仅在当前页面有效','info'); return false; }
+}
+function folderPath(id){
+  const path=[], seen=new Set();
+  const byId=new Map(folders.map(f=>[f.id,f]));
+  while(id && byId.has(id) && !seen.has(id)){
+    seen.add(id); const folder=byId.get(id); path.push(folder); id=folder.parentId;
+  }
+  return path.reverse();
+}
+function folderSubtreeIds(id){
+  const ids=new Set([id]);
+  for(const parent of ids){
+    folders.forEach(f=>{ if(f.parentId===parent) ids.add(f.id); });
+  }
+  return ids;
+}
+function worksInFolder(id){
+  if(!id) return works;
+  const ids=folderSubtreeIds(id);
+  return works.filter(w=>ids.has(w.folderId));
+}
+function folderPathLabel(id){ return ['全部作品', ...folderPath(id).map(f=>f.name)].join(' / '); }
+function folderActionButtons(folder){
+  const id=folder.id, label=escapeHtml(folder.name);
+  return '<span class="folder-node-actions">'
+    +'<button type="button" class="folder-node-action" data-id="'+id+'" onclick="openRenameFolder(this.dataset.id)" title="重命名" aria-label="重命名文件夹 '+label+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13.5 6.5 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z"/></svg></button>'
+    +'<button type="button" class="folder-node-action danger" data-id="'+id+'" onclick="askDeleteFolder(this.dataset.id)" title="删除" aria-label="删除文件夹 '+label+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7"/></svg></button></span>';
+}
+function renderFolders(){
+  const folderQuery=document.getElementById('folderSearch').value.trim().toLocaleLowerCase();
+  document.getElementById('folderSearchClear').hidden=!document.getElementById('folderSearch').value;
+  const matchedFolders=folders.filter(f=>folderPathLabel(f.id).toLocaleLowerCase().includes(folderQuery));
+  const visibleFolders=new Set();
+  if(folderQuery) matchedFolders.forEach(f=>folderPath(f.id).forEach(ancestor=>visibleFolders.add(ancestor.id)));
+  const childrenByParent=new Map();
+  folders.forEach(f=>{ const parent=f.parentId || ''; if(!childrenByParent.has(parent)) childrenByParent.set(parent,[]); childrenByParent.get(parent).push(f); });
+  const counts=new Map();
+  works.forEach(w=>counts.set(w.folderId,(counts.get(w.folderId)||0)+1));
+  function subtreeCount(id){
+    return (childrenByParent.get(id)||[]).reduce((total,child)=>total+subtreeCount(child.id),counts.get(id)||0);
+  }
+  const current = folders.find(f=>f.id===curFolder);
+  const currentCount = current ? subtreeCount(current.id) : works.length;
+  const atLimit=folderPath(curFolder).length>=MAX_FOLDER_DEPTH;
+  document.getElementById('folderHint').textContent='最多支持 3 级文件夹，点击右上角「新建文件夹」可选择创建位置。';
+  const titleText = current ? current.name : '全部作品';
+  const titleEl = document.getElementById('folderTitle');
+  titleEl.textContent = titleText;
+  titleEl.title = titleText;
+  const renaming=Boolean(current && folderRenameId===current.id);
+  const creating=Boolean(current && folderPathCreating && !atLimit);
+  titleEl.hidden=renaming;
+  const countEl=document.getElementById('folderCurrentCount');
+  countEl.textContent=currentCount;
+  countEl.setAttribute('aria-label', currentCount+' 个作品'+(current?'（含子文件夹）':''));
+  countEl.hidden=renaming;
+  document.getElementById('folderPathRename').hidden=!(renaming || creating);
+  document.getElementById('folderPathActions').hidden=!current || renaming || creating;
+  // 新建入口统一收敛到右上角「新建文件夹」弹框，路径栏只保留重命名/删除
+  document.getElementById('folderPathActions').innerHTML = current ? folderActionButtons(current) : '';
+  document.getElementById('folderPathRoot').hidden = !current;
+  document.getElementById('folderPathDivider').hidden = !current;
+  document.getElementById('folderAncestors').innerHTML = folderPath(curFolder).slice(0,-1).map(f=>
+    '<span class="path-sep" aria-hidden="true">/</span><button type="button" class="btn btn-outline btn-sm" data-id="'+f.id+'" title="'+escapeHtml(f.name)+'" onclick="enterFolder(this.dataset.id)">'+escapeHtml(f.name)+'</button>'
+  ).join('');
+  const folderIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>';
+  function branch(parent){
+    return (childrenByParent.get(parent) || []).filter(f=>!folderQuery || visibleFolders.has(f.id)).map(f=>{
+      const hasChildren=(childrenByParent.get(f.id) || []).some(child=>!folderQuery || visibleFolders.has(child.id));
+      const expanded=folderQuery ? true : expandedFolders.has(f.id);
+      const toggle=hasChildren && !folderQuery ? '<button class="folder-toggle" data-id="'+f.id+'" onclick="toggleFolderBranch(this.dataset.id, true)" aria-label="'+(expanded?'收起':'展开')+escapeHtml(f.name)+'" aria-expanded="'+expanded+'"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 2 4 4-4 4"/></svg></button>' : '<span class="folder-toggle-spacer"></span>';
+      const count=subtreeCount(f.id);
+      return '<div class="folder-row">'+toggle+'<button class="folder-item '+(f.id===curFolder?'active':'')+'" data-id="'+f.id+'" onclick="chooseFolder(this.dataset.id)" aria-pressed="'+(f.id===curFolder)+'" title="'+escapeHtml(folderPathLabel(f.id))+'">'+folderIcon+'<span class="folder-label">'+escapeHtml(f.name)+'</span><span class="folder-count" aria-label="'+count+' 个作品（含子文件夹）">'+count+'</span></button>'+folderActionButtons(f)+'</div>'+(hasChildren && expanded ? '<div class="folder-branch">'+branch(f.id)+'</div>' : '');
+    }).join('');
+  }
+  document.getElementById('folderList').innerHTML=branch('') || (folderQuery ? '<p class="folder-hint" role="status">未找到匹配的文件夹，请换个关键词或清空搜索。</p>' : '<p class="folder-hint">暂无文件夹，点击“新建文件夹”开始整理。</p>');
+}
+function toggleFolderPicker(forceOpen, restoreFocus=false){
+  const panel=document.getElementById('folderPanel');
+  const trigger=document.getElementById('folderPickerBtn');
+  const open=forceOpen ?? panel.hidden;
+  panel.hidden=!open;
+  trigger.setAttribute('aria-expanded', String(open));
+  if(open) document.getElementById('folderSearch').focus();
+  else if(restoreFocus) trigger.focus();
+}
+function chooseFolder(id){
+  enterFolder(id);
+  document.getElementById('folderPickerBtn').focus();
+}
+document.addEventListener('click', e=>{
+  if(!document.getElementById('folderPanel').hidden && !e.composedPath().includes(document.getElementById('folderPicker'))) toggleFolderPicker(false);
+});
+function clearFolderSearch(){
+  document.getElementById('folderSearch').value='';
+  renderFolders(); document.getElementById('folderSearch').focus();
+}
+function toggleFolderBranch(id, restoreFocus=false){
+  if(expandedFolders.has(id)) expandedFolders.delete(id); else expandedFolders.add(id);
+  renderFolders();
+  if(restoreFocus) Array.from(document.querySelectorAll('#folderList .folder-toggle')).find(btn=>btn.dataset.id===id)?.focus();
+}
+function enterFolder(id){
+  if(id && !folders.some(f=>f.id===id)) return;
+  folderRenameId=''; folderPathCreating=false;
+  toggleFolderPicker(false);
+  folderPath(id).forEach(f=>expandedFolders.add(f.id));
+  curFolder = id; selSet.clear(); updateSelCnt(); renderGrid();
+}
+function clearFolderError(){
+  document.getElementById('f-folder').classList.remove('invalid');
+  document.getElementById('folderInput').removeAttribute('aria-invalid');
+}
+function folderNameError(name,parent,excludeId){
+  if(!name) return '请输入文件夹名称';
+  if(name.length>30) return '文件夹名称不能超过 30 个字符';
+  if(folders.some(f=>f.id!==excludeId && (f.parentId || '')===parent && f.name.toLocaleLowerCase()===name.toLocaleLowerCase())) return '当前目录已存在同名文件夹，请换个名称';
+  return '';
+}
+function addFolder(name,parent){
+  const folder={id:'f'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),name,parentId:parent};
+  folders.push(folder);
+  folderPath(parent).forEach(f=>expandedFolders.add(f.id));
+  return folder;
+}
+function folderParentOptions(){
+  // 按目录树顺序列出可作为上级的位置（第 3 级不能再建子文件夹，不出现在列表里）
+  const list=[''];
+  (function walk(parent){
+    folders.filter(f=>(f.parentId || '')===parent).forEach(f=>{
+      if(folderPath(f.id).length<MAX_FOLDER_DEPTH){ list.push(f.id); walk(f.id); }
+    });
+  })('');
+  return list;
+}
+function updateFolderCreateHint(){
+  const parent=folderCreateParent;
+  const depth=folderPath(parent).length;
+  const atLimitNote=folderPath(curFolder).length>=MAX_FOLDER_DEPTH && parent!==curFolder
+    ? '当前目录已是第 3 级，不能再建子文件夹，已默认改为在上级目录创建。' : '';
+  document.getElementById('folderCreateHint').textContent=atLimitNote+'将在「'+folderPathLabel(parent)+'」下创建第 '+(depth+1)+' 级文件夹（最多 3 级）；名称最多 30 个字符，同一目录内不能重名。创建后自动进入该文件夹。';
+}
+const parentExpanded=new Set();
+function toggleParentBranch(id){
+  if(parentExpanded.has(id)) parentExpanded.delete(id); else parentExpanded.add(id);
+  renderFolderParentTree();
+  Array.from(document.querySelectorAll('#folderParentTree .folder-toggle')).find(b=>b.dataset.id===id)?.focus();
+}
+function renderFolderParentTree(){
+  // 与「浏览文件夹」面板同结构：折叠箭头 + 文件夹图标 + 名称 + 右侧灰字；第 3 级置灰不可选
+  const levelName=['根目录','一级','二级','三级'];
+  const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>';
+  function item(id,name){
+    const depth=folderPath(id).length;
+    const full=depth>=MAX_FOLDER_DEPTH;
+    const active=id===folderCreateParent;
+    return '<button type="button" role="radio" class="folder-item '+(active?'active':'')+'" data-id="'+id+'" onclick="changeFolderParent(this.dataset.id)" aria-checked="'+active+'"'
+      +(full?' disabled title="已是第 3 级，不能再创建子文件夹"':' title="'+escapeHtml(folderPathLabel(id))+'"')+'>'
+      +icon+'<span class="folder-label">'+escapeHtml(name)+(id===curFolder?'（当前目录）':'')+'</span>'
+      +'<span class="folder-count">'+(full?'已满 3 级':levelName[depth])+'</span></button>';
+  }
+  function branch(parent){
+    return folders.filter(f=>(f.parentId || '')===parent).map(f=>{
+      const hasChildren=folders.some(c=>c.parentId===f.id);
+      const expanded=parentExpanded.has(f.id);
+      const toggle=hasChildren ? '<button type="button" class="folder-toggle" data-id="'+f.id+'" onclick="toggleParentBranch(this.dataset.id)" aria-label="'+(expanded?'收起':'展开')+escapeHtml(f.name)+'" aria-expanded="'+expanded+'"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 2 4 4-4 4"/></svg></button>' : '<span class="folder-toggle-spacer"></span>';
+      return '<div class="folder-row">'+toggle+item(f.id,f.name)+'</div>'+(hasChildren && expanded ? '<div class="folder-branch">'+branch(f.id)+'</div>' : '');
+    }).join('');
+  }
+  const tree=document.getElementById('folderParentTree');
+  tree.innerHTML='<div class="folder-row"><span class="folder-toggle-spacer"></span>'+item('','全部作品')+'</div>'+branch('');
+  tree.querySelector('.folder-item.active')?.scrollIntoView({block:'nearest'});
+}
+function changeFolderParent(id){
+  folderCreateParent=folderParentOptions().includes(id) ? id : '';
+  clearFolderError(); document.getElementById('folderError').textContent='';
+  renderFolderParentTree();
+  updateFolderCreateHint();
+}
+function openFolderModal(){
+  toggleFolderPicker(false);
+  const options=folderParentOptions();
+  // 默认当前目录；当前目录已满 3 级时退到其上级
+  let parent=curFolder;
+  if(!options.includes(parent)) parent=folders.find(f=>f.id===curFolder)?.parentId || '';
+  if(!options.includes(parent)) parent='';
+  folderCreateParent=parent;
+  parentExpanded.clear(); folderPath(curFolder).forEach(f=>parentExpanded.add(f.id)); // 默认展开到当前目录
+  document.getElementById('folderInput').value=''; clearFolderError(); document.getElementById('folderError').textContent='';
+  updateFolderCreateHint();
+  openModal('folderModal'); renderFolderParentTree(); document.getElementById('folderInput').focus();
+}
+function clearFolderRenameError(){
+  document.getElementById('folderRenameInput').removeAttribute('aria-invalid');
+  document.getElementById('folderRenameError').textContent='';
+}
+function openRenameFolder(id){
+  const folder=folders.find(f=>f.id===id);
+  if(!folder) return;
+  if(curFolder!==id) enterFolder(id); else toggleFolderPicker(false);
+  folderPathCreating=false; folderRenameId=id;
+  document.getElementById('folderPathSubmit').textContent='保存';
+  const input=document.getElementById('folderRenameInput');
+  input.placeholder='输入文件夹名称';
+  input.value=folder.name; clearFolderRenameError();
+  renderFolders();
+  input.focus(); input.select?.();
+}
+function focusFolderRenameButton(){
+  document.querySelector('#folderPathActions .folder-node-action')?.focus();
+}
+function startFolderPathCreate(){
+  if(!curFolder || !folders.some(f=>f.id===curFolder) || folderPath(curFolder).length>=MAX_FOLDER_DEPTH) return;
+  folderRenameId=''; folderPathCreating=true;
+  toggleFolderPicker(false);
+  document.getElementById('folderPathSubmit').textContent='创建';
+  const input=document.getElementById('folderRenameInput');
+  input.placeholder='新建子文件夹名称';
+  input.value=''; clearFolderRenameError(); renderFolders(); input.focus();
+}
+function cancelFolderPathEdit(){
+  if(!folderPathCreating){ cancelFolderRename(); return; }
+  folderPathCreating=false;
+  renderFolders();
+  document.getElementById('folderPathNewBtn')?.focus();
+}
+function saveFolderPathEdit(){
+  if(!folderPathCreating){ saveFolderRename(); return; }
+  const parent=curFolder;
+  if(!parent || !folders.some(f=>f.id===parent) || folderPath(parent).length>=MAX_FOLDER_DEPTH){ cancelFolderPathEdit(); return; }
+  const input=document.getElementById('folderRenameInput');
+  const name=input.value.trim();
+  const error=folderNameError(name,parent);
+  if(error){ showFolderPathError(input,error); return; }
+  addFolder(name,parent);
+  folderPathCreating=false;
+  const saved=persistFolders(); renderGrid(true);
+  document.getElementById('folderPathNewBtn')?.focus();
+  if(saved) showToast('文件夹“'+name+'”已创建');
+}
+function showFolderPathError(input,error){
+  input.setAttribute('aria-invalid','true');
+  document.getElementById('folderRenameError').textContent=error;
+  input.focus();
+}
+function cancelFolderRename(){
+  folderRenameId='';
+  renderFolders();
+  focusFolderRenameButton();
+}
+function saveFolderRename(){
+  const folder=folders.find(f=>f.id===folderRenameId && f.id===curFolder);
+  if(!folder){ cancelFolderRename(); return; }
+  const input=document.getElementById('folderRenameInput');
+  const name=input.value.trim();
+  const error=folderNameError(name,folder.parentId || '',folder.id);
+  if(error){ showFolderPathError(input,error); return; }
+  if(name===folder.name){ cancelFolderRename(); return; }
+  folder.name=name;
+  folderRenameId='';
+  const saved=persistFolders(); renderGrid(true); focusFolderRenameButton();
+  if(saved) showToast('文件夹已重命名');
+}
+function saveFolder(){
+  const parent=folderCreateParent;
+  if(folderPath(parent).length>=MAX_FOLDER_DEPTH){ showToast('最多支持 3 级文件夹，请选择上级目录创建','error'); return; }
+  const name = document.getElementById('folderInput').value.trim();
+  const error = folderNameError(name,parent);
+  if(error){
+    document.getElementById('folderError').textContent=error;
+    document.getElementById('f-folder').classList.add('invalid');
+    document.getElementById('folderInput').setAttribute('aria-invalid','true'); return;
+  }
+  const folder=addFolder(name,parent);
+  const saved = persistFolders(); closeModal('folderModal');
+  enterFolder(folder.id); // 创建后直接进入新文件夹，路径栏立刻可见
+  if(saved) showToast('已创建并进入文件夹“'+name+'”，可通过「批量管理 → 移动到文件夹」放入作品');
+}
+function folderDeleteImpact(id){
+  const folder=folders.find(f=>f.id===id);
+  if(!folder) return null;
+  const ids=folderSubtreeIds(id);
+  const affected=works.filter(w=>ids.has(w.folderId));
+  return {folder,ids,affected};
+}
+function askDeleteFolder(id){
+  const impact=folderDeleteImpact(id);
+  if(!impact) return;
+  const {ids,affected}=impact;
+  folderDeleteContext={id, signature:JSON.stringify([folderPathLabel(id),[...ids],affected.map(w=>w.id)])};
+  toggleFolderPicker(false);
+  const subfolderText=ids.size>1 ? '同时删除其下 '+(ids.size-1)+' 个子文件夹。' : '';
+  const worksText=affected.length ? '其中 '+affected.length+' 个作品将移回「全部作品」，作品不会被删除。' : '';
+  document.getElementById('folderDeleteText').textContent='确定删除文件夹「'+folderPathLabel(id)+'」吗？'+subfolderText+worksText;
+  openModal('folderDeleteModal'); document.getElementById('folderDeleteCancel').focus();
+}
+function confirmDeleteFolder(){
+  if(!folderDeleteContext) return;
+  const id=folderDeleteContext.id;
+  const impact=folderDeleteImpact(id);
+  if(!impact){ closeModal('folderDeleteModal'); showToast('文件夹已不存在','info'); return; }
+  const {folder,ids,affected}=impact;
+  if(folderDeleteContext.signature!==JSON.stringify([folderPathLabel(id),[...ids],affected.map(w=>w.id)])){
+    askDeleteFolder(id); showToast('文件夹内容已变更，请重新确认','info'); return;
+  }
+  affected.forEach(w=>{ w.folderId=''; });
+  folders=folders.filter(f=>!ids.has(f.id));
+  ids.forEach(folderId=>{ expandedFolders.delete(folderId); moveExpanded.delete(folderId); });
+  const leaving=ids.has(curFolder);
+  if(leaving){ curFolder=folder.parentId || ''; folderRenameId=''; folderPathCreating=false; selSet.clear(); updateSelCnt(); }
+  const saved=persistFolders(); closeModal('folderDeleteModal'); renderGrid(!leaving);
+  document.getElementById('folderPickerBtn').focus();
+  if(saved) showToast(affected.length ? '文件夹已删除，'+affected.length+' 个作品已移回「全部作品」' : '文件夹已删除');
+}
+function startMoveFolderCreate(){
+  if(moveDraft){ document.getElementById('moveFolderName').focus(); return; }
+  const parent=moveTargetId ?? '';
+  if(folderPath(parent).length>=MAX_FOLDER_DEPTH){ showToast('最多支持 3 级文件夹，请选择上级目录创建','info'); return; }
+  moveDraft={parent,name:'',error:''};
+  folderPath(parent).forEach(f=>moveExpanded.add(f.id));
+  renderMoveTree();
+  document.getElementById('moveFolderName').focus();
+}
+function changeMoveFolderName(value){
+  moveDraft.name=value;
+  moveDraft.error='';
+  document.getElementById('moveFolderName').removeAttribute('aria-invalid');
+  document.getElementById('moveFolderError').textContent='';
+}
+function cancelMoveFolderCreate(){
+  moveDraft=null;
+  renderMoveTree();
+  document.getElementById('moveNewFolderBtn').focus();
+}
+function saveMoveFolder(){
+  if(!moveDraft) return;
+  const {parent}=moveDraft;
+  const name=document.getElementById('moveFolderName').value.trim();
+  const error=folderNameError(name,parent);
+  if(error){
+    moveDraft.error=error;
+    document.getElementById('moveFolderName').setAttribute('aria-invalid','true');
+    document.getElementById('moveFolderError').textContent=error;
+    document.getElementById('moveFolderName').focus();
+    return;
+  }
+  const folder=addFolder(name,parent);
+  moveDraft=null;
+  document.getElementById('moveSearch').value='';
+  selectMoveFolder(folder.id);
+  const saved=persistFolders();
+  renderFolders();
+  Array.from(document.querySelectorAll('#moveTree .folder-item.active'))[0]?.focus();
+  if(saved) showToast('文件夹“'+name+'”已创建');
+}
+function openMoveModal(id){
+  moveDraft=null;
+  moveTargetId=null;
+  moveIds = id===undefined ? [...selSet] : [id];
+  moveIds = moveIds.filter(id=>works.some(w=>w.id===id));
+  if(!moveIds.length){ showToast('先勾选要移动的作品','error'); return; }
+  document.getElementById('moveTitle').textContent='移动 '+moveIds.length+' 个作品';
+  document.getElementById('moveSummary').textContent='选择目标位置后，将选中的 '+moveIds.length+' 个作品移动到对应文件夹；移出文件夹后仍可在“全部作品”查看。';
+  document.getElementById('moveSearch').value=''; moveExpanded.clear();
+  if(curFolder) folderPath(curFolder).forEach(f=>moveExpanded.add(f.id));
+  renderMoveTree();
+  openModal('moveModal'); document.getElementById('moveSearch').focus();
+}
+function selectMoveFolder(id){
+  if(id && !folders.some(f=>f.id===id)) return;
+  moveTargetId=id;
+  renderMoveTree();
+}
+function toggleMoveBranch(id){
+  if(moveExpanded.has(id)) moveExpanded.delete(id); else moveExpanded.add(id);
+  renderMoveTree();
+}
+function renderMoveTree(){
+  const query=document.getElementById('moveSearch').value.trim().toLocaleLowerCase();
+  const target=moveTargetId;
+  const matches=folders.filter(f=>folderPathLabel(f.id).toLocaleLowerCase().includes(query));
+  const visible=new Set();
+  matches.forEach(f=>folderPath(f.id).forEach(ancestor=>visible.add(ancestor.id)));
+  const draftAncestors=new Set(moveDraft ? folderPath(moveDraft.parent).map(f=>f.id) : []);
+  draftAncestors.forEach(id=>visible.add(id));
+  const children=new Map();
+  folders.forEach(f=>{ const parent=f.parentId || ''; if(!children.has(parent)) children.set(parent,[]); children.get(parent).push(f); });
+  const rootIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
+  const folderIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>';
+  function row(id,label,path){
+    return '<button class="folder-item '+(target===id?'active':'')+'" data-id="'+id+'" onclick="selectMoveFolder(this.dataset.id)" aria-pressed="'+(target===id)+'"><span class="move-radio" aria-hidden="true"></span>'+(id?folderIcon:rootIcon)+'<span class="folder-label">'+escapeHtml(label)+(query && path ? '<span class="move-path">'+escapeHtml(path)+'</span>' : '')+'</span></button>';
+  }
+  function branch(parent){
+    return (children.get(parent) || []).filter(f=>!query || visible.has(f.id)).map(f=>{
+      const hasChildren=moveDraft?.parent===f.id || (children.get(f.id) || []).some(child=>!query || visible.has(child.id));
+      const expanded=Boolean(query) || draftAncestors.has(f.id) || moveExpanded.has(f.id);
+      const toggle=hasChildren && !query ? '<button class="folder-toggle" data-id="'+f.id+'" onclick="toggleMoveBranch(this.dataset.id)"'+(draftAncestors.has(f.id)?' disabled':'')+' aria-label="'+(expanded?'收起':'展开')+escapeHtml(f.name)+'" aria-expanded="'+expanded+'"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 2 4 4-4 4"/></svg></button>' : '<span class="folder-toggle-spacer"></span>';
+      return '<div class="folder-row">'+toggle+row(f.id,f.name,folderPathLabel(f.id))+'</div>'+(hasChildren && expanded ? '<div class="folder-branch">'+branch(f.id)+'</div>' : '');
+    }).join('')+(moveDraft?.parent===parent ? createRow() : '');
+  }
+  function createRow(){
+    return '<div class="folder-row"><span class="folder-toggle-spacer"></span>'
+      +'<form class="move-create-row" onsubmit="event.preventDefault();saveMoveFolder()">'
+      +'<div class="move-create-controls">'+folderIcon+'<input id="moveFolderName" type="text" maxlength="30" placeholder="输入文件夹名称" aria-label="新文件夹名称" aria-describedby="moveFolderError"'
+      +(moveDraft.error ? ' aria-invalid="true"' : '')+' value="'+escapeHtml(moveDraft.name)+'" oninput="changeMoveFolderName(this.value)">'
+      +'<button type="submit" class="btn btn-primary btn-sm">创建</button>'
+      +'<button type="button" class="btn btn-outline btn-sm" onclick="cancelMoveFolderCreate()">取消</button></div>'
+      +'<div class="move-create-error" id="moveFolderError" aria-live="polite">'+escapeHtml(moveDraft.error)+'</div></form></div>';
+  }
+  document.getElementById('moveTree').innerHTML=row('','全部作品（移出文件夹）','')+branch('')+(query && !matches.length && !moveDraft ? '<p class="move-empty">未找到匹配的文件夹<br>试试其他名称或上级目录名称</p>' : !folders.length && !moveDraft ? '<p class="folder-hint">暂无文件夹，可以在这里新建，或移回“全部作品”。</p>' : '');
+  document.getElementById('moveConfirmBtn').disabled=target===null || Boolean(moveDraft);
+  document.getElementById('moveSelected').textContent=target===null?'请选择目标位置':'目标位置：'+folderPathLabel(target);
+}
+function saveMove(){
+  if(moveDraft) return;
+  const target=moveTargetId;
+  if(target===null){ showToast('请选择目标位置','info'); return; }
+  if(target && !folders.some(f=>f.id===target)){ moveTargetId=null; renderMoveTree(); showToast('目标文件夹已变更，请重新选择','error'); return; }
+  const movedCount=moveIds.length;
+  works.forEach(w=>{ if(moveIds.includes(w.id)) w.folderId=target; });
+  const destination=folderPathLabel(target);
+  const saved=persistFolders(); selSet.clear(); updateSelCnt(); closeModal('moveModal'); renderGrid(true);
+  if(saved) showToast(target ? '已将 '+movedCount+' 个作品移动到“'+destination+'”' : '已将 '+movedCount+' 个作品移回“全部作品”');
+}
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Escape') return;
+  if(!document.getElementById('folderPanel').hidden) toggleFolderPicker(false, true);
+  if(document.getElementById('folderModal').classList.contains('open')) closeModal('folderModal');
+  else if(document.getElementById('folderDeleteModal').classList.contains('open')) closeModal('folderDeleteModal');
+  else if(document.getElementById('moveModal').classList.contains('open')){
+    if(moveDraft) cancelMoveFolderCreate();
+    else closeModal('moveModal');
+  }
+  else if((folderRenameId || folderPathCreating) && e.target?.closest?.('#folderPathRename')){
+    e.preventDefault(); cancelFolderPathEdit();
+  }
+});
+
+/* ===== 筛选与网格 ===== */
+/* 本地摄影风演示封面图集：按作品 ID 对应九宫格 */
+const COVER_TILES={1:0,2:1,6:2,8:3,11:4,12:5,13:6,15:7,18:8};
+function artworkHtml(w){
+  if(w.sourceRecordKey){
+    const hue=Number.isFinite(w.thumbHue)?w.thumbHue:24;
+    const c1=w.type==='img'?'hsl('+hue+',70%,55%)':'#232838';
+    const c2=w.type==='img'?'hsl('+(hue+40)+',70%,40%)':'#12151d';
+    const gid='generated-cover-'+w.id;
+    return '<svg class="artwork" viewBox="0 0 512 512" role="img" aria-label="'+escapeHtml(w.title)+'缩略图"><defs><linearGradient id="'+gid+'" x2="1" y2="1"><stop stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient></defs><rect width="512" height="512" fill="url(#'+gid+')"/></svg>';
+  }
+  const tile=COVER_TILES[w.id] ?? 0;
+  const x=-(tile%3)*512, y=-Math.floor(tile/3)*512;
+  return '<svg class="artwork" viewBox="0 0 512 512" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+escapeHtml(w.title)+'缩略图"><image href="assets/works/covers-v1.png" x="'+x+'" y="'+y+'" width="1536" height="1536"/></svg>';
+}
+function previewHtml(w){
+  const playIcon = '<span class="playbtn" aria-hidden="true"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M7 4.5v11l9-5.5z"/></svg></span>';
+  return '<div class="'+(w.type==='video'?'pv-video':'pv-img')+'">'+artworkHtml(w)+(w.type==='video'?playIcon:'')+'</div>';
+}
+function pickWorkType(button){
+  const type=button.dataset.type;
+  if(type===workType) return;
+  workType=type;
+  document.querySelectorAll('.type-filter button').forEach(btn=>btn.setAttribute('aria-pressed',String(btn===button)));
+  selSet.clear(); updateSelCnt(); renderGrid();
+}
+function visibleWorks(scoped=worksInFolder(curFolder)){
+  const kw = document.getElementById('searchInput').value.trim().toLocaleLowerCase();
+  const days = document.getElementById('timeSel').value;
+  const sort = document.getElementById('sortSel').value;
+  const list = scoped.filter(w =>
+    (!workType || w.type===workType) &&
+    (!kw || (w.prompt || '').toLocaleLowerCase().includes(kw)) &&
+    (!days || w.daysAgo <= +days)
+  );
+  list.sort((a,b)=> sort==='old' ? b.daysAgo-a.daysAgo : sort==='cost' ? b.cost-a.cost : a.daysAgo-b.daysAgo);
+  return list;
+}
+function renderGrid(keepPage){
+  const scoped=worksInFolder(curFolder);
+  const all = visibleWorks(scoped);
+  listTotal=all.length;
+  if(!keepPage) listPage=1;
+  pagerPages=Math.max(1,Math.ceil(listTotal/listPageSize));
+  listPage=Math.max(1,Math.min(listPage,pagerPages));
+  const list=all.slice((listPage-1)*listPageSize,listPage*listPageSize);
+  renderPager();
+  renderFolders();
+  const grid = document.getElementById('worksGrid');
+  if(!keepPage || lastRenderedPage!==listPage) grid.scrollTop=0;
+  lastRenderedPage=listPage;
+  if(!list.length){
+    const emptyFolder = curFolder && !scoped.length;
+    const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 16 5-4 4 3 4-5 5 5" stroke-linejoin="round"/></svg>';
+    grid.innerHTML = '<div class="grid-empty">'+icon+(emptyFolder ? '<b>当前文件夹内暂无作品</b>可从“全部作品”移动作品到这里。' : '<b>没有找到符合条件的作品</b>试试其他提示词，或调整筛选条件。')+'</div>';
+    return;
+  }
+  grid.innerHTML = list.map(w=>`
+    <div class="work-card ${selSet.has(w.id)?'checked':''}" role="button" tabindex="0" aria-label="${escapeHtml(w.title)}" onclick="cardClick(event,${w.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();cardClick(event,${w.id})}">
+      <div class="wc-preview">
+        ${previewHtml(w)}
+        <span class="wc-check" aria-hidden="true">✓</span>
+      </div>
+    </div>`).join('');
+}
+function cardClick(e, id){
+  if(batchMode){ toggleSel(id); return; }
+  openPreview(id);
+}
+
+const PAGER_ARROW_L = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 1.5 3 6l4.5 4.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PAGER_ARROW_R = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 1.5 9 6l-4.5 4.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* 生成页码序列：保留首末 2 页与当前页前后 1 页，中间用省略跳转填充 */
+function pagerSeq(cur, pages){
+  if(pages <= 7) return Array.from({length: pages}, (_, i)=>({ t:'n', v:i+1 }));
+  const keep = new Set([1, 2, pages-1, pages, cur-1, cur, cur+1]);
+  const nums = [];
+  for(let i=1; i<=pages; i++){ if(keep.has(i)) nums.push(i); }
+  const out = [];
+  let last = 0;
+  nums.forEach(n=>{
+    if(n - last > 1){
+      if(n - last === 2) out.push({ t:'n', v:n-1 });                 /* 仅缺一页：直接补上 */
+      else out.push({ t:'j', dir: n <= cur ? -5 : 5 });              /* 缺多页：省略跳 5 页 */
+    }
+    out.push({ t:'n', v:n });
+    last = n;
+  });
+  return out;
+}
+
+function renderPager(){
+  const ul = document.getElementById('antPager');
+  if(!ul) return;
+  const pgTotal = document.getElementById('pgTotal');
+  if(pgTotal){
+    pgTotal.textContent = listTotal === 0
+      ? '共 0 条'
+      : '第 '+((listPage-1)*listPageSize+1)+'–'+Math.min(listPage*listPageSize, listTotal)+' 条，共 '+listTotal+' 条';
+  }
+  const cur = listPage, pages = pagerPages;
+  const prevDisabled = cur <= 1, nextDisabled = cur >= pages;
+  let h = '';
+  h += '<li title="上一页" class="ant-pagination-prev'+(prevDisabled?' ant-pagination-disabled':'')+'" data-nav="prev">'
+     + '<button class="ant-pagination-item-link" type="button" aria-label="翻页"'+(prevDisabled?' disabled':'')+'>'+PAGER_ARROW_L+'</button></li>';
+  pagerSeq(cur, pages).forEach(it=>{
+    if(it.t === 'n'){
+      const active = it.v === cur ? ' ant-pagination-item-active' : '';
+      h += '<li title="'+it.v+'" class="ant-pagination-item'+active+'" data-pg="'+it.v+'"><a href="#" onclick="event.preventDefault()">'+it.v+'</a></li>';
+    } else {
+      const isPrev = it.dir < 0;
+      h += '<li title="'+(isPrev?'向前 5 页':'向后 5 页')+'" class="'+(isPrev?'ant-pagination-jump-prev':'ant-pagination-jump-next')+'" data-jump="'+it.dir+'"><span class="ant-pagination-item-ellipsis">•••</span></li>';
+    }
+  });
+  h += '<li title="下一页" class="ant-pagination-next'+(nextDisabled?' ant-pagination-disabled':'')+'" data-nav="next">'
+     + '<button class="ant-pagination-item-link" type="button" aria-label="翻页"'+(nextDisabled?' disabled':'')+'>'+PAGER_ARROW_R+'</button></li>';
+  const sizeOptions = PAGE_SIZE_OPTIONS.map(s=>'<option value="'+s+'"'+(s===listPageSize?' selected':'')+'>'+s+' 条/页</option>').join('');
+  h += '<li class="ant-pagination-options"><select class="ant-pagination-size-changer" id="pgSizeSel" aria-label="每页条数">'+sizeOptions+'</select></li>';
+  ul.innerHTML = h;
+}
+
+document.getElementById('pager').addEventListener('click', function(e){
+  const li = e.target.closest('#antPager li');
+  if(!li) return;
+  if(li.dataset.pg){ listPage = +li.dataset.pg; renderGrid(true); return; }
+  if(li.dataset.jump){
+    listPage = Math.min(pagerPages, Math.max(1, listPage + (+li.dataset.jump)));
+    renderGrid(true); return;
+  }
+  if(li.dataset.nav === 'prev' && listPage > 1){ listPage--; renderGrid(true); }
+  if(li.dataset.nav === 'next' && listPage < pagerPages){ listPage++; renderGrid(true); }
+});
+document.getElementById('pager').addEventListener('change', function(e){
+  if(e.target && e.target.id === 'pgSizeSel'){
+    listPageSize = +e.target.value;
+    renderGrid();           /* 切换每页条数回到第 1 页 */
+  }
+});
+
+
+/* ===== 批量管理 ===== */
+function toggleBatch(){
+  batchMode = !batchMode;
+  selSet.clear();
+  document.body.classList.toggle('batch-mode', batchMode);
+  document.getElementById('batchBar').classList.toggle('show', batchMode);
+  document.getElementById('batchBtn').setAttribute('aria-pressed', String(batchMode));
+  document.getElementById('batchBtnLabel').textContent = batchMode ? '退出批量' : '批量管理';
+  updateSelCnt(); renderGrid(true);
+}
+function toggleSel(id){
+  if(selSet.has(id)) selSet.delete(id); else selSet.add(id);
+  updateSelCnt(); renderGrid(true);
+}
+function selectAllVisible(){
+  currentPageWorks().forEach(w=>selSet.add(w.id));
+  updateSelCnt(); renderGrid(true);
+}
+function clearSel(){ selSet.clear(); updateSelCnt(); renderGrid(true); }
+function updateSelCnt(){ document.getElementById('selCnt').textContent = selSet.size; }
+function batchDownload(){
+  if(!selSet.size){ showToast('先勾选要下载的作品','error'); return; }
+  showToast('已打包 '+selSet.size+' 个作品，开始下载（zip）');
+}
+function batchDelete(){
+  if(!selSet.size){ showToast('先勾选要删除的作品','error'); return; }
+  delCtx = { batch:true };
+  document.getElementById('delText').innerHTML = `确定删除选中的 <b>${selSet.size}</b> 个作品吗？作品将从“我的作品”中移除，仍可在“生成记录”中找到。`;
+  openModal('deleteModal');
+}
+
+/* ===== 预览 ===== */
+let pvId = -1;
+function openPreview(id){
+  const w = works.find(x=>x.id===id); if(!w) return;
+  pvId = id;
+  document.getElementById('pvTitle').textContent = w.title;
+  let box;
+  if(w.type==='img') box = '<div style="height:300px">'+artworkHtml(w)+'</div>';
+  else box = '<div class="pvw-video-frame" style="position:relative;overflow:hidden">'+artworkHtml(w)+'<button class="btn btn-primary" style="position:absolute" onclick="previewVideoTip()">播放视频 · '+escapeHtml(w.dur)+'</button></div>';
+  document.getElementById('pvBox').innerHTML = box;
+  document.getElementById('pvGrid').innerHTML = `
+    <span class="dk">提示词</span><span style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(w.prompt || '暂无提示词')}</span>
+    <span class="dk">类型</span><span>${typeName[w.type]}生成</span>
+    <span class="dk">使用模型</span><span>${escapeHtml(w.model)}（${escapeHtml(w.vendor)}）</span>
+    <span class="dk">规格</span><span>${escapeHtml(w.spec)}</span>
+    <span class="dk">存储路径</span><span style="overflow-wrap:anywhere">${escapeHtml(folderPathLabel(w.folderId))}</span>
+    <span class="dk">生成时间</span><span>${escapeHtml(w.time)}</span>
+    <span class="dk">消耗积分</span><span><b>${w.cost}</b> 积分（与费用中心消耗明细一致）</span>`;
+  document.getElementById('pvDlBtn').onclick = ()=>downloadWork(id);
+  document.getElementById('pvDelBtn').onclick = ()=>{ closeModal('previewModal'); askDelete(id); };
+  openModal('previewModal');
+}
+function moveFromPreview(){ closeModal('previewModal'); openMoveModal(pvId); }
+function previewVideoTip(){ showToast('原型演示：播放视频','info'); }
+
+/* ===== 下载/删除 ===== */
+function downloadWork(id){
+  const w = works.find(x=>x.id===id);
+  showToast('「'+w.title+'」开始下载');
+}
+let delCtx = null;
+function askDelete(id){
+  const w = works.find(x=>x.id===id);
+  delCtx = { batch:false, id };
+  document.getElementById('delText').innerHTML = `确定删除 <b>「${escapeHtml(w.title)}」</b> 吗？作品将从“我的作品”中移除，仍可在“生成记录”中找到。`;
+  openModal('deleteModal');
+}
+function confirmDelete(){
+  const deleteIds=delCtx.batch ? new Set(selSet) : new Set([delCtx.id]);
+  if(!removeSavedWorks(deleteIds)) return;
+  if(delCtx.batch){
+    works = works.filter(w=>!selSet.has(w.id));
+    showToast('已删除 '+selSet.size+' 个作品，仍可在“生成记录”中找到');
+    selSet.clear(); updateSelCnt();
+  } else {
+    const w = works.find(x=>x.id===delCtx.id);
+    works = works.filter(x=>x.id!==delCtx.id);
+    showToast('已删除「'+w.title+'」，仍可在“生成记录”中找到');
+  }
+  closeModal('deleteModal');
+  renderGrid(true);
+}
+
+/* 初始化 */
+loadSavedWorks();
+loadFolders();
+renderGrid();
+</script>
+<script src="topbar.js"></script>
+<script>renderTopbar('works');</script>
+<script src="sidebar.js"></script>
+<script>renderSidebar('works');</script>
+</body>
+</html>
