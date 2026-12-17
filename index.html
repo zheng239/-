@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>海纳智算Token平台 · 企业端原型导航</title>
+<style>
+  :root {
+    color-scheme: light dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f6f8;
+    color: #1a1d24;
+    padding: 40px 24px 80px;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: #14161a; color: #e6e8eb; }
+  }
+  h1 {
+    font-size: 22px;
+    margin: 0 0 4px;
+    text-align: center;
+  }
+  .sub {
+    text-align: center;
+    color: #6b7280;
+    font-size: 13px;
+    margin-bottom: 40px;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  .group {
+    margin-bottom: 32px;
+  }
+  .group h2 {
+    font-size: 15px;
+    font-weight: 600;
+    border-left: 3px solid #4f7cff;
+    padding-left: 10px;
+    margin: 0 0 12px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  a.card {
+    display: block;
+    padding: 14px 16px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    text-decoration: none;
+    color: inherit;
+    font-size: 14px;
+    transition: border-color .15s, transform .15s;
+  }
+  a.card:hover {
+    border-color: #4f7cff;
+    transform: translateY(-2px);
+  }
+  @media (prefers-color-scheme: dark) {
+    a.card { background: #1e2128; border-color: #2c2f36; }
+    a.card:hover { border-color: #4f7cff; }
+  }
+  .revision {
+    max-width: 960px;
+    margin: 48px auto 0;
+    border-top: 1px solid #d1d5db;
+    padding-top: 20px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .revision { border-top-color: #2f333b; }
+  }
+  .revision h2 {
+    font-size: 15px;
+    font-weight: 600;
+    border-left: 3px solid #4f7cff;
+    padding-left: 10px;
+    margin: 0 0 12px;
+  }
+  .revision table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .revision th, .revision td {
+    border: 1px solid #d1d5db;
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  @media (prefers-color-scheme: dark) {
+    .revision th, .revision td { border-color: #2f333b; }
+  }
+  .revision th { background: rgba(79,124,255,.08); white-space: nowrap; }
+  .revision td.page { white-space: nowrap; }
+  .revision ul { margin: 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>海纳智算Token平台 · 企业端原型导航</h1>
+  <div class="sub">点击进入对应原型页面</div>
+
+  <div class="group">
+    <h2>工作台</h2>
+    <div class="grid">
+      <a class="card" href="企业端/1企业端-工作台-prototype.html">企业端-工作台</a>
+      <a class="card" href="企业端/1企业端-管理员工作台-prototype.html">企业端-管理员工作台</a>
+    </div>
+  </div>
+
+  <div class="group">
+    <h2>AIGC 服务</h2>
+    <div class="grid">
+      <a class="card" href="企业端/2AI文本生成-prototype.html">AI 文本生成</a>
+      <a class="card" href="企业端/3AI图片生成-prototype.html">AI 图片生成</a>
+      <a class="card" href="企业端/5AI视频生成-prototype.html">AI 视频生成</a>
+      <a class="card" href="企业端/27AI教育-prototype.html">AI 教育</a>
+      <a class="card" href="企业端/28AI电竞-prototype.html">AI 电竞</a>
+      <a class="card" href="企业端/25Agent创作-prototype.html">Agent 创作</a>
+      <a class="card" href="企业端/18AI语音生成-prototype.html">AI 语音生成（未开发）</a>
+      <a class="card" href="企业端/21AI短剧-prototype.html">AI 短剧（未开发）</a>
+      <a class="card" href="企业端/24无限画布.html">AI 无限画布（未开发）</a>
+    </div>
+  </div>
+
+  <div class="group">
+    <h2>创作记录与模型作品</h2>
+    <div class="grid">
+      <a class="card" href="企业端/4图片生成记录-prototype.html">图片生成记录</a>
+      <a class="card" href="企业端/6视频生成记录-prototype.html">视频生成记录</a>
+      <a class="card" href="企业端/7企业模型广场-prototype.html">企业模型广场</a>
+      <a class="card" href="企业端/8我的作品-prototype.html">我的作品（未开发）</a>
+      <a class="card" href="企业端/19语音生成记录-prototype.html">语音生成记录（未开发）</a>
+      <a class="card" href="企业端/22短剧创作记录-prototype.html">短剧创作记录（未开发）</a>
+    </div>
+  </div>
+
+  <div class="group">
+    <h2>企业管理</h2>
+    <div class="grid">
+      <a class="card" href="企业端/9成员管理-prototype.html">成员管理</a>
+      <a class="card" href="企业端/10企业部门管理-prototype.html">企业部门管理</a>
+      <a class="card" href="企业端/20克隆音色库-prototype.html">克隆音色库（未开发）</a>
+    </div>
+  </div>
+
+  <div class="group">
+    <h2>资源管理</h2>
+    <div class="grid">
+      <a class="card" href="企业端/11企业模型范围控制-prototype.html">企业模型范围控制</a>
+      <a class="card" href="企业端/12企业额度管理-prototype.html">企业额度管理</a>
+      <a class="card" href="企业端/16企业API管理-prototype.html">企业 API 管理</a>
+      <a class="card" href="企业端/13企业费用中心-prototype.html">企业费用中心</a>
+      <a class="card" href="企业端/14企业用量分析-prototype.html">企业用量分析</a>
+      <a class="card" href="企业端/企业调用记录.html">企业调用记录</a>
+    </div>
+  </div>
+
+  <div class="group">
+    <h2>个人与设置</h2>
+    <div class="grid">
+      <a class="card" href="企业端/17我的API-prototype.html">我的 API</a>
+      <a class="card" href="企业端/15企业信息-prototype.html">企业信息</a>
+      <a class="card" href="企业端/26个人中心-prototype.html">个人中心</a>
+    </div>
+  </div>
+
+  <div class="group">
+    <h2>专项交互与补充原型</h2>
+    <div class="grid">
+      <a class="card" href="企业端/成员个人限流-prototype.html">成员个人限流</a>
+      <a class="card" href="企业端/员工账号被停用自动退出-prototype.html">员工账号被停用自动退出</a>
+      <a class="card" href="企业端/企业模型范围控制.html">企业模型范围控制（补充版）</a>
+    </div>
+  </div>
+
+  <div class="revision">
+    <h2>修订记录</h2>
+    <table>
+      <thead>
+        <tr><th>日期</th><th>页面</th><th>修订内容</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>2026-12-17</td>
+          <td class="page">原型导航</td>
+          <td>
+            <ul>
+              <li><b>原型导航页（index.html）</b>：新增企业端原型导航入口，按工作台、AIGC 服务、创作记录与模型作品、企业管理、资源管理、个人与设置、专项交互与补充原型共 7 个分组收录全部 32 个企业端原型页面</li>
+            </ul>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>
